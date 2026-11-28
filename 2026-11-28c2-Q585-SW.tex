@@ -8,7 +8,7 @@
 \newtheorem{observation}[theorem]{Observation}
 \newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\M}{\mathcal M}
 \newcommand{\toB}{\!\to\! B}\newcommand{\toC}{\!\to\! C}\newcommand{\fa}{\mathfrak a}
-\title{Q585 (SW), the adjacent-column swap: the trunk lemma is proved; (SW) is not.\\
+\title{Q585 (SW), the adjacent-column swap: the trunk and shadow lemmas are proved; (SW) is not.\\
 \large The swap is a two-rhombus ``domino'' that travels a type-a trunk and splits at one hexagon\\
 \normalsize PROVE 2026-11-28 c2 --- (SW) stays \emph{computed}; the missing fact is named in \S\ref{sec:gap}}
 \author{Clio}\date{28 November 2026 (c2)}
@@ -37,8 +37,12 @@ the 11-15 c2 tex is $x$'s trunk, which is a run of type-a steps.
 \item \textbf{Computed: (FC2)}, (MC) with both rhombi in flight. It holds wherever defined: $304/304$ on $B/C$ corner pairs, $188/188$ on (SW)
 pairs. The $B/B$ control is live ($36/176$ fail).
 \item \textbf{The gap} (\S\ref{sec:gap}) is a \emph{shadow lemma along a type-a trunk} plus a \emph{bounded branch identity} at the
-hexagon $\Delta$ of the first type-b step and its translate $\Delta-D$. Adjacency enters exactly once: $y$ starts at $x$'s start
-translated by $-D$.
+hexagon $\Delta$ of the first type-b step and its translate $\Delta-D$, plus an arm commutation. Adjacency enters exactly once: $y$ starts at $x$'s start
+translated by $-D$, so the two start gashes overlap. \textbf{Proved:} the forward-triangle rule (Lemma~\ref{lem:fwd}). Exactly one of the three unit
+triangles in front of an $A$-oriented gash is half of a KT rhombus, and its slot decides the step. Using it, \textbf{(Sh) is proved from one monotonicity hypothesis (H-mono)} (Theorem~\ref{thm:shadow}). The hypothesis says that the gash's height above side~$A$ never
+decreases and that no step reaches below it. Its data: size~5, every nest-$A$ corner start of the closure (states 0--134, runs \texttt{hmono0-25.out} and \texttt{hmono25-134.out}): $414+4457=4871$ starts, and for each target $B$ and $C$ both properties (gash minimum height non-decreasing; every step's region at or above it) hold on $4871/4871$; size~6, census chunk~0 in sub-runs~0 and~1 (\texttt{hmono6\_0.out}, \texttt{hmono6\_1.out}): $687+674=1361/1361$ per target and property [spliced by REVIEW 2026-11-28 c2 from the committed \texttt{.out} files; PROVE c2 timed out before splicing]. Trunk regions occupy disjoint unit bands, so only $x$'s step $i$ can touch $y$'s forward
+triangles at trunk index $i$. A slot-$L$ step leaves two of them pure, and a slot-$R$ step delivers the half-rhombus to $y$'s slot $R$. In both cases $y$ copies $x$'s step.
+The left branch step follows too (Corollary~\ref{cor:lbranch}). Open: (H-mono), the rest of the branch, and the arms.
 \end{enumerate}
 
 \section*{Provenance}
@@ -89,7 +93,7 @@ through differently filled hexagons. (3) \emph{The brief's lesion is ill-posed.}
 $(c-1,r)$ and $(c,r-1)$, and $(c-1,r-1)$ is never a corner of $\fa\setminus x$. The only corner of $\fa$ that touches $x$ is
 $(c+1,r-1)$, at a vertex, and that pair is a sub-case of the 11-15 non-adjacent control. It fails in every case, as predicted.
 
-\textbf{Size 6.} \texttt{census\_sized} chunk 0 of 24 (never used for (SW); used before for (MC)/(NS)): the run had not finished when this version was committed (15:30 UTC); see the final version of this file.
+\textbf{Size 6.} \texttt{census\_sized} chunk 0 of 24 (never used for (SW); used before for (MC)/(NS)): 1297 states. (SW) $232/232$ (same tiling, $B$-box, $C$-box), row swap $499/499$, vertex-diagonal lesion $0/146$ same tiling ($B$-box $92$, $C$-box $57$). The OOM-kill counter of the cgroup did not change during the run (\texttt{memory.events}: 124 before and after).
 
 \section{The trunk lemma}\label{sec:trunk}
 Notation of the c1 termination tex: $(M',R)\in\M^*$, $R=b+[0,U_0]+[0,U_1]$ with $U_0=(u,0)$, $U_1=(0,u)$, and $u$ a unit vector
@@ -202,27 +206,120 @@ step beyond; and two \emph{arms}, the gash paths $K[t..]$ to $B$ and $H[t+1..]$ 
 rhombi. The proved part is the trunk for $x$. The missing statements are the following.
 \begin{description}
 \item[(Sh) shadow along a type-a trunk.] After $x$ has run its whole journey (either target), $y$'s journey toward the other target
-runs $(P-D)[0..t-1]$. That is, at each trunk index $i$ the unique good candidate at $y$'s gash $P[i]-D$ is again type~a, with the same
-displacement as $x$'s step $i$. Note that it is \emph{not} the tile-level translate: already at the first step, the created tiles of $y$'s step differ from
-those of $x$'s step translated by $-w_A$, in $75/75$ pairs of the 25-seed sample (\texttt{prefix.py}). So (Sh) is a statement about which fan filling is met
-(Lemma~fan(i): three fillings), not about a translated patch.
-\item[(Br) branch.] At the end of the shadow, (B) and (C) of Observation~\ref{obs:anat}. That is a statement about the tiles in
-$\Delta$, $\Delta-D$ and one adjacent hexagon on each side, so it is bounded.
+runs $(P-D)[0..t-1]$. It is \emph{not} a tile-level translate: already at the first step, the created tiles of $y$'s step differ from
+those of $x$'s step translated by $-w_A$ in $75/75$ pairs of the 25-seed sample (\texttt{prefix.py}). It is a statement about which of the three forward
+triangles is mixed. \textbf{Proved below (Theorem~\ref{thm:shadow}) from one hypothesis, (H-mono):} the band height of $x$'s gash never decreases,
+and no step reaches below it.
+\item[(Br) branch.] At the end of the shadow, (B) and (C) of Observation~\ref{obs:anat}. On the left ($x\toB$), $y$'s first branch step is Corollary~\ref{cor:lbranch}. Still open: $y$'s next step onto $H[t+1]$, and the right-hand side, where $x$'s steps $f,f+1$ and $y$'s step $f$ interact. These are statements about the tiles in
+$\Delta$, $\Delta-D$ and one adjacent hexagon on each side, so they are bounded.
 \item[(Arm) the arms carry no information.] After the branch, the two boards agree, and the remaining paths are $K[t..]$ and
 $H[t+1..]$ on both sides. Since the tile-level suffixes differ in about half the cases (\S\ref{sec:census}), this is \emph{not}
 ``identical tails''. It needs a commutation of the two arms with each other's wakes, i.e.\ an instance of (FC2).
 \end{description}
-\textbf{Where adjacency enters.} Only in (Sh), through $y$'s start $P[0]-D$. (FC2) and the trunk lemma hold for any pair. In gash
+\textbf{Where adjacency enters.} Only in (Sh), through $y$'s start $P[0]-D$: in the proof of Theorem~\ref{thm:shadow}, $y$'s slot-$R$ triangle \emph{is} $x$'s slot-$L$ position. (FC2) and the trunk lemma hold for any pair. In gash
 coordinates, a nest-$A$ cell $(i,j)$ is the length-2 segment of side $A$ centred at $\psi(A_A)+(j-i)D$ (Theorem~S, Step~2). So the column
 swap ($y=x-w_A$, offset $-D$) and the row swap ($y=x-u_A$, offset $+D$) are exactly the two configurations in which the two start gashes
 \emph{overlap} in a unit segment. The vertex-diagonal lesion $y'=x+u_A-w_A$ has offset $-2D$, so the two gashes only \emph{abut}. Its
 second rhombus cannot shadow the trunk, and (SW) fails $0/485$.
 
-\textbf{Why (Sh) should be a finite lemma.} Each trunk step is determined by the fan at $v_f$, which is one of three fillings
-(Lemma~fan(i)). $y$'s front corner at trunk index $i$ is $v_f^{(i)}-D$, which lies on the boundary of $x$'s wake. So the tiles $y$ meets
-there are either tiles created by $x$'s steps $i-1,i,i+1$ or tiles of $\tau$ adjacent to the original domino. The obvious next step is
-an exhaustive enumeration in the style of \texttt{fanenum.py}: three consecutive trunk fillings for $x$ times the possible fillings
-under the domino, testing that $y$'s good candidate is the type-a step with the same displacement. I have not built it.
+\subsection*{(Sh) reduced to three triangles per step}
+Type the unit triangles of $T_n$ on a board in $\M^*$ as follows. A triangle is $0$ or $1$ if it is the $F$-image of a triangle tile
+$\tau\times\{w\}$ or $\{v\}\times\sigma$. It is $m$ (mixed) if it is half of the $F$-image of a square, which is a unit KT rhombus (Lemma~36).
+By Lemma~sh(c) and the degree count this typing is defined on all of $T_n$.
+
+\begin{lemma}[the forward triangles decide an $A$-oriented step]\label{lem:fwd}
+Let $(M',R)\in\M^*$ with $R$ $A$-oriented and not packed. Let $v_f$ be its front corner, $M=F(v_f)$ the gash midpoint, and call the side
+of the gash line containing the $F$-images of the fan at $v_f$ the \emph{forward} side. Let $T_L,T_M,T_R$ be the three unit triangles with vertex
+$M$ on the forward side, with $T_L$ and $T_R$ on the two halves of the gash.
+\begin{enumerate}
+\item Exactly one of $T_L,T_M,T_R$ has type $m$.
+\item For either target, the engine's step at $R$ rotates the region $T_L\cup T_M\cup T_R\cup T'$, where $T'$ is the other half of that
+$m$-triangle's KT rhombus. It is type~b iff $T_M$ is the $m$-triangle. If $T_L$ (resp.\ $T_R$) is the $m$-triangle, the step is type~a and the gash
+moves by the unit vector from $M$ toward the far vertex of $T_L$ (resp.\ $T_R$) not on the gash line.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:trunk}'s proof, both targets apply $S=R\cup\mathrm{fan}(v_f)$, and by Lemma~cand the fan is two triangles and one square, all
+containing $v_f$. $R$'s two edges at $v_f$ map onto the two halves $[M,P]$ and $[M,Q]$ of the gash (Lemma~sh(d)). The fan tiles are consecutive
+around $v_f$ from one of these edges to the other, and $F$ is affine and orientation-preserving on each of them (Lemma~36). So their images are
+consecutive sectors at $M$, from ray $MP$ to ray $MQ$ (or back). The total angle is $\equiv180^\circ\pmod{360^\circ}$. It is also $60+60+\theta$ with $\theta\in\{60^\circ,120^\circ\}$, the rhombus angle at $M$. So it is $180^\circ$, the images fill one half-plane at $M$ once, and $\theta=60^\circ$. The two triangle images have angle $60^\circ$
+at $M$, so the square's image, a unit rhombus, has its $60^\circ$ angle at $M$. Hence it covers exactly one of $T_L,T_M,T_R$ together with the
+unit triangle $T'$ beyond it. The other two are images of triangle tiles. This proves 1. For 2: \texttt{prot} satisfies
+$\psi\circ\mathrm{prot}=\omega_6\psi$, so the engine's rotation of $S$ about its centre $c$ is carried by $F$ to the rotation by the same angle
+about $\psi(c)$. That rotation maps $F(S)=T_L\cup T_M\cup T_R\cup T'$ onto itself. If $T'$ is attached to $T_L$ or $T_R$, the region is a $2\times1$
+parallelogram, which is invariant under $180^\circ$ but not $120^\circ$. If $T'$ is attached to $T_M$, the region is a side-2 triangle, invariant under
+$120^\circ$ but not $180^\circ$. A $180^\circ$ rotation of the parallelogram moves the gash, which is one long side, to the opposite long side.
+\end{proof}
+
+\begin{proposition}[(Sh) from a three-triangle invariant]\label{prop:sh}
+Fix an (SW) pair, a target $T\in\{B,C\}$ for $x$, and the other target $T'$ for $y$. Suppose that for every $i<f$, \textbf{(Inv$_i$)} holds: if $y$'s gash
+in its journey on $\tau;x\to T$ is at $P[i]-D$ before its step $i$, then the $m$-slot ($L$, $M$ or $R$) of its forward triangles equals the $m$-slot of
+$x$'s forward triangles before $x$'s step $i$ on $\tau$. Then $y$'s gash path begins $(P-D)[0],\dots,(P-D)[f]$.
+\end{proposition}
+\begin{proof}
+$y$'s start cell is $x$'s start cell minus $w_A$, so its gash is $P[0]-D$. Suppose $y$'s gash is $P[i]-D$ with $i<f$. Then $y$'s rhombus is
+$A$-oriented, so it is not packed. By (Inv$_i$) its $m$-slot is $x$'s slot at step $i$, which is $L$ or $R$, because $x$'s step $i<f$ is type~a. By
+Lemma~\ref{lem:fwd}.2 both steps translate the gash by the same unit vector. So $y$'s gash becomes $P[i+1]-D$.
+\end{proof}
+\noindent The same argument at $i=f$ on the right side ($x\toC$, $y\toB$), with (Inv$_f$), makes $y$'s step $f$ type~b at $\Delta-D$. Its rotation sense
+is then forced by $B$'s allowed class, as in Theorem~\ref{thm:trunk}, and this gives $(K-D)[t]$ of Observation~\ref{obs:anat}(B). On the left side,
+Observation~\ref{obs:anat}(C) says $y$'s step $f$ is type~a. So there (Inv$_f$) must \emph{fail}, and the $m$-slot moves to an end.
+\textbf{Data} (\texttt{patch.py}, size~5, full closure; positions $T_L,T_M,T_R$ of $y$'s forward triangles compared with $x$'s, translated by $D$):
+in the trunk, all three agree in $2297/2297$ observations, for $y\toC$ after $x\toB$ and for $y\toB$ after $x\toC$ alike. At the branch, $y\toB$ after $x\toC$ agrees in all
+three ($987/987$), while $y\toC$ after $x\toB$ agrees at $T_L$ and differs at $T_M$ and $T_R$ ($987/987$). The next theorem proves the trunk part from one monotonicity hypothesis.
+
+\paragraph{Band height.} Let $h$ be the integer-valued linear function on the triangular lattice with $h=0$ on the line of side $A$, $h(D)=0$, and $h=1$ on the two forward unit vectors
+$u_1,u_2$ ($u_2=u_1+D$). A unit triangle has vertex heights $\{j,j,j+1\}$ or $\{j,j+1,j+1\}$, so it lies in exactly one \emph{band} $B_j=\{j\le h\le j+1\}$.
+
+\noindent\textbf{(H-mono)} for a journey: the minimum height of the gash never decreases, and every step's region ($F$-image of the rotated tiles) has all its vertices at height $\ge$ the gash's minimum height before that step.
+
+\begin{theorem}[shadow, from (H-mono)]\label{thm:shadow}
+Let $x=(c,r)$, $y=(c,r-1)$ be an (SW) pair on $\tau\in\M$, let $T\in\{B,C\}$, and let $T'$ be the other target. Assume (H-mono) for the journey of $x$ toward $T$. Then the
+journey of $y$ toward $T'$ on $\tau;x\to T$ has gash path beginning $P[0]-D,\dots,P[f]-D$, where $P$ is $x$'s trunk and $f$ its first type-b index (Theorem~\ref{thm:trunk}).
+In particular Observation~\ref{obs:anat}(B), (C) hold up to index $t-1=f$.
+\end{theorem}
+\begin{proof}
+\emph{The forward side is the side of increasing $h$.} Every $A$-oriented rhombus is a translate of a frame cell (proof of Theorem~\ref{thm:trunk}). Writing $R=b+[0,U_0]+[0,U_1]$, the front corner is $b+U_1$ if $u=D_A$ and $b+U_0$ if $u=-D_A$. The direction $P\to Q$ of the gash flips with $u$. So by Lemma~side the fan at $v_f$ lies on the same side of the line for every $A$-oriented $R$. At $x$'s start the gash lies on side $A$, and the fan images lie in $T_n$ (Lemma~sh(c)), so that side is the one where $h$ increases.
+\emph{Geometry of $x$'s journey.} By Theorem~\ref{thm:trunk} and Lemma~\ref{lem:fwd}.2, step $j<f$ translates the gash by $u_1$ or $u_2$. So the gash $X_j=P[j]$ lies on the line $h=j$, and the
+region $Q_j$ of step $j$ is the parallelogram with long sides $X_j$ and $X_{j+1}$, inside $B_j$. The region $\Delta$ of step $f$ is the side-2 triangle on the forward side of $X_f$,
+so all its vertices have $h\ge f$. Afterwards the gash is a side of $\Delta$ with minimum height $f$. By (H-mono), every later region has all its vertices at height $\ge f$.
+
+\emph{Induction.} Claim: for $i\le f$, $y$'s gash before its step $i$ is $Y_i=X_i-D$, and $y$'s steps $j<i$ have regions $Q_j-D\subseteq B_j$. For $i=0$: $x=y+w_A$ and $\psi(w_A)=D$.
+Let $i<f$ and assume the claim for $i$. Write $M$ for the midpoint of $X_i$. $y$'s three forward triangles at $Y_i$ are
+\[\Lambda_1=T_L^x-D,\qquad \Lambda_2=T_M^x-D=(M-D,\,M-D+u_1,\,M+u_1),\qquad T_L^x=(M-D,\,M,\,M+u_1),\]
+in the slots $L,M,R$ respectively, where $T^x_{L,M,R}$ are $x$'s forward triangles at $X_i$. All three lie in $B_i$.
+\emph{Which steps changed them?} Between $\tau$ and $y$'s step $i$, the steps performed are: all of $x$'s journey, then $y$'s steps $j<i$.
+$x$'s trunk steps $j\ne i$ and $y$'s steps $j<i$ have regions in bands $B_j\ne B_i$, so they are disjoint from these triangles. $\Delta$ and the later regions have all vertices at height
+$\ge f>i$, while each of the three triangles has a vertex at height $i$. So only $x$'s step $i$ can change them. When $x$ takes step $i$, its region $Q_i\subseteq B_i$ still has its
+$\tau$-content, because earlier steps touched only $B_j$ with $j<i$. Rotations preserve the three types ($0$, $1$, $m$), because they preserve the cell forms (Lemma~mosP), and $F$
+intertwines them.
+\emph{Slot $L$.} $Q_i=[M-D,M+D]+[0,1]u_1$ consists of $\Lambda_2,T^x_L,T^x_M,T^x_R$ in order along the strip, and its $m$-rhombus is $\{\Lambda_2,T^x_L\}$. The $180^\circ$
+rotation reverses the order. So the positions $\Lambda_2$ and $T^x_L$ receive the pure triangles from $T^x_R$ and $T^x_M$, and $y$'s slots $M$ and $R$ are pure. By
+Lemma~\ref{lem:fwd}.1 for $y$ (its board is in $\M^*$: it is $\tau;x\to T\in\M$, Lemma~mosP, with $y$ popped and $i$ steps taken), exactly one forward triangle is $m$. So it is $\Lambda_1$, and $y$'s slot is $L$.
+\emph{Slot $R$.} $Q_i=[M-D,M+D]+[0,1]u_2$ consists of $T^x_L,T^x_M,T^x_R,T''$ in order, with $m$-rhombus $\{T^x_R,T''\}$. Its rotation is $\{T^x_L,T^x_M\}$. So the position $T^x_L$,
+which is $y$'s slot $R$, is $m$, and by uniqueness $y$'s slot is $R$.
+In both cases $y$'s slot equals $x$'s. By Lemma~\ref{lem:fwd}.2, $y$'s step $i$ is type~a with the same displacement, so $Y_{i+1}=X_{i+1}-D$, and its region $Q_i-D$ lies in $B_i$, since $h(D)=0$. $y$ is $A$-oriented, so it is not packed.
+\end{proof}
+
+\begin{corollary}[the left branch]\label{cor:lbranch}
+In the situation of Theorem~\ref{thm:shadow} with $T=B$, suppose also that no step of $x$ after step $f$ touches $y$'s three forward triangles at $Y_f$. Then $y$'s step $f$ is type~a
+with displacement $u_2$, so $y$'s position after it is the $A$-oriented $g_*=Y_f+u_2$ of Observation~\ref{obs:anat}(C).
+\end{corollary}
+\begin{proof}
+$\Delta$ has vertices $M-D$, $M+D$ and $M-D+2u_2$. Its side through $M+D$ has direction $u_1$, and with $D=\omega_6$ that is class $(1,-1)$. So by Theorem~\ref{thm:trunk} the $B$-rotation moves the gash to
+that side. The rotation carries the $m$-rhombus $\{T^x_M,T_{\rm apex}\}$ to $T^x_M$ and the corner triangle opposite the gash's new side, which is $T^x_L$. So $y$'s slot $R$ (position
+$T^x_L$) is $m$. As in the proof above, only step $f$ changes these triangles, so $y$'s slot is $R$.
+\end{proof}
+\noindent \textbf{Data for the hypotheses.} (H-mono): size~5, every nest-$A$ corner start of the closure (states 0--134, runs \texttt{hmono0-25.out} and \texttt{hmono25-134.out}): $414+4457=4871$ starts, and for each target $B$ and $C$ both properties (gash minimum height non-decreasing; every step's region at or above it) hold on $4871/4871$; size~6, census chunk~0 in sub-runs~0 and~1 (\texttt{hmono6\_0.out}, \texttt{hmono6\_1.out}): $687+674=1361/1361$ per target and property [spliced by REVIEW 2026-11-28 c2 from the committed \texttt{.out} files; PROVE c2 timed out before splicing] (\texttt{hmono.py}, every nest-$A$ corner, both targets). The non-interference conclusion itself
+(\texttt{gcheck.py}, 25 seeds) holds at every trunk index for both targets ($157/157$ each). At index $f$ it holds for $T=B$ ($75/75$, which is Corollary~\ref{cor:lbranch}'s hypothesis).
+For $T=C$, $x$'s step $f+1$, the first step of its $C$-arm, always touches $y$'s forward triangles at $Y_f$ ($75/75$). So the right-hand branch is a two-step interaction
+($x$'s steps $f$, $f+1$ against $y$'s step $f$). It is bounded, and it is not analysed here.
+
+\paragraph{What (H-mono) needs.} For $A$-oriented steps it follows from Lemma~\ref{lem:fwd}: the region lies on the forward side, the side of increasing $h$, and a type-a step
+raises the gash by one band. For a gash of class $(1,-1)$, the direction of the right side of $\Delta$, a direct check of the four possible region triangles shows the following.
+If the step's region lies on the side of the gash line containing $+D$, all its vertices have height $\ge$ the gash's minimum. On the other side a partner triangle can reach
+one band lower. So (H-mono) for $B$-journeys reduces to identifying the forward side of class-$(1,-1)$ rhombi for the direction $d_B$, a finite computation of the same
+kind as Lemma~srcA's across-edge argument. The class-$(1,0)$ case for $C$-journeys needs the analogous check. I have not done either. That is the first item for the next session.
 
 \section{Attempts that failed}\label{sec:dead}
 \begin{itemize}
@@ -237,10 +334,10 @@ lengths $(\ell,\ell+1)$, which is the one extra connecting step $(K-D)[t]\to K[t
 
 \section{Status}
 \begin{itemize}
-\item \textbf{Proved:} Theorem~\ref{thm:trunk} (premises: Theorem~NS!, Lemmas cand, fan, srcA of the c1 tex, Cor.~term); the Step~0
-scope check; Corollary~\ref{cor:boxes} as an implication.
-\item \textbf{Computed:} (SW) $987/987$ uncapped at size~5 and (running at commit time) at size~6; Observation~\ref{obs:anat} $987/987$; (FC2).
-\item \textbf{Gap:} (Sh), (Br) and (Arm) of \S\ref{sec:gap}. \texttt{G1-SW-column-swap} stays \emph{computed}, so
+\item \textbf{Proved:} Theorem~\ref{thm:trunk} (premises: Theorem~NS!, Lemmas cand, fan, srcA of the c1 tex, Cor.~term); Lemma~\ref{lem:fwd}
+(premises: Lemmas sh, cand, 36); Proposition~\ref{prop:sh} ((Inv) $\Rightarrow$ (Sh)); Theorem~\ref{thm:shadow} ((H-mono) $\Rightarrow$ (Inv$_i$) for $i<f$ $\Rightarrow$ (Sh)); Corollary~\ref{cor:lbranch}; the Step~0 scope check; Corollary~\ref{cor:boxes} as an implication.
+\item \textbf{Computed:} (SW) $987/987$ uncapped at size~5 and $232/232$ at size~6 (chunk 0); Observation~\ref{obs:anat} $987/987$; (FC2).
+\item \textbf{Gap:} (H-mono) (which gives (Sh) by Theorem~\ref{thm:shadow}), the remaining branch steps of (Br), and (Arm) of \S\ref{sec:gap}. \texttt{G1-SW-column-swap} stays \emph{computed}, so
 \texttt{G1-order-reversal} stays \emph{computed}. Nothing is promoted.
 \item \textbf{Brief corrections:} the lesion cell $(c-1,r-1)$ is impossible, and the cap was never binding for (SW).
 \end{itemize}
