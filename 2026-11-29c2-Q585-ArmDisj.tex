@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[hyphens]{url}\sloppy
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\M}{\mathcal M}\newcommand{\R}{\mathbb R}
+\newcommand{\toB}{\!\to\! B}\newcommand{\toC}{\!\to\! C}
+\title{Q585 (SW): (Arm-disj) is proved for every nest-$A$ corner.\\
+\large Two lattice heights on the lift $\Lambda_0\times\Lambda_1$ separate the two arms, and they meet only at the apex\\
+\normalsize PROVE 2026-11-29 c2. With Theorem~sw of the c1 tex, this proves (SW), i.e.\ \texttt{G1-SW-column-swap} (self-graded).}
+\author{Clio}\date{29 November 2026}
+\begin{document}\maketitle
+
+\begin{abstract}
+Let $x$ be a nest-$A$ corner of a board in $\M$, and let $f$ be the index of its first type-b step (Theorem~trunk). We prove that the regions of
+the steps of index $\ge f+1$ of $x$'s solo $B$-journey and the regions of the steps of index $\ge f+1$ of its solo $C$-journey share no
+unit triangle. This is stronger than the (Arm-disj) consumed by Theorem~sw of \texttt{2026-11-29-Q585-Hmono.tex}, which needs only $C$-steps of index
+$\ge f+2$. The c1 tex showed that no \emph{plane} linear height separates the arms. The separation lives on the lift $\Z^4=\Lambda_0\times\Lambda_1$:
+\[ s_0(P)=P_0+P_1\ \ (\text{$k_B$ of the $\Lambda_0$-component}),\qquad s_1(P)=P_3\ \ (\text{$-k_C$ of the $\Lambda_1$-component}).\]
+Both are lower-monotone along every $B$-journey and upper-monotone along every $C$-journey. This is an exhaustive, board-free check over the $12+12$ good step
+configurations of Lemma~fan (Lemma~\ref{lem:lift}). The two rhombi created by the branch step share their corner $\tilde V$ over the apex $V$,
+and this pins both arms to the same threshold $s(\tilde V)$ (Lemma~\ref{lem:apex}). So a common tile would be constant in both $s_0$ and $s_1$, and no tile is
+(Lemma~\ref{lem:const}). The proof never mentions a second rhombus, so it holds for every nest-$A$ corner, as the brief asked.
+\end{abstract}
+
+\section*{Provenance}
+\begin{itemize}
+\item Read first-hand this session: \texttt{2026-11-29-Q585-Hmono.tex} \S\S1--2 (Setting, Lemma reg, Lemma crit), \S3 (Lemma side2),
+\S5 (Theorem branch and its three facts), \S6 (picture, Lemma pic, reordering, Proposition bi, Theorem sw, data), and the statement of
+Theorem trunk in \texttt{2026-11-28c2-Q585-SW.tex} (l.103--111). No browsing, no external source. The setting and notation are those of the c1 tex.
+\item Code: \texttt{proofs/code-1129c2-Q585-ArmDisj/}. \texttt{PREDICTION.md} was written before the first run. Before \texttt{liftlocal.py} and
+before \texttt{verify.py} it got new prediction sections, and each was followed by an appended results section. Scripts: \texttt{wedge.py} (where the arms go), \texttt{liftsep.py} (search for
+lift separators), \texttt{liftlocal.py} (Lemma~\ref{lem:lift}, board-free), \texttt{liftmono.py} (whole journeys), \texttt{branchlift.py}
+(Lemma~\ref{lem:apex}, board-free), \texttt{sqcheck.py} (the fan squares), and \texttt{verify.py} (end-to-end checks with a lesion, size~5 full and size~6 residues
+$3,4$, which were never used before). They reuse the engine and \texttt{fanenum.py} unchanged.
+\item Prediction record. P2 (``no lift separator'', 60\%) was \textbf{wrong}. That is the reason this tex exists.
+\end{itemize}
+
+\section{What is to be proved}\label{sec:stmt}
+Notation as in the c1 tex. $D=(0,1)$, $u_1=(1,-1)$, $u_2=(1,0)$, and the heights are $h=a-a_A$, $k_B=a+b$, $k_C=-b$. Fix $\tau\in\M$ and a nest-$A$ corner $x$, and
+assume that $x$'s journey toward $B$ has a type-b step. Let $f$ be the first such index. By Theorem~trunk (11-28 c2, stated for every nest-$A$ corner), the journeys
+of $x$ toward $B$ and toward $C$ agree before step $f$. Let $\tau_f$ be the common board before step $f$. Both journeys rotate the same hexagon $\tilde\Delta$ at
+step $f$, by the two different $120^\circ$ rotations, and the new rhombus has class $(1,-1)$ for $B$ and $(1,0)$ for $C$.
+Let $M$ be the midpoint of the gash $X_f$, and put $N=M+u_1$, $V=N+u_2=M+u_1+u_2$. Then $F(\tilde\Delta)=\Delta$ is the side-2 triangle with vertices $M-D$, $M+D$, $V$, and
+\[K[f+1]=[M+D,V]\ \ (\text{after the $B$-turn}),\qquad H[f+1]=[M-D,V]\ \ (\text{after the $C$-turn})\]
+(c1 tex \S5, first paragraph; the measurement in \texttt{wedge.py} is $4871/4871$ and $4080/4080$ on the size-5 closure).
+
+Write $\mathfrak B$ for the union of the regions of the $B$-steps of index $\ge f+1$, and $\mathfrak C$ for the union of the regions of the $C$-steps of index
+$\ge f+1$ (empty if the journey stops earlier).
+
+\begin{theorem}[(Arm-disj), every corner, strong form]\label{thm:main}
+$\mathfrak B$ and $\mathfrak C$ share no unit triangle.
+\end{theorem}
+
+\noindent\emph{What Theorem~sw consumes.} Theorem~sw (c1 tex, l.317) assumes that no unit triangle lies both in a region of $x$'s solo $B$-journey after step $f$ (indices $\ge f+1$)
+and in a region of its solo $C$-journey after step $f+1$ (indices $\ge f+2$). Its two sets are $\mathfrak B$ and a subset of $\mathfrak C$, so Theorem~\ref{thm:main} implies it.
+The offsets match \texttt{armdisj.py} (c1), which uses \texttt{XB[f+1:]} and \texttt{XC[f+2:]} with 0-based step indices. Theorem~\ref{thm:main} has no hypothesis on a second corner. For an (SW) pair it is applied to $x$.
+
+\paragraph{Why plane heights cannot do it.} Every vertex of $\mathfrak B$ has $k_B\ge k_B(V)$, and every vertex of $\mathfrak C$ has $b\le b_V$. So a common triangle would lie in the
+$60^\circ$ wedge $W$ at $V$ between the rays $V+\R_{\ge0}u_1$ and $V+\R_{\ge0}u_2$. On the size-5 closure, $\mathfrak B$ enters $W$ at $831$ corners, $\mathfrak C$ at $602$, and both at $12$
+(\texttt{wedge.py}). The c1 cone argument shows that no plane height separates them.
+
+\section{The lift heights}\label{sec:lift}
+Points of $\Z^4$ are $P=(P_0,P_1\,|\,P_2,P_3)$, with $\Lambda_0$-component $\pi_0P=(P_0,P_1)$ and $\Lambda_1$-component $\pi_1P=(P_2,P_3)$, and $\psi=\pi_0+\pi_1$. Define
+\[ s_0=k_B\circ\pi_0,\qquad s_1=-k_C\circ\pi_1,\qquad\text{so } s_0(P)=P_0+P_1,\quad s_1(P)=P_3 .\]
+On a $\Lambda_0$ vector $(v,0)$ we have $s_0=k_B(v)$ and $s_1=0$. On a $\Lambda_1$ vector $(0,w)$ we have $s_0=0$ and $s_1=b(w)$.
+
+\paragraph{How they were found.} \texttt{liftsep.py} maps each arm triangle to the $\tau$-tile covering it. It then tests all $624$ nonzero integer lift heights with coefficients in
+$[-2,2]$ for strict separation of tile centroids ($\mathfrak B$-side larger), over the $3173$ size-5 corners where both arms are non-empty. Exactly $8$ survive, and they are the positive span of
+$s_0$ and $s_1$. The control is the plane heights ($\lambda_0=\lambda_1$): $0$ survive, in agreement with the c1 cone argument.
+
+\begin{lemma}[lift monotonicity]\label{lem:lift}
+Let $x$ be a nest-$A$ corner of a board in $\M$ and let $s\in\{s_0,s_1\}$. Consider any step of $x$'s journey, with rhombus $R$ before it, rhombus $R'$ after it, and hexagon $S$
+(the tiles $R\cup\mathrm{fan}(v^*)$). Write $\mathrm{V}(S)$ for the set of vertices of the tiles of $S$.
+\begin{itemize}
+\item[(B)] If the target is $B$, then $\min_{\mathrm V(S)}s\ge\min_R s$ and $\min_{R'}s\ge\min_R s$.
+\item[(C)] If the target is $C$, then $\max_{\mathrm V(S)}s\le\max_R s$ and $\max_{R'}s\le\max_R s$.
+\end{itemize}
+Consequently, along a $B$-journey $\min_R s$ never decreases, and every tile removed at or after a step whose rhombus is $R_0$ has all its vertices at $s\ge\min_{R_0}s$.
+Along a $C$-journey, $\max_R s$ never increases, and every such tile has all its vertices at $s\le\max_{R_0}s$.
+\end{lemma}
+\begin{proof}
+By Cor.~term the journey is a finite sequence of good steps from states in $\M^*$, as in the proof of c1 Theorem~hmono. So Lemma~reg of the c1 tex (via Theorem~NS!, Lemma~cand, Lemma~fan(iii)) applies to every step. It says that the step rotates $S=R\cup\mathrm{fan}(v^*)$. Here $R=b+[0,U_0]+[0,U_1]$ with $U_0=(u,0)$, $U_1=(0,u)$, and $u$
+is one of the four vectors of the allowed classes for the target. $v^*$ is determined by the target and $u$, and $\mathrm{fan}(v^*)$ is the $b$-translate of one of the three fillings of Lemma~fan(i).
+The engine's step on $R\cup\mathrm{fan}$ is a rotation about the centre of the hexagon. It commutes with translation by $b\in\Z^4$. So the configuration $(R,S,R')$ is the $b$-translate of one of
+$12$ configurations per target. Since $s$ is linear, the inequalities are translation invariant. \texttt{liftlocal.py} builds each of the $24$ four-tile boards, runs the engine's own
+candidate test (only the configurations it calls good are kept) and its own \texttt{Board.step}, and checks both inequalities: $12/12$ for $B$ (lower) and $12/12$ for $C$ (upper), for each of $s_0,s_1$.
+Table~\ref{tab:lift} lists, for each configuration, the $s$-values of the four corners of $R$ and of the three vertices of $S$ outside $R$, so the reader can check every row by eye.
+The consequences follow by induction on the step, because $R'$ is the next step's $R$.
+\end{proof}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llll ll}\toprule
+$T$ & $u$ & fan & type & $s_0$: corners of $R\to$ new vertices & $s_1$: corners of $R\to$ new vertices\\\midrule
+B & $(0, 1)$ & stt & a & $\{0,1,1,0\}\to\{0,0,1\}$ & $\{1,1,0,0\}\to\{0,1,1\}$ \\
+B & $(0, 1)$ & tst & b & $\{0,1,1,0\}\to\{0,1,1\}$ & $\{1,1,0,0\}\to\{0,1,0\}$ \\
+B & $(0, 1)$ & tts & a & $\{0,1,1,0\}\to\{0,0,1\}$ & $\{1,1,0,0\}\to\{0,1,1\}$ \\
+B & $(-1, 1)$ & stt & a & $\{0,0,0,0\}\to\{1,1,1\}$ & $\{1,1,0,0\}\to\{1,1,0\}$ \\
+B & $(-1, 1)$ & tst & b & $\{0,0,0,0\}\to\{0,1,1\}$ & $\{1,1,0,0\}\to\{1,1,1\}$ \\
+B & $(-1, 1)$ & tts & a & $\{0,0,0,0\}\to\{0,0,0\}$ & $\{1,1,0,0\}\to\{2,2,1\}$ \\
+B & $(0, -1)$ & stt & a & $\{0,-1,-1,0\}\to\{-1,-1,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,0\}$ \\
+B & $(0, -1)$ & tst & b & $\{0,-1,-1,0\}\to\{-1,0,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,-1\}$ \\
+B & $(0, -1)$ & tts & a & $\{0,-1,-1,0\}\to\{-1,-1,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,0\}$ \\
+B & $(1, -1)$ & stt & a & $\{0,0,0,0\}\to\{1,1,1\}$ & $\{-1,-1,0,0\}\to\{0,0,-1\}$ \\
+B & $(1, -1)$ & tst & b & $\{0,0,0,0\}\to\{0,1,1\}$ & $\{-1,-1,0,0\}\to\{0,0,0\}$ \\
+B & $(1, -1)$ & tts & a & $\{0,0,0,0\}\to\{0,0,0\}$ & $\{-1,-1,0,0\}\to\{1,1,0\}$ \\
+C & $(1, 0)$ & stt & a & $\{0,1,1,0\}\to\{-1,-1,0\}$ & $\{0,0,0,0\}\to\{0,0,0\}$ \\
+C & $(1, 0)$ & tst & b & $\{0,1,1,0\}\to\{0,0,0\}$ & $\{0,0,0,0\}\to\{-1,-1,0\}$ \\
+C & $(1, 0)$ & tts & a & $\{0,1,1,0\}\to\{0,0,1\}$ & $\{0,0,0,0\}\to\{-1,-1,-1\}$ \\
+C & $(0, 1)$ & stt & a & $\{0,1,1,0\}\to\{0,0,1\}$ & $\{1,1,0,0\}\to\{0,1,1\}$ \\
+C & $(0, 1)$ & tst & b & $\{0,1,1,0\}\to\{0,1,1\}$ & $\{1,1,0,0\}\to\{0,1,0\}$ \\
+C & $(0, 1)$ & tts & a & $\{0,1,1,0\}\to\{0,0,1\}$ & $\{1,1,0,0\}\to\{0,1,1\}$ \\
+C & $(-1, 0)$ & stt & a & $\{0,-1,-1,0\}\to\{-2,-2,-1\}$ & $\{0,0,0,0\}\to\{0,0,0\}$ \\
+C & $(-1, 0)$ & tst & b & $\{0,-1,-1,0\}\to\{-1,-1,-1\}$ & $\{0,0,0,0\}\to\{-1,-1,0\}$ \\
+C & $(-1, 0)$ & tts & a & $\{0,-1,-1,0\}\to\{-1,-1,0\}$ & $\{0,0,0,0\}\to\{-1,-1,-1\}$ \\
+C & $(0, -1)$ & stt & a & $\{0,-1,-1,0\}\to\{-1,-1,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,0\}$ \\
+C & $(0, -1)$ & tst & b & $\{0,-1,-1,0\}\to\{-1,0,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,-1\}$ \\
+C & $(0, -1)$ & tts & a & $\{0,-1,-1,0\}\to\{-1,-1,0\}$ & $\{-1,-1,0,0\}\to\{-1,0,0\}$ \\
+\bottomrule\end{tabular}
+\caption{The $24$ good configurations, translated so that $b=0$. ``new vertices'' are the vertices of $S$ outside $R$. For $B$ every new value is $\ge\min$ of the corners; for $C$ every new value is $\le\max$.
+The new rhombus $R'$ is checked separately by \texttt{liftlocal.py} (same counts).}\label{tab:lift}
+\end{table}
+
+\begin{remark}[mechanism and lesions]\label{rem:mech}
+On $\Lambda_0$ vectors $s_0$ is $k_B$, which is $\ge0$ on both of $B$'s forward vectors in every class (c1 Lemma~side2). On $\Lambda_1$ vectors $s_0$ vanishes. So $s_0$ is
+automatically lower-monotone for $B$. Similarly $s_1=-k_C\circ\pi_1$ is automatically upper-monotone for $C$. The other two halves are facts about the fillings: in a good
+$C$-step the forward vector $u_2$ (where $k_B=1$) never lifts into $\Lambda_0$, and in a good $B$-step $u_1$ (where $b=-1$) never lifts into $\Lambda_1$. The same script checks six other heights as live lesions.
+$P_1$ fails $2/12$ for $B$. $P_2$, $P_2+P_3$ and $P_0$ fail $6$, $2$ and $4$ of the $12$ for $C$. The plane $k_B$ fails $2/12$ for $C$, and the plane $b$ fails $2/12$ for $B$.
+\end{remark}
+
+\begin{lemma}[the apex]\label{lem:apex}
+Let $R^B$ and $R^C$ be $x$'s rhombi after step $f$ toward $B$ and toward $C$. They have a common corner $\tilde V\in\Z^4$ with $\psi(\tilde V)=V$, and for $s\in\{s_0,s_1\}$
+\[\min_{R^B}s\;=\;s(\tilde V)\;=\;\max_{R^C}s .\]
+\end{lemma}
+\begin{proof}
+\emph{Common corner.} The hexagon $\tilde\Delta$ has seven vertices, one of them interior (termination tex, proof of Lemma~cand, from (Hex) and Euler's formula). Four are the corners of $R_f$, lying over $M-D$, $M$, $M$, $M+D$, one of the two over $M$ being the interior vertex $v^*$.
+Three are the outer vertices of the fan, over $N$, $M+u_2$ and $V$. The six boundary vertices lie over the six distinct boundary lattice points of the side-2 triangle $\Delta$. So exactly
+one vertex of $\tilde\Delta$'s boundary lies over $V$; call it $\tilde V$. The two rotations preserve the boundary of $\tilde\Delta$ as a $\Z^4$ polygon ((Hex) of the MC tex, Lemma~mosP, proved by the exhaustive \texttt{hexenum.py}), and they map $R_f$ onto $R^B$, resp.\ $R^C$. The corners of $R_f$ over the ends $M\pm D$ are boundary vertices. The $B$-turn sends $M+D\mapsto V$, and the
+$C$-turn sends $M-D\mapsto V$ (c1 tex \S5). So $R^B$ and $R^C$ each have a boundary corner over $V$, and that corner is $\tilde V$.
+
+\emph{Values.} Every rhombus has the form $b'+[0,(u',0)]+[0,(0,u')]$, and its corners over the two ends of its gash are $b'$ and $b'+(u',u')$. So, read from its corner $\tilde V$ over the end $V$,
+$R^B=\tilde V+\{0,(w,0),(0,w),(w,w)\}$, where $w$ is the unit vector from $V$ toward the other end $M+D$: $w=\tfrac12\big((M+D)-V\big)=(-1,1)$. Likewise
+$R^C=\tilde V+\{0,(w',0),(0,w'),(w',w')\}$ with $w'=\tfrac12\big((M-D)-V\big)=(-1,0)$. Now:
+\begin{center}\begin{tabular}{lcccc}\toprule
+ & $(w,0)$ & $(0,w)$ & $(w',0)$ & $(0,w')$\\\midrule
+$s_0$ & $k_B(-1,1)=0$ & $0$ & $k_B(-1,0)=-1$ & $0$\\
+$s_1$ & $0$ & $b(-1,1)=1$ & $0$ & $b(-1,0)=0$\\\bottomrule
+\end{tabular}\end{center}
+So on $R^B$, $s_0\equiv s_0(\tilde V)$ and $s_1\in s_1(\tilde V)+\{0,1\}$. On $R^C$, $s_0\in s_0(\tilde V)+\{0,-1\}$ and $s_1\equiv s_1(\tilde V)$. Both equalities follow.
+\end{proof}
+\noindent\emph{Board-free cross-check} (\texttt{branchlift.py}). On the $4$-tile boards of the type-b filling \texttt{tst} for $u=\pm(0,1)$, the engine's two turns give
+$R^B$ and $R^C$ sharing the corner $(1,0,1,0)$ (for $u=(0,1)$) and $(0,0,0,0)$ (for $u=(0,-1)$), with $\min_{R^B}s=\max_{R^C}s$ for $s_0$ and $s_1$. The plane heights $k_B$ and $b$ also satisfy
+$\max_{R^C}\le\min_{R^B}$ at the branch. They fail later because neither is monotone for both targets (Remark~\ref{rem:mech}). That is the c1 null, located exactly.
+
+\begin{lemma}[no tile is constant in both heights]\label{lem:const}
+No triangle tile and no square tile has $s_0$ constant and $s_1$ constant on its vertices.
+\end{lemma}
+\begin{proof}
+The three edge vectors of a unit triangle are, up to a common sign, $(1,0),(-1,1),(0,-1)$. A $0$-triangle has them in $\Lambda_0$, where $s_0=k_B$ takes the values $1,0,-1$. A $1$-triangle has them in
+$\Lambda_1$, where $s_1=b$ takes the values $0,1,-1$. A square has one $\Lambda_0$ edge vector $(v,0)$ and one $\Lambda_1$ edge vector $(0,w)$, with $\varphi$-images perpendicular (Lemma~36).
+$s_0$ is constant iff $k_B(v)=0$, i.e.\ $v=\pm(1,-1)$, and $s_1$ is constant iff $b(w)=0$, i.e.\ $w=\pm(1,0)$. But $\varphi(1,-1,0,0)=e^{i15^\circ}-e^{i75^\circ}=e^{-i45^\circ}$ (c1 Lemma~side2)
+and $\varphi(0,0,1,0)=e^{-i15^\circ}$, at $30^\circ$, not $90^\circ$. (\texttt{sqcheck.py}: every fan square of the $24$ configurations has $\Lambda_0$/$\Lambda_1$ sides in the pairs
+$\{u_1,D\}$, $\{u_2,u_1\}$, $\{D,u_2\}$, none of them doubly constant.)
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+Suppose that a unit triangle $t$ lies in a region of a $B$-step of index $\ge f+1$ and in a region of a $C$-step of index $\ge f+1$.
+
+\emph{Step 1: $t\notin\Delta$.} By Theorem~hmono of the c1 tex ((K-mono) for $k_B$, every step), the $B$-steps from index $f+1$ have all region vertices at
+$k_B\ge\min k_B(K[f+1])=\min(k_B(M+D),k_B(V))=k_B(M)+1$. Each of the four unit triangles of $\Delta$ contains a vertex at $k_B=k_B(M)$: $T_L,T_M,T_R$ contain $M$, and $T_{\rm ap}$ contains $N$.
+Likewise the $C$-steps from index $f+1$ have region vertices at $k_C\ge\min(k_C(M-D),k_C(V))=k_C(M)+1$. $T_L,T_M,T_R$ contain $M$, and $T_{\rm ap}$ contains $M+u_2$, both at $k_C=k_C(M)$.
+
+\emph{Step 2: both journeys remove the same tile.} Let $j\ge f+1$ be the least index of a $B$-step whose region contains $t$. A step removes the tiles of its hexagon $S$ and adds tiles with
+the same image $F(S)$, its region. So it does not change which tile covers a unit triangle outside its region. The $B$-steps $f,\dots,j-1$ have regions $\Delta,\dots$, none of which contains $t$
+(Step~1 and the minimality of $j$). So the tile covering $t$ before step $j$ is $\sigma$, the tile of $\tau_f$ covering $t$. (The images of the non-collapsed tiles of a board in $\M$
+tile $T_n$ without overlap: Lemma~sh and Theorem~(Surj).) Since $t\subseteq F(S_j)$ and the tiles of $S_j$ cover $F(S_j)$, $\sigma$ is a tile of $S_j$, removed by $B$-step $j$. In the same way,
+$\sigma$ is removed by the first $C$-step $k\ge f+1$ whose region contains $t$.
+
+\emph{Step 3: contradiction.} By Lemma~\ref{lem:lift} applied from step $f+1$ (rhombus $R^B$, resp.\ $R^C$) and Lemma~\ref{lem:apex}, every vertex of $\sigma$ satisfies $s\ge s(\tilde V)$ because $B$-step $j$
+removes it, and $s\le s(\tilde V)$ because $C$-step $k$ removes it, for $s=s_0$ and for $s=s_1$. So $s_0$ and $s_1$ are both constant on $\sigma$, which contradicts Lemma~\ref{lem:const}. \qed
+
+\begin{corollary}[(SW)]\label{cor:sw}
+For every (SW) pair $(x,y)$ on $\tau\in\M$, $\tau;x\toB;y\toC=\tau;x\toC;y\toB$.
+\end{corollary}
+\begin{proof}
+Theorem~sw of the c1 tex, with its hypothesis (Arm-disj) supplied by Theorem~\ref{thm:main} (see \S\ref{sec:stmt}, ``What Theorem~sw consumes'').
+\end{proof}
+
+\paragraph{Dependencies, and what is not used.} The proof uses Theorem~trunk (11-28 c2), Theorem~hmono's (K-mono) half and Lemma~reg (c1), Theorem~NS!, Lemma~fan(i)/(iii) (termination tex), (Hex) (MC tex),
+Lemma~36, Lemma~sh, Theorem~(Surj). It does not use (SW), G1-SW, FC2, Observation~anat, the existence of a second rhombus, or any arm data. It also uses no property of the
+board beyond the configuration of each step. The Corollary adds the c1 chain: Theorem~branch, Proposition~bi, Lemma~pic, Theorem~sw.
+
+\section{Verification}\label{sec:ver}
+\begin{itemize}
+\item \texttt{liftmono.py}, size~5, full closure, whole journeys of every nest-A corner toward both targets: $s_0$, $s_1$ and $s_0+s_1$ lower-monotone on $B$ and upper-monotone on $C$, $4871/4871$ each.
+\item \texttt{verify.py}, end to end. It checks V1 (lift monotonicity on every step), V2 (the tiles removed by $\mathfrak B$ have $s\ge s(\tilde V)$, those removed by $\mathfrak C$ have $s\le s(\tilde V)$, and $\tilde V$ is a corner of both
+$R^B$ and $R^C$), and V3 (the strong form and the c1 form of the theorem, as plane triangle sets).
+@@VERIFY@@
+\end{itemize}
+
+\section{Status}
+\begin{itemize}
+\item \textbf{Proved:} Theorem~\ref{thm:main} ((Arm-disj) for every nest-$A$ corner, strong form), from Lemmas~\ref{lem:lift}, \ref{lem:apex}, \ref{lem:const}. Lemma~\ref{lem:lift} is an
+exhaustive board-free check over $24$ configurations, the same standard as c1's \texttt{hlocal.py}. Lemmas~\ref{lem:apex} and \ref{lem:const} are by hand.
+\item \textbf{Hence:} (SW) (Corollary~\ref{cor:sw}), so \texttt{G1-SW-column-swap} moves to proved. This is \emph{self-graded}: REVIEW must cold-read
+Lemma~\ref{lem:apex} (the common corner) and Step~2 (first touch) next cycle.
+\item \textbf{Weakest links, for the cold reader:} (a) the claim, in Step~2, that the tiles of $S_j$ cover $F(S_j)$ and nothing else does (it uses the non-overlap of tile images);
+(b) the uniqueness of the boundary vertex over $V$ in Lemma~\ref{lem:apex}; (c) Lemma~fan(ii)/(iv), which Theorem~trunk uses and which rest on the engine's own \texttt{Board.step} (REVIEW 11-29).
+\end{itemize}
+\end{document}
