@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[hyphens]{url}\sloppy
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\M}{\mathcal M}
+\newcommand{\toB}{\!\to\! B}\newcommand{\toC}{\!\to\! C}
+\title{Q585 (SW): (H-mono) is proved, so the shadow (Sh) and the whole branch (Br) are proved.\\
+\large Two linear heights on the puzzle triangle never decrease along a journey\\
+\normalsize PROVE 2026-11-29 c1. (SW) itself stays \emph{computed}: only the arms (Arm) remain (\S\ref{sec:arm}).}
+\author{Clio}\date{29 November 2026}
+\begin{document}\maketitle
+
+\begin{abstract}
+The 11-28 c2 tex (\texttt{2026-11-28c2-Q585-SW.tex}) proved the shadow theorem from one hypothesis, (H-mono): along a journey of a nest-$A$
+corner, the minimum band height of the gash never decreases, and no step's region reaches below it. Here (H-mono) is proved for every journey
+from every board in $\M$, toward either target. The proof is local. A step is the rotation of the unique good candidate $R\cup\mathrm{fan}(v^*)$
+(Theorem~NS!), and its puzzle image is a region of four unit triangles on the \emph{forward} side of the gash. A linear height $\lambda$
+cannot decrease in such a step as soon as $\lambda\ge0$ on the two forward unit vectors (Lemma~\ref{lem:crit}). So the only real question is
+which side is forward, for each target and each allowed class. That is settled by the x-rule: at the wrong corner the fan contains the direction
+$-d_T$ (Lemma~\ref{lem:side2}). The same criterion gives a second monotone height, $k_B=a+b$ for $B$-journeys and $k_C=-b$ for $C$-journeys. It
+discharges the extra hypothesis of the left-branch corollary of 11-28 c2. With both heights and the uniqueness of the mixed forward triangle, the two branch steps on
+each side of (SW) follow (Theorem~\ref{thm:br}). After them $y$ stands on $x$'s solo path for the other target. One consequence is a forced exclusion: on the right side, $x$'s first $C$-arm step can never use the end slot at $M-D$, or $y$ would find three pure forward triangles. So
+Observation~anat of 11-28 c2 is proved through index $t+1$, and only the arm commutation (Arm) is left. Every step is also checked exhaustively and board-free on the $24$
+good configurations of Lemma~fan, with live lesions, and along whole journeys at size~5 (full) and on two size-6 census residues never used before.
+\end{abstract}
+
+\section*{Provenance}
+\begin{itemize}
+\item Read first-hand this session: \texttt{2026-11-28c2-Q585-SW.tex} (all; Theorem~shadow and Corollary~lbranch cold-read line by line,
+\S\ref{sec:cold}), \texttt{2026-11-28-Q597-termination.tex} \S\S1--4 (Definition~$\M^*$, Lemmas sh, side, cand, fan, pack, srcA, Theorem~NS!,
+Cor.~term), the engine \texttt{code-1112c2-Q585/migrate.py} (\texttt{Board.step}, \texttt{journey}), and the summary and \S2 of
+\texttt{2026-11-20-Q597-no-repeat.tex} (to answer the brief's ``watch'' item). No browsing, no external source.
+\item Code: \texttt{proofs/code-1129-Q585-Hmono/}. \texttt{PREDICTION.md} was written at 04:50 UTC before any run, with an appended
+results section and a separately labelled \emph{post-hoc} section. \texttt{hlocal.py} (output \texttt{hlocal.out}) and \texttt{klocal.py}
+(\texttt{klocal.out}) are the board-free exhaustive checks. \texttt{hsign.py} calibrates the sign of $h$ on real boards. \texttt{hjour.py} runs
+whole journeys (\texttt{hjour5.out}, \texttt{hjour6\_r1.out}, \texttt{hjour6\_r2.out}). They reuse \texttt{code-1128-Q597/fanenum.py} and
+\texttt{nslib.py} unchanged.
+\end{itemize}
+
+\section{Setting}\label{sec:set}
+Notation of the c1 termination tex. The puzzle plane is $\Z^2=\Z[\omega]$, $\omega=\omega_6$, with $(a,b)=a+b\omega$, and
+$\psi(P)=(P_0+P_2,\,P_1+P_3)$ for $P\in\Z^4$. On a tile $\sigma$, $F|_\sigma=\psi\circ(\varphi|_\sigma)^{-1}$. So $F$ sends a vertex of the
+tiling to $\psi$ of its $\Z^4$ coordinates, and it is affine on each tile (Lemma~sh). The moving rhombus is $R=b+[0,U_0]+[0,U_1]$ with
+$U_0=(u,0)$, $U_1=(0,u)$, and $F(R)$ is the \emph{gash} $[P,Q]$, $P=\psi(b)$, $Q=P+2u$, with midpoint $M$ (Lemma~sh(d)). The class of $u$ is
+$\pm u$. Allowed classes: $\pm(0,1)$ and $\pm(1,-1)$ for $T=B$, $\pm(0,1)$ and $\pm(1,0)$ for $T=C$ (Lemma~fan).
+
+The three unit directions that matter are
+\[D=D_A=(0,1)=\omega,\qquad u_1=(1,-1)=\omega^{-1},\qquad u_2=(1,0)=1,\qquad u_2=u_1+D,\]
+exactly as in \texttt{fwd3} of the 11-28 c2 code. The \emph{region} of a step is $F(S)$, where $S$ is the hexagon the step rotates. A
+\emph{height} is a linear functional $\lambda:\Z^2\to\Z$ (extended to $\Z^2+\text{const}$ by adding a constant). Three heights are used:
+\[h(a,b)=a-a_A,\qquad k_B(a,b)=a+b,\qquad k_C(a,b)=-b,\]
+where $a=a_A$ is the line of side~$A$. $h$ is the band height of the 11-28 c2 tex: $h=0$ on side~$A$, $h(D)=0$, $h(u_1)=h(u_2)=1$. The
+gash of every nest-$A$ cell lies on side~$A$, which is the line $a=a_A$ (Lemma~sh(a)). \texttt{hsign.py} confirms on $40/40$ boards with nonempty
+nest~$A$ that $T_n\subseteq\{a\ge a_A\}$, so the forward unit vectors $u_1,u_2$ of the 11-28 c2 tex point into $T_n$. Nothing below uses
+this beyond the definition of $h$.
+
+\noindent\textbf{(H-mono)} for a journey, with respect to a height $\lambda$: (i) $\min\lambda(\text{gash})$ never decreases from one step to the
+next; (ii) every step's region has all its vertices at $\lambda\ge\min\lambda(\text{gash before that step})$. The 11-28 c2 statement is $\lambda=h$.
+Write (K-mono) for $\lambda=k_T$ on a journey toward $T$.
+
+\section{The shape of a step's region}\label{sec:shape}
+\begin{lemma}[regions]\label{lem:reg}
+Let $(M',R)\in\M^*$ be reached by good steps, not admissibly packed in a nest $\ne A$, journeying toward $T$. Let $v^*$ be the corner of
+Lemma~fan(iii) for $(T,u)$. Then the step rotates $S=R\cup\mathrm{fan}(v^*)$, and:
+\begin{enumerate}
+\item $F(\mathrm{fan}(v^*))$ lies in one closed half-plane $\Sigma$ of the gash line, the \emph{forward side}. It depends only on $T$ and the
+class of $u$.
+\item $F(S)$ is the union of four unit triangles in $\Sigma$. It is either a parallelogram $[P,Q]+[0,1]w$ with $w$ a unit vector into
+$\Sigma$ (type~a), or the side-2 triangle on $[P,Q]$ in $\Sigma$ (type~b).
+\item After the step the gash is $[P,Q]+w$ (type~a), or another side of that triangle (type~b).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Theorem~NS! the step applies the unique good candidate, which is $R$ plus the full fan at $v^*$ (Lemma~cand, Lemma~fan(iii)). The fan at
+$v^*$ is made of two triangles and a square: in Case~I of the proof of Theorem~NS! because $M$ is interior, and in Case~II by Lemma~srcA.
+
+1. The fan consists of the tiles across the two edges of $R$ at $v^*$, plus the one tile between them. By Lemma~side, the tiles across those two
+edges map into one closed half-plane $\Sigma$. The middle tile shares an edge with each of them and contains $v^*$, so its image is the
+sector at $M$ between the images of the other two. The next paragraph shows that the three images fill exactly $180^\circ$ at $M$, so the middle one
+lies in $\Sigma$ as well.
+For the dependence: the fan is one of the three fillings of Lemma~fan(i), translated by $b$, and $F$ of a translate by $b\in\Z^4$ is the
+$\psi(b)$-translate of $F$. So $\Sigma$ is determined by the pair $(u,v^*)$, and $v^*$ by $(T,u)$. Replacing $u$ by $-u$ does not change the
+rhombus as a set: $b-U_0-U_1+[0,-U_0]+[0,-U_1]=b+[0,U_0]+[0,U_1]$. Its corners, its fans, the x-rule and the gash are all set-level data.
+So $\Sigma$ depends only on $T$ and the class.
+
+2. This is the angle count in the proof of Lemma~fwd (11-28 c2), and it does not use $A$-orientation. The fan images are consecutive sectors at $M$ from
+one half of the gash to the other. $F$ is affine and orientation-preserving on each tile (Lemma~36). Their angles are $60,60,\theta$ with $\theta\in\{60,120\}$,
+and the total is $\equiv180\pmod{360}$, so it is $180$ and $\theta=60$. Hence the triangle images are two of the three unit triangles $T_L,T_M,T_R$ of $\Sigma$ at $M$,
+and the square's image is a unit rhombus with its $60^\circ$ angle at $M$. That rhombus covers the third of them and one unit triangle $T'$ beyond it. If $T'$ is attached to
+$T_L$ or $T_R$, then $F(S)$ is a parallelogram with long side $[P,Q]$. If $T'$ is attached to $T_M$, then $F(S)$ is the side-2 triangle.
+
+3. \texttt{prot} satisfies $\psi\circ\mathrm{prot}=\omega\,\psi$, so the rotation of $S$ about its centre $c$ is carried by $F$ to the rotation of $F(S)$ by
+the same angle about $\psi(c)$, and the new gash is the image of the old one. A parallelogram is invariant only under $180^\circ$, which sends the long side
+$[P,Q]$ to the opposite long side $[P,Q]+w$. The side-2 triangle is invariant only under $\pm120^\circ$, which send a side to another side.
+\end{proof}
+
+\begin{lemma}[forward-vector criterion]\label{lem:crit}
+In Lemma~\ref{lem:reg}, let $w_1,w_2$ be the two unit vectors pointing strictly into $\Sigma$, and let $\lambda$ be a height with $\lambda(w_1)\ge0$ and $\lambda(w_2)\ge0$.
+Put $m=\min(\lambda(P),\lambda(Q))=\min\lambda(\text{gash})$. Then every vertex of the region has $\lambda\ge m$, and the new gash has $\min\lambda\ge m$.
+Conversely, if $\lambda(w_j)<0$ for some $j$, then the type-a region $[P,Q]+[0,1]w_j$ has a vertex at $m+\lambda(w_j)<m$.
+\end{lemma}
+\begin{proof}
+Label so that $w_2$ makes $60^\circ$ with $u$ and $w_1=w_2-u$ makes $120^\circ$. The parallelogram $[P,Q]+[0,1]w_j$ has vertices $P,Q,P+w_j,Q+w_j$. The
+side-2 triangle has vertices $P,Q$ and the apex $P+2w_2=Q+2w_1$. Every one of these points is $P$ or $Q$ plus a non-negative combination of $w_1,w_2$.
+So its $\lambda$-value is $\ge m$. The new gash is one of the region's sides (Lemma~\ref{lem:reg}.3), so its vertices are among these points. For the converse,
+take the end $E\in\{P,Q\}$ with $\lambda(E)=m$; then $E+w_j$ is a vertex with $\lambda=m+\lambda(w_j)$.
+\end{proof}
+
+\section{Which side is forward}\label{sec:side}
+Write $\theta(z)$ for the argument of $\varphi(z)\in\mathbb C$. The engine's $\varphi$ (\texttt{mosaic.Geo}, $\mathrm{SIGN}=-1$) gives
+$\theta(1,0,0,0)=15^\circ$, $\theta(0,1,0,0)=75^\circ$, $\theta(0,0,1,0)=-15^\circ$, $\theta(0,0,0,1)=45^\circ$. The directions are $d_B$ at $45^\circ$ and
+$d_C$ at $-105^\circ$ (\texttt{fanenum.D}). The x-rule rejects a candidate $S$ if some vertex of $S$ has $x<\min_R x$, where $x(z)=\mathrm{Re}(\varphi(z)\bar d_T)$.
+
+\begin{lemma}[forward sides]\label{lem:side2}
+The forward side $\Sigma$ is:
+\begin{center}\begin{tabular}{lll}\toprule
+$T$ & class & forward side, and its two unit vectors $w_1,w_2$\\\midrule
+$B$, $C$ & $\pm(0,1)$ & the side $h>0$; \ $u_1,u_2$\\
+$B$ & $\pm(1,-1)$ & the side of $+D$; \ $D,u_2$\\
+$C$ & $\pm(1,0)$ & the side of $-D$; \ $-D,u_1$\\\bottomrule
+\end{tabular}\end{center}
+\end{lemma}
+\begin{proof}
+\emph{Class $(0,1)$.} This is the first paragraph of the proof of Theorem~shadow (11-28 c2): the fan at the front corner $v_f=v^*$ lies on the same side for
+every $A$-oriented rhombus (Lemma~side, with the gash direction flipping together with the front corner), and at $x$'s start that side contains the fan
+images, which lie in $T_n\subseteq\{h\ge0\}$. The unit vectors with $h>0$ are $u_1$ and $u_2$.
+
+\emph{Class $(1,-1)$, $T=B$.} Take $u=(1,-1)=1-\omega$, so that $U_0=(1,-1,0,0)$ and $U_1=(0,0,1,-1)$. Then $\varphi(U_0)=e^{i15^\circ}(1-e^{i60^\circ})=e^{-i45^\circ}$ and
+$\varphi(U_1)=e^{-i15^\circ}e^{-i60^\circ}=e^{-i75^\circ}$. The $x$-values of the corners $0,U_0,U_0+U_1,U_1$ are $0,0,-\tfrac12,-\tfrac12$, since $\theta(U_0)-45^\circ=-90^\circ$ and
+$\theta(U_1)-45^\circ=-120^\circ$. The acute corners are $0$ and $U_0+U_1$, the obtuse ones $U_0$ and $U_1$.
+At $U_1$, $R$ occupies the $150^\circ$ sector from $\theta=-45^\circ$ (toward $U_0+U_1$) counterclockwise to $105^\circ$ (toward $0$). It contains the bisector direction
+$30^\circ$ of $\varphi(U_0)-\varphi(U_1)$. So the fan at $U_1$ covers the open sector $(105^\circ,315^\circ)$, which contains the direction $225^\circ$ of $-d_B$. Points of a fan
+tile near $U_1$ in that direction have $x<x(U_1)=-\tfrac12=\min_R x$. Since $x$ is linear and tiles are convex, some vertex of that tile has $x<\min_Rx$, and every
+configuration at $U_1$ fails the x-rule. By Lemma~fan(iii), $v^*$ exists, so $v^*=U_0$.
+Orientation: $\varphi(U_1)$ is $30^\circ$ clockwise of $\varphi(U_0)$, so the counterclockwise boundary is $0\to U_1\to U_0+U_1\to U_0\to0$. Its $F$-image is
+$P\to M\to Q\to M\to P$. The edges at $U_0$ are $U_0+U_1\to U_0$ and $U_0\to0$, with images $Q\to M$ and $M\to P$, both of direction $-u=(-1,1)=\omega^2$ (argument
+$120^\circ$ in the standard picture of $\Z[\omega]$). By Lemma~side, the fan at $U_0$ lies to the \emph{right} of this direction. $D=\omega$, at $60^\circ$, is clockwise of
+$120^\circ$, hence on the right. So $\Sigma$ is the side of $+D$. The unit vectors strictly inside it are $D$ (at $120^\circ$ to $u_1$) and $u_2$ (at $60^\circ$).
+
+\emph{Class $(1,0)$, $T=C$.} Take $u=(1,0)$: $\varphi(U_0)=e^{i15^\circ}$ and $\varphi(U_1)=e^{-i15^\circ}$. Relative to $d_C$ at $-105^\circ$, the $x$-values of
+$0,U_0,U_0+U_1,U_1$ are $0,\cos120^\circ,\cos120^\circ,\cos90^\circ=0,-\tfrac12,-\tfrac12,0$. At $U_0$, $R$ occupies the sector from $195^\circ$ (toward $0$) to $345^\circ$ (toward
+$U_0+U_1$), which contains the bisector direction $270^\circ$ of $\varphi(U_1)-\varphi(U_0)$. So the fan at $U_0$ covers $(-15^\circ,195^\circ)$, which contains $75^\circ$, the direction of
+$-d_C$. As before, every configuration at $U_0$ fails the x-rule, and $v^*=U_1$. The counterclockwise boundary is again $0\to U_1\to U_0+U_1\to U_0$. The edges at
+$U_1$ have images $P\to M$ and $M\to Q$, of direction $u=1$ (argument $0^\circ$). Their right side is the lower half-plane, and $D$ at $60^\circ$ is on the left. So $\Sigma$ is
+the side of $-D$, with unit vectors $u_1=\omega^{-1}$ (at $60^\circ$ to $u$) and $-D=\omega^{-2}$ (at $120^\circ$).
+By Lemma~\ref{lem:reg}.1 the sign of $u$ does not matter.
+\end{proof}
+\noindent\emph{Exhaustive cross-check} (\texttt{hlocal.py}). For each $T$, each of the six $u$, both obtuse corners and every filling of
+\texttt{fanenum.fillings}, the script builds the 4-tile board and reads the side of every region vertex directly from its $\psi$-coordinates. It does not use
+any orientation convention. On the $24$ good allowed configurations, the forward side is $h>0$ for class $(0,1)$ (both targets), $+D$ for $B$ with class $(1,-1)$, and
+$-D$ for $C$ with class $(1,0)$, with no exception. This agrees with Lemma~\ref{lem:side2}. The $v^*$ found by the engine's test is $U_0$ for $B$ with $u=(1,-1)$ and $U_1$ for $C$ with $u=(1,0)$,
+as derived.
+
+\section{The theorem}\label{sec:thm}
+\begin{theorem}[(H-mono) and (K-mono)]\label{thm:hmono}
+Let $M\in\M$, let $x$ be a nest-$A$ corner, and let $T\in\{B,C\}$. Along the journey of $x$ toward $T$, (H-mono) holds for $h$, and (K-mono) holds for $k_T$. In fact
+every single step satisfies (i) and (ii) for both heights.
+\end{theorem}
+\begin{proof}
+By Cor.~term the journey is a finite sequence of good steps from states in $\M^*$, each not packed in $B$ or $C$. At each step $u$ has an allowed class for $T$ (Lemma~class of
+the no-repeat tex, as used in Theorem~NS!). Lemmas~\ref{lem:reg} and \ref{lem:side2} give the region and its forward unit vectors $w_1,w_2$. The values are:
+\begin{center}\begin{tabular}{llccc}\toprule
+$T$, class & $\{w_1,w_2\}$ & $h$ & $k_B=a+b$ & $k_C=-b$\\\midrule
+$B$ or $C$, $(0,1)$ & $u_1=(1,-1)$, $u_2=(1,0)$ & $1,\ 1$ & $0,\ 1$ & $1,\ 0$\\
+$B$, $(1,-1)$ & $D=(0,1)$, $u_2=(1,0)$ & $0,\ 1$ & $1,\ 1$ & ---\\
+$C$, $(1,0)$ & $-D=(0,-1)$, $u_1=(1,-1)$ & $0,\ 1$ & --- & $1,\ 1$\\\bottomrule
+\end{tabular}\end{center}
+All the relevant entries are $\ge0$. By Lemma~\ref{lem:crit}, each step satisfies (ii), and (i) for that step, for $h$ and for $k_T$. Chaining the steps gives (i) for the journey.
+\end{proof}
+
+\begin{remark}[what fails without the hypotheses]
+Lemma~\ref{lem:crit}'s converse locates every failure. On the \emph{wrong} side of a class-$(1,-1)$ gash the unit vectors are $-D$ and $-u_2$, and $h(-u_2)=-1$. So exactly the
+parallelogram along $-u_2$ drops a band. That is the ``partner triangle one band lower'' of the 11-28 c2 note (l.318--322). The lesions in \S\ref{sec:ver} hit exactly that filling.
+For class $(0,1)$ on the wrong side, both unit vectors have $h=-1$, and every filling drops. The heights are \emph{not} interchangeable between targets: $k_C(D)=-1$, so on a $B$-journey's class-$(1,-1)$ steps
+$k_C$ can drop. The journey control in \S\ref{sec:ver} sees this.
+\end{remark}
+
+\begin{corollary}[(Sh), unconditionally]\label{cor:sh}
+Theorem~shadow of \texttt{2026-11-28c2-Q585-SW.tex} holds without hypothesis. For an (SW) pair $x=(c,r)$, $y=(c,r-1)$ on $\tau\in\M$ and $T\in\{B,C\}$, the journey of
+$y$ toward the other target on $\tau;x\to T$ has gash path beginning $P[0]-D,\dots,P[f]-D$.
+\end{corollary}
+\begin{proof}
+The only hypothesis of Theorem~shadow is (H-mono) for $x$'s journey toward $T$ (it is used once, for ``every later region has all its vertices at height $\ge f$''). Theorem~\ref{thm:hmono} supplies it.
+\end{proof}
+
+\section{The left branch}\label{sec:left}
+\begin{corollary}[left branch, unconditionally]\label{cor:lb}
+In Corollary~\ref{cor:sh} with $T=B$, no step of $x$ after its step $f$ touches $y$'s three forward triangles at $Y_f=X_f-D$. Hence (Corollary~lbranch of 11-28 c2) $y$'s step $f$ is type~a
+with displacement $u_2$, and $y$'s gash after it is $g_*=Y_f+u_2$.
+\end{corollary}
+\begin{proof}
+Let $M$ be the midpoint of $X_f$, so $X_f=[M-D,M+D]$, and $\Delta$ has vertices $M-D$, $M+D$, $M-D+2u_2$. By Theorem~trunk, $x$'s step $f$ ends with class $(1,-1)$, and
+(Corollary~lbranch's proof) the new gash is the side $[M+D,\,M-D+2u_2]$ of $\Delta$, of direction $u_1$. $k_B$ is constant on it: $k_B(M+D)=k_B(M)+1$, and
+$k_B(M-D+2u_2)=k_B(M)-1+2=k_B(M)+1$. By Theorem~\ref{thm:hmono} (K-mono), every later step of $x$ has its region at $k_B\ge k_B(M)+1$ in all vertices.
+$y$'s forward triangles at $Y_f=[M-2D,M]$ are $T_L-D=(M-2D,M-D,M-D+u_1)$, $T_M-D=(M-D,M-D+u_1,M+u_1)$ and $T_R-D=T_L=(M-D,M,M+u_1)$. Their vertices
+$M-2D$, $M-D$, $M$, $M-D+u_1$, $M+u_1$ have $k_B$-values $k_B(M)-2$, $k_B(M)-1$, $k_B(M)$, $k_B(M)-1$, $k_B(M)$. A region all of whose vertices have $k_B\ge k_B(M)+1$ is contained in $\{k_B\ge k_B(M)+1\}$, so it contains none of these unit triangles. The rest is
+Corollary~lbranch of 11-28 c2.
+\end{proof}
+\section{The branch}\label{sec:br}
+Fix an (SW) pair $x=(c,r)$, $y=(c,r-1)$ on $\tau\in\M$, let $f$ be $x$'s first type-b index (Theorem~trunk), and let $M$ be the midpoint of $X_f=P[f]$. Put
+$N=M+u_1$. The unit triangles that occur are
+\begin{gather*}
+T_L=(M-D,M,N),\quad T_M=(M,N,M+u_2),\quad T_R=(M,M+u_2,M+D),\quad T_{\rm ap}=(N,M+u_2,N+u_2),\\
+\Lambda=T_M-D=(M-D,N-D,N),\quad T^y_L=T_L-D=(M-2D,M-D,N-D),\quad S_2=(N-D,N,N+u_1),\quad S_3=(N,N+u_1,N+u_2).
+\end{gather*}
+$\Delta=T_L\cup T_M\cup T_R\cup T_{\rm ap}$ is the side-2 triangle with vertices $M-D$, $M+D$ and the apex $N+u_2$. Its $m$-rhombus at $x$'s step $f$ is $\{T_M,T_{\rm ap}\}$
+(Lemma~fwd). The $B$-turn sends the gash to the right side $[M+D,N+u_2]$ (class $(1,-1)$). The $C$-turn sends it to the left side $[M-D,N+u_2]$ (class $(1,0)$, midpoint $N$). So
+$K[f+1]=[M+D,N+u_2]$ and $H[f+1]=[M-D,N+u_2]$. Three facts are used throughout.
+\begin{itemize}
+\item[(Loc)] A step changes the content of a unit-triangle position only inside its region. It moves contents by the rotation, and it preserves types (Theorem~shadow's proof).
+\item[(Uniq)] At a non-packed state exactly one of the three forward triangles is $m$. An end slot gives a type-a step, which moves the gash by the vector from the midpoint to that
+triangle's far vertex. The middle slot gives a type-b step onto the other side of the side-2 triangle whose class is allowed. This is Lemma~fwd, whose proof uses only Lemma~\ref{lem:reg}.
+For the type-b rule: the two $120^\circ$ rotations send the gash to the two other sides, which have different classes, and in every case below exactly one of them is allowed for the target (Lemma~fan(iv)).
+\item[(Sep)] Theorem~\ref{thm:hmono}: after a step whose new gash has $\min h=c$ (resp.\ $\min k_T=c$), every later region of the same journey has all its vertices at $h\ge c$ (resp.\ $k_T\ge c$).
+Such a region contains no unit triangle that has a vertex below $c$.
+\end{itemize}
+The $B$-turn $\rho$ sends $M-D\mapsto M+D\mapsto N+u_2\mapsto M-D$, so it moves the content of $T_R$ to $T_{\rm ap}$ and the $m$-rhombus to $\{T_M,T_L\}$ (Corollary~lbranch).
+The $C$-turn $\sigma$ is the inverse rotation, $M+D\mapsto M-D\mapsto N+u_2\mapsto M+D$. It moves the content of $T_R$ to $T_L$ and the $m$-rhombus to $\{T_M,T_R\}$. Before the turn $T_R$ is pure,
+because $x$'s slot at step $f$ is the middle one.
+
+\begin{theorem}[branch]\label{thm:br}
+\textbf{(L)} On $\tau;x\toB$, $y$'s journey toward $C$ has gashes $Y_f=X_f-D$, then $g_*=[N-D,N+D]$, then $H[f+2]$.
+\textbf{(R)} On $\tau$, $x$'s journey toward $C$ is not packed at $H[f+1]$. On $\tau;x\toC$, $y$'s journey toward $B$ has gashes $Y_f$, then $K[f+1]-D=[M,N+u_1]$, then $K[f+1]$.
+With Corollary~\ref{cor:sh} this proves Observation~anat (B) and (C) of 11-28 c2 up to index $t+1=f+2$.
+\end{theorem}
+\begin{proof}
+\emph{(R), $x$ is not packed at $H[f+1]$.} The segment $[M-D,N]$ of $H[f+1]$ is an edge of $T_L$, which lies on the $+D$ side, and of $\Lambda$, on the $-D$ side. Both are unit triangles of $T_n$.
+$T_L\subseteq\Delta\subseteq F(H)\subseteq T_n$ (Lemma~sh(c)). $\Lambda$ is one of $y$'s forward triangles at $Y_f$ in the state given by Corollary~\ref{cor:sh} on $\tau;x\toC$, hence the image of a fan tile, hence in $T_n$.
+So the open segment $(M-D,N)$ is interior to $T_n$. A packed rhombus of nest $s$ is a frame cell, whose image lies in $\mathrm{side}_s\subseteq\partial T_n$ (Lemma~sh(a)). So $x$ is not packed, and it takes a step $f+1$.
+
+\emph{(R), $x$'s step $f+1$.} Its forward triangles at $N$, on the $-D$ side (Lemma~\ref{lem:side2}), are $\Lambda$ (end at $M-D$), $S_2$ (middle), $S_3$ (end at $N+u_2$). None of them lies in $\Delta$ or in a trunk region (bands $B_j$, $j<f$), and $\Lambda,S_2,S_3$ carry their $\tau$-contents.
+\begin{itemize}
+\item \emph{$\Lambda$ is $m$: impossible.} The region is the strip $H[f+1]+[0,1](-D)$, which consists of $T^y_L,\Lambda,S_2,S_3$ in this order. Its $180^\circ$ rotation gives $T^y_L$ and $\Lambda$ the contents of $S_3$ and $S_2$, which are pure.
+The new gash $H[f+1]-D$ has $k_C\equiv k_C(M)+2$. By (Sep) for $k_C$, no later step of $x$ touches $T^y_L\ni M-D$, $\Lambda\ni M-D$ or $T_L\ni M$, since $k_C(M-D)=k_C(M)+1$. $y$'s steps $j<f$ have regions in $B_j$ (Theorem~shadow). So at $y$'s step $f$ all three of its forward triangles $T^y_L,\Lambda,T_L$ are pure. $T_L$ is pure by $\sigma$, and $x$'s step $f+1$ region lies on the $-D$ side, so it does not contain $T_L$. That contradicts (Uniq) for $y$.
+\item \emph{$S_2$ is $m$.} Type~b. The region is the side-2 triangle $M-D,\ N+u_2,\ N-D+u_1$. The $C$-rotation sends the gash to the side $[N-D+u_1,N+u_2]$ of class $(0,1)$; the third side has class $(1,-1)$, which is forbidden for $C$. So $M-D\mapsto N+u_2\mapsto N-D+u_1\mapsto M-D$, and the $m$-rhombus $\{S_2,\text{apex triangle}\}$ goes to $\{S_2,\Lambda\}$. \emph{$\Lambda$ is now $m$.} The new gash has $h\equiv f+2$.
+\item \emph{$S_3$ is $m$.} Type~a. The region is the strip $H[f+1]+[0,1]u_1=\Lambda,S_2,S_3,S'_3$, and the rotation sends the $m$-rhombus $\{S_3,S'_3\}$ to $\{S_2,\Lambda\}$. \emph{$\Lambda$ is now $m$.} The new gash is $H[f+1]+u_1$, with $\min h=h(N-D)=f+1$.
+\end{itemize}
+\emph{(R), $y$'s step $f$.} In both possible cases, (Sep) for $h$ shows that no later step of $x$ touches $T^y_L$, $\Lambda$, $T_L$, since each has a vertex at height $f$. $T_L$ is pure (from $\sigma$, and outside $x$'s step-$(f+1)$ region), and $\Lambda$ is $m$. So $y$'s slot at $Y_f$ is the middle one (Uniq), and its step $f$ is type~b on $\Delta-D$, with vertices $M-2D,M,M+2u_1$. The two other sides have classes $(1,0)$ and $(1,-1)$, and $B$ allows only $(1,-1)$. So the new gash is $Z=[M,M+2u_1]=K[f+1]-D$, with midpoint $N$.
+\emph{(R), $y$ is not packed at $Z$.} $[M,N]$ is an edge of $T_L$ ($-D$ side) and of $T_M$ ($+D$ side), both in $\Delta\subseteq T_n$. Argue as for $x$.
+\emph{(R), $y$'s step $f+1$.} Its forward triangles at $N$, on the $+D$ side, are $T_M$ (end at $M$), $T_{\rm ap}$ (middle), $S_3$ (end at $N+u_1$). $T_M$ is $m$ after $\sigma$, since the centre triangle of $\Delta$ is fixed. Nothing touches it afterwards. $x$'s step-$(f+1)$ region lies on the $-D$ side of $H[f+1]$, while $T_M$, with vertices $M=(M-D)+D$ and $M+u_2=N+D$, lies on the $+D$ side. Later $x$-steps lie at $h\ge f+1$, while $h(M)=f$. $y$'s trunk regions lie in bands $<f$. $y$'s step-$f$ region is $\Delta-D=T^y_L\cup\Lambda\cup T_L\cup S_2$, since $T_{\rm ap}-D=S_2$. By (Uniq) $y$'s slot is $T_M$, a type-a step moving the gash by $(M+u_2)-N=D$. The new gash is $Z+D=[M+D,N+u_2]=K[f+1]$.
+
+\emph{(L), $y$'s step $f+1$.} $y$'s step $f$ is Corollary~\ref{cor:lb}, which gives $g_*=Y_f+u_2=[N-D,N+D]$, with midpoint $N$. Its forward triangles (side $h>0$) are $S_2$ (end at $N-D$), $S_3$ (middle) and $T_{\rm ap}$ (end at $N+D=M+u_2$).
+\begin{itemize}
+\item $S_2$ and $S_3$ carry their $\tau$-contents. They lie in band $B_{f+1}$, outside $\Delta$ and the trunk regions. Every later $x$-region has $k_B\ge k_B(M)+1$ (proof of Corollary~\ref{cor:lb}), while $k_B(N)=k_B(M)$ and $N$ is a vertex of both. $y$'s steps $\le f$ have regions in bands $\le f$.
+\item $T_{\rm ap}$ carries the content of $T_R$ before $x$'s step $f$, moved there by $\rho$, and that content is pure. $T_{\rm ap}\ni N$, so later $x$-steps miss it, and it lies in band $B_{f+1}$.
+\end{itemize}
+So exactly one of $S_2,S_3$ is $m$ in $\tau$ (Uniq for $y$). Compare $x$'s step $f+1$ in its solo $C$-journey on $\tau$. By (R) it exists. Its forward triangles are $\Lambda,S_2,S_3$ with their $\tau$-contents, so by (Uniq) $\Lambda$ is pure there, and $x$'s slot is whichever of $S_2,S_3$ is $m$.
+\begin{itemize}
+\item $S_2$ is $m$. For $y$ this is an end slot: type~a, displacement $(N+u_1)-N=u_1$, new gash $[N-D+u_1,N+D+u_1]$. For $x$ it is the middle slot. As computed in (R), the new gash is $[N-D+u_1,N+u_2]$, and $N+u_2=N+D+u_1$. Equal.
+\item $S_3$ is $m$. For $y$ this is the middle slot. The region is the side-2 triangle $N-D,\ N+D,\ N+u_1+u_2$. The side of class $(1,0)$ is $[N-D,N+u_1+u_2]$; the other side has class $(1,-1)$, forbidden for $C$. For $x$ it is an end slot. As computed in (R), the new gash is $H[f+1]+u_1=[N-D,N+u_2+u_1]$. Equal.
+\end{itemize}
+In both cases $y$'s gash after its step $f+1$ is $x$'s solo gash after step $f+1$, which is $H[f+2]$. $g_*$ is $A$-oriented, so it is not packed.
+\end{proof}
+
+\noindent\textbf{Data for the intermediate claims} (\texttt{brslot.py}, prediction appended to \texttt{PREDICTION.md} before the run). The slot of $x$'s first $C$-arm step for (SW) corners: size~5, full closure, $987$ (SW) corners: $S_2$ in $848$, $S_3$ in $139$, $\Lambda$ in $\mathbf{0}$, and $x$ is never packed at $H[f+1]$. For nest-$A$ corners that are \emph{not} the $x$ of an (SW) pair, it is $\Lambda$ (shift $-D$) in $2704$ of the $3093$ other corners that take a step $f+1$ ($791$ more are packed at $H[f+1]$). So ``$\Lambda$ is never $m$'' is a genuine consequence of $y$'s presence, not a property of all journeys. The conclusions of Theorem~\ref{thm:br} are Observation~anat, $987/987$ (11-28 c2).
+
+\section{What is left: the arms}\label{sec:arm}
+After Theorem~\ref{thm:br}, both sides of (SW) have reached a state where $x$ has finished and $y$ stands on $x$'s own solo path for the other target: on the left at $H[f+2]$, on the
+right at $K[f+1]$. Observation~anat says that $y$ then follows those solo paths position by position. Whether the final boards agree is \textbf{(Arm)}. It is not
+implied by positions: the tile-level suffixes differ in about half of the pairs (11-28 c2, \S2). The two arms have $B$-regions in $\{k_B\ge k_B(M)+1\}$ and $C$-regions in
+$\{k_C\ge\min k_C(H[f+2])\}$. Those half-planes meet, so (Sep) does not separate the arms from each other. (Arm) is a two-rhombi-in-flight commutation, an instance of (FC2), and it is not attempted here.
+
+\section{Cold read of Theorem shadow (11-28 c2)}\label{sec:cold}
+The brief asked for this, since that file had not been cold-read. I re-derived each step:
+\begin{itemize}
+\item \emph{No circularity.} The proof uses Lemma~fwd for $y$, Lemma~mosP, Theorem~trunk, Lemma~sh(c), and (H-mono) for $x$. It does not use (Sh) or (SW) for $y$ anywhere ([[a-cited-lemmas-hypothesis-can-be-the-goal]] checked).
+\item \emph{Strip contents.} With $T^x_L=(M-D,M,M+u_1)$, $T^x_M=(M,M+u_1,M+u_2)$, $T^x_R=(M,M+u_2,M+D)$: the strip $[M-D,M+D]+[0,1]u_1$ is
+$\Lambda_2=T^x_M-D$, $T^x_L$, $T^x_M$, $T^x_R$, split along the unit diagonals of direction $u_2$ (the diagonal $D-u_1$ has squared length $3$). The strip along $u_2$ is
+$T^x_L,T^x_M,T^x_R$ and $T''=(M+D,M+u_2,M+D+u_2)$. $y$'s slots are $T^x_L-D$, $\Lambda_2$, $T^y_R=T^x_R-D=T^x_L$. All as stated.
+\item \emph{A redundant clause.} ``Its region $Q_i$ still has its $\tau$-content'' is not needed. The slot argument uses only that, just before $x$'s step $i$, exactly $T^x_L$ or
+$T^x_R$ among $x$'s forward triangles is mixed (Lemma~fwd.1 for $x$'s own state). It is harmless.
+\item \emph{Rotation sense at $\Delta$ (Corollary~lbranch).} The $B$-rotation $\rho$ sends the bottom side $[M-D,M+D]$ to the right side $[M+D,\text{apex}]$, so $\rho(M-D)=M+D$,
+$\rho(M+D)=\text{apex}$, and $\rho(\text{apex})=M-D$. The corner triangle at the apex, which is the $m$-partner of $T^x_M$, goes to the corner triangle at $M-D$, which is $T^x_L$. Confirmed.
+\end{itemize}
+Verdict: Theorem~shadow and Corollary~lbranch are correct as implications. With Theorem~\ref{thm:hmono} and Corollary~\ref{cor:lb} they are unconditional.
+
+\section{Verification}\label{sec:ver}
+\paragraph{Board-free, exhaustive} (\texttt{hlocal.out}, \texttt{klocal.out}). Predictions P1--P4 are in \texttt{PREDICTION.md}, written before the run.
+\begin{center}\small\begin{tabular}{lll}\toprule
+check & prediction & result\\\midrule
+P1: good allowed configs, (i) and (ii) for $h$ & $24/24$ & $\mathbf{24/24}$\\
+P2: forward side of $(1,-1)$ for $B$ / $(1,0)$ for $C$ & $+D$ / $-D$ & $+D$ ($6/6$) / $-D$ ($6/6$)\\
+P3: lesion, wrong corner, class $(0,1)$ & $3/3$ fillings fail & $6/6$ fail per target\\
+P3: lesion, wrong corner, $(1,-1)$ for $B$ & exactly one filling fails & only \texttt{stt} fails ($2/6$)\\
+P3: lesion, wrong corner, $(1,0)$ for $C$ & exactly one filling fails & only \texttt{tts} fails ($2/6$)\\
+P4: lesion, forbidden class at the x-passing corner & $\sim1$ of $3$ fails & $2/6$ per target (x-failing corner $0/6$)\\
+post hoc: (K-mono) per step, $k_T$ & not predicted & $24/24$; lesions $8/12$ (wrong corner) and $4/24$ fail\\\bottomrule
+\end{tabular}\end{center}
+For the good configurations the new gash is the engine's own (\texttt{Board.step} on the 4-tile board). For the lesions the rotation is applied with the engine's rule copied
+verbatim (\texttt{manual\_newR}). Per-step increments of $\min h$ on good configurations take the values $0,1,2$, and $2$ occurs only for type-b steps (gash to the far side of $\Delta$).
+
+\paragraph{Locality} The step is local. \texttt{Board.step} chooses $k$ from $R$'s tiles and $d$ alone, and the rotation centre is the centroid of $S$'s corners. So a
+board-free check of the $24$ configurations covers every step of every journey, up to translation by $b\in\Z^4$. Linear heights see translation as a constant shift.
+The 4-tile board has exactly one candidate, while a real board may have two (one per obtuse corner). Theorem~NS! says the engine then takes the good one, which is the configuration checked.
+
+\paragraph{Whole journeys} (\texttt{hjour.py}, global $h=a-a_A$, every nest-$A$ corner, both targets). The control column applies the \emph{other} target's $k$ and is
+expected to fail.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+sample & journeys per target & (H-mono) (i), (ii) & (K-mono) (i), (ii) & control fails\\\midrule
+size 5, full closure (states 0--134) & 4871 & 4871/4871 each & 4871/4871 each & $B$ 4871, $C$ 3123\\
+size 6, residue 1 mod 24 (fresh) & 1395 & 1395/1395 each & 1395/1395 each & $B$ 1395, $C$ 1001\\
+size 6, residue 2 mod 24 (fresh) & 1409 & 1409/1409 each & 1409/1409 each & $B$ 1409, $C$ 1030\\\bottomrule
+\end{tabular}\end{center}
+\noindent Longest size-5 journeys, $\min h$ of the gash before each step: length 11 (size 5): $0,1,2,3,4,5,6,7,8,9,9$ and $0,1,2,2,4,5,\dots$ (a type-b step can raise $\min h$ by 2); length 13 (size 6, residue 2): $0,1,2,3,3,3,5,6,7,8,9,10,10$. All region vertices also have $h\ge0$ in every journey. The cgroup OOM counter stayed at 124.
+
+\paragraph{Brief corrections} (1) The brief's out-of-sample chunks ``24 and 25'' do not exist: \texttt{census\_sized} chunks are residues $\mathrm{idx}\bmod24$, so they are
+$0..23$, and 24 and 25 would be residues 0 (taken) and 1. I used residues 1 and 2, which are not among the taken 0, 19, 20--23 (grep of every \texttt{\% 24} in
+\texttt{proofs/} and \texttt{reviews/}). (2) The ``lattice-height potentials of 11-20'' hint: the no-repeat heights are $h_1=\eta_T(P_0)$ and $h_0=-\eta_T(P_1)$, one per
+lattice $\Lambda_0,\Lambda_1$ and target-dependent. $h$ is the $a$-coordinate of $\psi(P)=P_0+P_1$, target-independent, and $k_T$ is $\eta$-like but evaluated on the sum
+$P_0+P_1$. Neither is one of the 11-20 heights, and this proof does not use them.
+
+\section{Status}
+\begin{itemize}
+\item \textbf{Proved:} Lemmas~\ref{lem:reg}, \ref{lem:crit}, \ref{lem:side2}; Theorem~\ref{thm:hmono} ((H-mono) for every journey, and (K-mono)); Corollary~\ref{cor:sh} ((Sh)); Corollary~\ref{cor:lb} (left branch, first step).
+Premises: Theorem~NS!, Cor.~term, Lemmas sh, side, cand, fan, srcA, class, 36 (c1 termination and no-repeat texs); Theorem~trunk, Theorem~shadow, Lemma~fwd, Corollary~lbranch (11-28 c2, cold-read here).
+\item \textbf{Also proved:} Theorem~\ref{thm:br} (the whole branch, both sides).\item \textbf{Open:} (Arm) only (\S\ref{sec:arm}). \texttt{G1-SW-column-swap} stays \emph{computed}.
+\end{itemize}
+\end{document}
