@@ -34,3 +34,7 @@ Second potential k_B=a+b (B), k_C=-b (C): per-step monotone on all 24 good confi
 For (SW) pairs, x's first C-arm step (from H[f+1]) is never the S1 case (type a, midpoint shift -D); for non-SW corners it may be.
 Result (states 0-30): SW 0/104 S1 (94 S2, 10 S3); other corners 280/428 S1. Live control.
 Full run: SW 0/987 S1 (848 S2, 139 S3); other 2704/3093 S1.
+
+## (Arm) reduction prediction, 05:15 UTC before armred.py: (i) W_L == W_R as tilings 987/987.
+Result armred full: (i) 987/987; arms from W_L share a unit triangle 0/987; FC2 at W_L both orders 987/987.
+## (Arm-disj) on solo journeys: prediction (05:20, after armred, before armdisj full run): holds for SW corners 100%; for other corners unsure (first 20 states: 240/240).
