@@ -31,3 +31,11 @@ Hence the STRONG form: B-steps >= f+1 and C-steps >= f+1 share no unit triangle.
  V2 B-arm tiles >= s(V~), C tiles (from f+1) <= s(V~): 100%.  V3 strong Arm-disj: 100%.  c1-form: 100%.
  L1 lesion (B-arm of x vs C-journey-from-f'+1 of a DIFFERENT corner x' on the same board): intersections occur
     (guess 5-30% of pairs), and EVERY intersecting pair violates s0 or s1 bound (the bound implies disjointness).
+
+## Results (appended after the runs)
+- liftlocal.py: s0, s1: B lower 12/12, C upper 12/12. Lesion heights fail somewhere (P1 B 10/12; P2 C 6/12; P2+P3 C 10/12;
+  P0 C 8/12; plane k_B C 10/12; plane b B 10/12).  P-liftlocal prediction (~50%) came out TRUE.
+- liftmono.py full size 5 whole journeys: 4871/4871 for s0, s1, s0+s1, both targets.
+- verify.py size 5 full (5194 boards, 4871 corners): V1 71014/71014 B steps, 60590/60590 C steps; V2 4871/4871 both;
+  V~ corner of R^B and R^C 4871/4871; V3 strong and c1-form 4871/4871.  L1 lesion: 342/1361 cross-corner pairs intersect
+  (25%, inside the predicted 5-30%), and 342/342 of them violate the s-bounds (as the proof requires).
