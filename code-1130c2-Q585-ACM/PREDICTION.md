@@ -55,3 +55,22 @@ both orders are peeling orders). D = set of landing indices whose cell differs.
 - D empty never happens unless the two cells land identically swapped (i.e. D={k,k+1}): just record.
 RESULT window size<=5: 480 adjacent swaps; consecutive transposition 459/480 (rel (0,1) 216, (1,2) 243); 4-window (1,2,3,4) 19;
 (1,3) 2; same overall cell set 480/480. WIN pred 90% -> 95.6%; SWAP2 pred 60% -> 95.6%. Elementary-move locality FALSE on 21.
+## wake.py (before run): swap x_i y <-> y x_i from the common mosaic M_i (after x_1..x_{i-1}); two-row alpha, size<=5.
+wake(r) = set of tile vertex-sets removed while r journeys ALONE from M_i (excluding r's own rhombus copies).
+- K: tiling after the pair equal in both orders  <=>  wakes disjoint: 80%.
+- J: q moves (H changes) => wakes intersect: 95%.
+RESULT wake size<=5: K 108/108 (67 disjoint, 41 intersect). Pred 80% -> exact.
+## wake2.py (before run), intersecting swaps only:
+- PS: the pair {x_i,y} lands on the same 2 cells in both orders (identities swapped or not): 50%.
+- QM: q moves (G_{i-1} != G_i)  ==> intersect: 100% (from K, since disjoint => everything after same).
+- QM<=>intersect: 50%.
+RESULT wake2 size<=5: q moves <=> wakes intersect 108/108 (41/41 intersecting); in intersecting swaps the pair's landing set
+always changes (0/41 same). PS pred 50% -> 0%. QM<=>I pred 50% -> 100%.
+## out-of-sample (before run): wake2 on size-6 cells only: K and QM<=>I both 100%.
+RESULT wake2 size-6 only: QM<=>I 337/337 (109 intersect), pair set changes 0/109 same.
+trace_small: crossing mosaic (T=121): solo x and solo y land on the SAME box (-2,-2), shared wake 11 tiles;
+non-crossing (T=211): solo targets differ, wakes disjoint.
+## solo.py (before run): swaps x_i y from M_i, size<=6.
+- SC: wakes intersect <=> solo targets equal: 90%.
+- SC2: when solo targets are equal, the first-sent rhombus lands on that box (in both orders): 90%.
+RESULT solo size<=6: SC 445/445 (150 collisions), SC2 150/150. Both predictions (90%) under-confident.

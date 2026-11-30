@@ -226,6 +226,37 @@ $k+1..k+4$, and on $2$ it swaps $k+1,k+3$. So the natural ``one swap = one eleme
 stated, even though all arrival tableaux are dual equivalent ($4549/4549$, c1). A proof of (H$_i$) must work with landing sets.
 \end{itemize}
 
+
+\subsection{Late addendum: bracket matching is crossing of wakes (computed)}
+Fix a swap $x_i\,y\leftrightarrow y\,x_i$ in (H), and let $M_i$ be the common mosaic after $x_1\cdots x_{i-1}$. The \emph{wake} of a
+rhombus is the set of non-rhombus tiles that its journey removes when it is sent \emph{alone} from $M_i$.
+(Predictions were written first, \texttt{wake.py}, \texttt{wake2.py}.)
+\begin{itemize}
+\item The tiling after the pair is the same in both orders $\iff$ the two wakes are disjoint: $108/108$ (size $\le5$, $41$ intersect).
+This is the (MC) law ``boards commute iff disjoint wakes'' again.
+\item $q$ moves ($G_{i-1}\ne G_i$) $\iff$ the wakes intersect: $108/108$ in sample, and \textbf{$337/337$ out of sample}
+(size-$6$ cells only, $109$ intersect).
+\item When they intersect, the pair's own landing set always changes ($0/41$, $0/109$), so neither rhombus lands where it did.
+\end{itemize}
+Combined with (H) and the bracket insertion rule, this gives a dictionary. \emph{The $2$ landed by $x_i$ brackets the current
+$q_i$ (the first restricted-unmatched $1$ after it) if and only if the journeys of $x_i$ and $y$ from $M_i$ cross.}
+So (L) would follow from three statements:
+(Comm) disjoint wakes $\Rightarrow$ the two journeys commute;
+(Cross) wakes cross $\iff$ bracket match;
+(Jump) when they cross, the new landing set is $x_A\sqcup\{$the next restricted-unmatched $1$ to the left$\}$.
+(Comm) is the (MC)-type confluence statement. (Cross) and (Jump) are the genuinely new geometry. They tie a local event (two
+journeys sharing a tile) to the global bracket structure of $T$.
+
+\paragraph{Sharper: crossing is competition for one box (\texttt{solo.py}, size $\le6$).} Let $\tau(r)$ be the box that $r$ lands on
+when sent alone from $M_i$. Then \emph{wakes intersect $\iff\tau(x_i)=\tau(y)$}: $445/445$, with $150$ collisions. On a collision
+the first-sent rhombus lands on the contested box, in both orders: $150/150$. In the smallest witness
+($\lambda=\mu=(2,1)$, $\nu=(3,2,1)$, $T=1\,2\,1$), $x$ and $y$ both target $(-2,-2)$. Whichever is sent second is displaced, to
+$(-1,-3)=q_1$ (the rightmost $1$) if it is $y$, and to $(-3,-1)=q_0$ (the rightmost unmatched $1$) if it is $x$. In the other
+mosaic of that cell ($T=2\,1\,1$) the targets differ and the wakes are disjoint. So (Cross) becomes: \emph{$x_i$ and $y$ compete
+for one box iff the $2$ of $x_i$ brackets $q_i$.} This is the two-letter bumping picture (bracket matching as insertion), realised
+by migration. The next session should try to prove (Comm) and ``competition $\Rightarrow$ first-sent wins'' from the step table
+of Q597, and then identify the displaced rhombus's landing.
+
 \section{Verification}
 \begin{center}\begin{tabular}{lrrl}\toprule
 check (prediction written first; \texttt{PREDICTION.md}) & result & pred. & script\\\midrule
@@ -245,6 +276,9 @@ K1$'$ $\kappa=\rho R_{iii}$ (two-row, size $\le6$) & $317/317$ & $100\%$ & \\
 \quad control: count the $2$'s sent \emph{before} $y$ instead & $412/758$ & $\ll100\%$ & \\
 \quad $y$ itself lands on $q_i$ & $608/758$ & & \\
 adjacent swaps: arrival change is one consecutive transposition & $459/480$ & $60\%$ & \texttt{window.py 5}\\
+swap $x_iy$: tiling equal after pair $\iff$ wakes disjoint, size $\le5$ & $108/108$ & $80\%$ & \texttt{wake.py 5}\\
+\quad $q$ moves $\iff$ wakes intersect, size $\le5$ / size-$6$ only & $108/108$ / $337/337$ & $50\%$ / $100\%$ & \texttt{wake2.py}\\
+\quad wakes intersect $\iff$ equal solo targets; first-sent wins, size $\le6$ & $445/445$; $150/150$ & $90\%$; $90\%$ & \texttt{solo.py 6}\\
 \bottomrule\end{tabular}\end{center}
 Sizes $\le6$ include the size-$6$ cells, which are out of sample for everything formulated today (all formulations were made
 on size $\le5$ output). (H) was formulated from five printed size-$\le6$ examples and then tested on all $758$, so it is in sample
