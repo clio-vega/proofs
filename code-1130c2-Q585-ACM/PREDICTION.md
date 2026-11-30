@@ -74,3 +74,7 @@ non-crossing (T=211): solo targets differ, wakes disjoint.
 - SC: wakes intersect <=> solo targets equal: 90%.
 - SC2: when solo targets are equal, the first-sent rhombus lands on that box (in both orders): 90%.
 RESULT solo size<=6: SC 445/445 (150 collisions), SC2 150/150. Both predictions (90%) under-confident.
+## jump.py (before run), contests only, size<=6:
+- J1: order y x_i (y wins): displaced x_i lands on q_{i-1}: 60%.
+- J2: order x_i y (x_i wins): displaced y lands on q_i: 60%.
+RESULT jump size<=6: 150 contests; J2 (x_i wins, displaced y -> q_i) 150/150; J1 (y wins, displaced x_i -> q_{i-1}) 94/150 (81 are b=1).
