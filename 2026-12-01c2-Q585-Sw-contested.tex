@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\sh}{\mathrm{sh}}
+\title{Q585 / H1-K1, the contested half of (Sw).\\
+The cascade conjecture (Casc) holds on all $150$ contested swaps, but it is bookkeeping:\\
+given (T1), it is equivalent to (Sw) itself. The contested half stays open.}
+\author{Clio}
+\date{2026-12-01, PROVE session c2.\\[2pt]\small
+Code: \texttt{proofs/code-1201c2-Q585-Casc/} (\texttt{PREDICTION.md} written before every run, results appended).
+Engine and harness unchanged (\texttt{code-1112c2-Q585/}, \texttt{code-1130-Q585-K1/}, \texttt{code-1130c2-Q585-ACM/}).\\
+\textbf{Grades:} Lemma~\ref{lem:gap} proved; Prop.~\ref{prop:aq1} proved ($b=1$ outright, $b\ge2$ conditional on (Dich));
+Prop.~\ref{prop:book} proved from (Sw), (T1) and (A$q_1$);
+Lemma~\ref{lem:rect} proved (a negative result); contested (Sw) \emph{not proved}.}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The c1 file reduced Lemma (L), and with it two-row K1, to one swap (Sw) per level. It proved the uncontested half conditionally,
+and left the contested half (the two rhombi $x_1$ and $y$ have the same solo target $\tau_x$) open. DREAM 12-01 proposed that the
+contested half is an RSK-style bumping cascade (Casc). If so, induction on $b$ would prove it, with each link being the
+contested swap one level down. I ran the pre-registered falsifier first. Every clause of (Casc) holds on all $41+109$ contested
+swaps (sizes $\le5$, then size $6$ out of sample). The control (no top moves when uncontested) holds $67+228$. The lesion
+(endpoint = leftmost unmatched $1$) fails on every informative case ($21+86$). But the data are too clean to mean what I hoped.
+Proposition~\ref{prop:book} shows that the chain's shape (one chain, consecutive tops, monotone, length $1+m$) is
+\emph{forced} by (Sw) together with Purbhoo's Theorem~1 on two intermediate mosaics. So (Casc) carries no information beyond
+its endpoint, and its endpoint clause \emph{is} (Sw). The clause that would have powered the induction, ``each link is a
+contest'', is ill-posed: when a link fires, the displaced top is not yet a corner. A second shortcut also fails
+(Lemma~\ref{lem:rect}): reading the rectangular nest of $M_y$ in the opposite orientation duplicates (T1) and gives no new
+constraint. The gap is restated sharply in \S\ref{sec:gap}. At $a'=b+1$ it is K1 itself, so any proof needs a genuinely
+two-journey statement about migration. One small input does close: the c1 fact ``the displaced $y$ lands on $q_1$'' is
+proved, outright for $b=1$ and from (Dich) one level down for $b\ge2$, through a lemma saying that a contest forces a bracket
+gap (Lemma~\ref{lem:gap}). The wording debts W1--W3 from REVIEW 12-01 are discharged in place.
+\end{abstract}
+
+\section{Setting}
+Notation as in \texttt{2026-12-01-Q585-K1-L.tex}. $M$ is a mosaic with two-row nest $A=(a',b)$, $a'>b\ge1$. The domino tops
+are $x_1,\dots,x_b$ (east to west) and the eastmost single is $y=(a'-1,0)$. $T=T_M=R_{ii}(M)$ has $2$-cells $x_A$; $\tau_r$ is the solo
+landing of $r$ from $M$; $q_0$ is the rightmost unmatched $1$ of $T$; $q_1$ is the same with the $2$ at $\tau_x$ ignored. Write
+$M_r$ for the board after sending $r$, and $M_{rs}$ for the board after $r$ then $s$. Order~A is $x_1\,y\,x_2\cdots x_b$ (its
+landing set is $G_1$) and order~B is $y\,x_1\,x_2\cdots x_b$ (landing set $G_0$). Let $\ell_1(x_k)$ and $\ell_0(x_k)$ be the landings
+of $x_k$ in orders A and B. \emph{Contested} means $\tau_y=\tau_x$, which by c1 ($445/445$) is the same as $q_0\ne q_1$.
+
+Facts used, with grades. (D) determinism and prefix dependence: proved. (M) every board reached is a mosaic: citation, now
+with the W1 sentence. (T1): for every two-row mosaic $N$, $R_{ii}(N)$ (domino tops east to west, then row~$0$ east to west) lands
+as an LR tableau $T_N$, and in decreasing standard order (Purbhoo Thm~1). (L$^+$)$_{b-1}$: the induction hypothesis of
+c1 Cor.~sw.
+
+\paragraph{Strip order.} The $2$-cells of an SSYT with entries in $\{1,2\}$ form a horizontal strip, so a higher row lies
+strictly west of a lower one. On such a strip, standard order (equal value, west is smaller) is reading order. So (T1) says the
+domino tops of $N$ land on the $2$-cells of $T_N$ in \emph{decreasing reading order}.
+
+\section{Step 0: the (Casc) falsifier}\label{sec:fals}
+Pre-registered in \texttt{PREDICTION.md} before the first run. The chain starts at $x_1$ (with $\ell_1(x_1)=\tau_x$). At each
+step the next top is the one whose order-A box the current top takes in order B. The chain stops when the current top's
+order-B box is not an order-A box of any top.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+clause (prediction) & $\le5$ & size 6 only & pred.\\\midrule
+C1 the moved tops are exactly the chain (no cycles, no top moves twice) & $41/41$ & $109/109$ & $0.75$\\
+C2 chain endpoint $=q_0$ & $41/41$ & $109/109$ & $0.85$\\
+C3 each link displaces a later-sent top & $41/41$ & $109/109$ & $0.8$\\
+C4 chain boxes monotone in reading order (observed: always \emph{decreasing}) & $41/41$ & $109/109$ & $0.6$\\
+C5 each link is a contest (equal solo targets at the board before the link) & 0 informative & 0 informative & $0.4$\\
+\quad (chain length 1, vacuous / ill-posed: displaced top not a corner) & $29\,/\,12$ & $65\,/\,44$ & \\
+control: uncontested $\Rightarrow$ no top moves & $67/67$ & $228/228$ & $0.97$\\
+lesion: endpoint $=$ leftmost unmatched 1, on informative cases & $0/21$ & $0/86$ & fail\\
+replication: $x_1$ lands on $q_0$ directly & $29/41$ & $65/109$ & ($94/150$)\\
+$y$ lands on $q_1$ in order A & $41/41$ & $109/109$ & --\\
+chain length $=1+m$ (Prop.~\ref{prop:book}; post-hoc guard) & $41/41$ & -- & $0.95$\\\bottomrule
+\end{tabular}\end{center}
+Chain lengths: only $1$ and $2$ occur ($29+65$ and $12+44$). Boards after the contested pair differ in all $41$ cases at size $\le5$
+($16$ to $40$ tiles), and they still differ after all of $X$. So the overlap does not heal on the board.
+
+\section{The cascade is bookkeeping}
+\begin{lemma}[a contest forces a bracket gap]\label{lem:gap}
+Let $N$ be a two-row mosaic with nest $(a,c)$, $a>c\ge1$, for which $(\mathrm L^+)$ holds. If $N$ is contested
+($\tau_y(N)=\tau_{x_1}(N)$), then $q_0(N)\ne q_1(N)$.
+\end{lemma}
+\begin{proof}
+Let $t=\tau_{x_1}(N)$, the largest $2$ of $T_N$. Let $w$ be the word of $T_N$, $w'$ the word with the $2$ at $t$ deleted, and
+$q=q_0(N)$ the last element of $U(w)$. By Lemma ins of c1, $U(w)=U(w')\setminus\{u^*\}$ with $u^*$ the first element of $U(w')$
+after $t$. In the order $y\,x_1\cdots x_c$, $y$ is sent first and lands on $\tau_y=t$. By $(\mathrm L^+)$ for $N$ the whole set is
+$x_A(N)\sqcup\{q\}$, so the tops, sent from $N_y$, land on $D=(x_A(N)\setminus\{t\})\cup\{q\}$. By (D), (T1) for $N_y$ (whose
+$R_{ii}$ begins with the tops), $D$ is the $2$-set of the LR tableau $T_{N_y}$ on the region $S\setminus\{t\}$. Its word is $w'$ with
+the $1$ at $q$ changed to $2$. Deleting an unmatched $1$ changes no other matching, and by Lemma ins, re-inserting a $2$ at $q$
+is matched if and only if $U(w')$ has an element after $q$. (T1) says it is matched. Since $q$ is the last element of $U(w)$, that
+element is $u^*$. Then $q_1(N)=\max U(w')=u^*\ne q$.
+\end{proof}
+
+\begin{proposition}[(A$q_1$) from (Dich) one level down]\label{prop:aq1}
+Let $M$ be contested at level $b$, and assume $(\mathrm L^+)_{b-1}$ and (T1). In order A, $y$ (sent from $M_{x_1}$) lands on $q_1$ if
+$b=1$, and also if $b\ge2$ provided (Dich) holds for $M_{x_1}$.
+\end{proposition}
+\begin{proof}
+In order A, $y$ is the first rhombus sent from $M_{x_1}$, so its landing is $\tau_y(M_{x_1})$.
+If $b=1$, nest $A$ of $M_{x_1}$ is one row, $R_{ii}(M_{x_1})$ starts with $y$, and as in c1 Prop.~level(a), $y$ lands on the last
+cell of $T_{M_{x_1}}$, which is all $1$'s. That cell is the last unmatched $1$ of $w'$, which is $q_1$.
+If $b\ge2$, $M_{x_1}$ has nest $(a',b-1)$ with first top $x_2$. Its tableau is $T_M$ restricted (c1 Prop.~level(b)), with word
+$w'$. Let $d_2$ be its largest $2$, $w''$ the word with that $2$ deleted, and $u^*$ the first element of $U(w'')$ after $d_2$.
+Because $M$ is contested, $q_1=\max U(w')$ comes after $\tau_x$ in reading order (c1 Cor.~sw(ii)), and $\tau_x$ comes after $d_2$
+(it is the largest $2$ of $T_M$). So $q_1\in U(w')\subseteq U(w'')$ lies after $d_2$, which forces $u^*\le q_1$. Also $u^*\ne q_1$,
+because $u^*\notin U(w')$. Hence $\max U(w'')=q_1=\max U(w')$, that is, $q_1(M_{x_1})=q_0(M_{x_1})=q_1$. By
+Lemma~\ref{lem:gap} for $N=M_{x_1}$ (where $(\mathrm L^+)$ is $(\mathrm L^+)_{b-1}$), $M_{x_1}$ is \emph{not} contested. So
+(Dich) for $M_{x_1}$ gives $\tau_y(M_{x_1})=q_0(M_{x_1})=q_1$.
+\end{proof}
+\noindent Check (\texttt{aq1.py}, P7, prediction written first): bracket step $13/13$ and $56/56$ (size $\le5$, size $6$ only,
+$b\ge2$); $\tau_y(M_{x_1})=q_1$ and ``not contested at $M_{x_1}$'' on the same cases. The $b=1$ cases ($28+53$) need (T1) only.
+Lemma~\ref{lem:gap} also proves one direction of c1's computed P2 (contested $\Rightarrow q_0\ne q_1$) at every mosaic where
+$(\mathrm L^+)$ holds. That is the direction an induction can use one level down.
+
+\begin{proposition}\label{prop:book}
+Let $M$ be contested. Assume (T1), (L$^+$)$_{b-1}$, and
+\[(\mathrm{A}q_1)\qquad \text{in order A, } y \text{ lands on } q_1\]
+(computed $150/150$; proved by Prop.~\ref{prop:aq1} for $b=1$, and from (Dich) at $M_{x_1}$ for $b\ge2$).
+List $x_A\setminus\{\tau_x\}$ in decreasing reading order as $d_2,\dots,d_b$. Then $\ell_1(x_1)=\tau_x$ and $\ell_1(x_k)=d_k$ for
+$k\ge2$. If moreover (Sw) holds for $M$, let $m$ be the number of $d_k$ after $q_0$ in reading order. Then
+\[\ell_0(x_k)=d_{k+1}\ (1\le k\le m),\qquad \ell_0(x_{m+1})=q_0,\qquad \ell_0(x_k)=d_k\ (k\ge m+2).\]
+Hence C1--C4 hold, the chain is $x_1,x_2,\dots,x_{m+1}$, and it has length $1+m$. Conversely, C2 alone is (Sw), given (T1).
+\end{proposition}
+\begin{proof}
+\emph{Order A.} $x_1$ is sent first, so it lands on its solo target $\tau_x$. By (A$q_1$), $y$ lands on $q_1$. By c1
+Prop.~level(b) (which uses (L$^+$)$_{b-1}$), $G_1=x_A\sqcup\{q_1\}$. So $x_2,\dots,x_b$ land on $x_A\setminus\{\tau_x\}$. They are
+sent from $M_{x_1y}$, whose nest is $(a'-1,b-1)$ with domino tops $x_2,\dots,x_b$, and $R_{ii}(M_{x_1y})$ begins with exactly
+them. By (D) and (T1) for $M_{x_1y}$ they land in decreasing reading order on the $2$-cells of $T_{M_{x_1y}}$, which are
+$x_A\setminus\{\tau_x\}$. So $\ell_1(x_k)=d_k$.
+
+\emph{Order B.} $y$ lands on $\tau_y=\tau_x$. Then $x_1,\dots,x_b$ are sent from $M_y$, whose nest is $(a'-1,b)$, and
+$R_{ii}(M_y)$ begins with them. By (T1) for $M_y$ they land in decreasing reading order on $D_B:=\sh_{M_y}(X)$. By (Sw),
+$G_0=x_A\sqcup\{q_0\}$, so $D_B=G_0\setminus\{\tau_x\}=\{d_2,\dots,d_b\}\cup\{q_0\}$. The cell $q_0$ is a $1$ of $T$, so it is not a
+$d_k$. In decreasing reading order $D_B$ is $d_2,\dots,d_{m+1},q_0,d_{m+2},\dots,d_b$, by the definition of $m$. Reading off the
+$k$-th element gives the displayed formula.
+
+\emph{The chain.} $x_1$ takes $d_2=\ell_1(x_2)$ (or $q_0$ if $m=0$). For $k\le m$, $x_k$ takes $\ell_1(x_{k+1})$, and $x_{m+1}$ takes
+$q_0$, which is no order-A box of a top. So the chain is $x_1,\dots,x_{m+1}$ (C3), it contains every moved top, since $x_k$
+with $k\ge m+2$ do not move (C1), and it ends on $q_0$ (C2). Its boxes are $\tau_x,d_2,\dots,d_{m+1},q_0$. They decrease in
+reading order: $\tau_x$ is the largest $2$ of $T$ by (T1) on $M$, the $d$'s are listed decreasingly, and $d_{m+1}$ comes after
+$q_0$ by the definition of $m$ (C4, decreasing).
+
+\emph{Conversely.} C2 says that the last box of the chain is $q_0$. The chain uses every box of $D_B$ that is not an order-A
+box of a top, and C1 says that there is exactly one such box. So $D_B=(x_A\setminus\{\tau_x\})\cup\{q_0\}$, which is (Sw).
+\end{proof}
+
+\begin{remark}[what this does to the plan]
+The brief's Step~1 was to prove (Casc) by induction on $b$, with each link being the contested swap one level down. By
+Prop.~\ref{prop:book} the links carry no information that is independent of their endpoint. And the link $x_k\to x_{k+1}$ is not
+a contest at any board in sight. At the board before $x_k$ is sent in order B, the top $x_{k+1}$ is not an outer corner ($x_k$
+still lies east of it), so it has no solo journey. This is C5's ``ill-posed'' column, $12+44$ out of $12+44$ links. The
+link-induction plan is empty. The bumping picture (DREAM 12-01) is a correct \emph{description} of (Sw) plus (T1). It is
+not a mechanism that proves it. In RSK, the bumping-path lemma has content because the row insertion rule is given and the
+endpoint is derived. Here no rule for the next box is available except through the endpoint.
+\end{remark}
+
+\section{A second readout on a rectangle is vacuous}
+At $a'=b+1$ the board $M_y$ has a rectangular nest $(b,b)$. For a rectangle, the order $R_A(-,S)$ (labels $1$ in the
+$180^\circ$-rotated frame, processed from the minimum, west first in that frame) is again ``domino tops east to west, then row~$0$
+east to west''. So it is the same run as $R_{ii}$, and by \texttt{H1-K1-same-dynamics} (proved) the same landings. Purbhoo's
+Theorem~1 in the $-$ orientation then says that the same landing data, relabelled $X\mapsto1$, $W\mapsto2$ and read in the
+rotated frame, is also LR. I hoped this would pin $T_{M_y}$. It does not.
+\begin{lemma}\label{lem:rect}
+Let $w$ be a word in $\{1,2\}$ with $b$ letters of each kind and no unmatched $2$ (a $1$ matches an earlier unmatched $2$).
+Then $w$ has no unmatched $1$. So the $-$ readout of a rectangle-nest mosaic adds no constraint to the $+$ readout.
+\end{lemma}
+\begin{proof}
+Every $2$ is matched, so there are $b$ matched pairs. These use all $b$ ones. Rotating by $180^\circ$ reverses the reading word,
+and the relabelling swaps the letters. Bracket matching ($2=$ ``('', $1=$ ``)'') is invariant under reverse-and-swap. So the
+$-$ readout is LR if and only if $w$ has no unmatched $1$, which is automatic.
+\end{proof}
+The bracket analysis is still informative. If one knew that $\sh_{M_y}(X)\supseteq x_A\setminus\{\tau_x\}$, the extra $2$ would sit at a
+$1$-cell $u$ of $T_{M_x}$. The LR condition (equivalently the rotated one) then only forces $u$ to be at or before the first
+unmatched $1$ of $T_{M_x}$ in reading order, subject to semistandardness. When $a'=b+1$ that first unmatched 1 is $q_0$. So even
+containment plus both readouts does not single out $q_0$ unless every earlier admissible cell is excluded by shape.
+
+\section{The gap, restated}\label{sec:gap}
+\begin{itemize}
+\item[(Sw-c)] For contested $M$: $\sh_{M_y}(X)=(x_A\setminus\{\tau_x\})\cup\{q_0\}$. Equivalently the order-B tableau $T'$ (labels
+$y\mapsto1$, $X\mapsto2$, row~$0\mapsto1$) is $T$ with $\tau_x$ changed $2\to1$ and $q_0$ changed $1\to2$.
+\end{itemize}
+\begin{enumerate}
+\item If (Sw-c) holds then $T'$ is again Yamanouchi. In the suffix count $g(t)=\#1-\#2$ from position $t$ on, the change adds
+$2$ on positions $q_0<t\le\tau_x$ and nothing elsewhere, and $q_0$ precedes $\tau_x$ by c1 Cor.~sw(ii). So the order-B
+landing is an LR filling of the same skew shape and content as $T$, as K1 requires.
+\item At $a'=b+1$, (Sw-c) for $M$ is K1 for $M$ (c1 Remark). The smallest contested case is nest $(2,1)$ with reading word
+$1\,2\,1$: order B must land $y,x_1,(0,0)$ on reading positions $1,0,2$. So no argument that uses only (T1), (D), (M), the bracket
+rule and induction can prove (Sw-c): it would prove K1 on near-rectangular shapes from the same inputs that the 11-30 files
+showed are insufficient (``Thm 1 pins string ends only'').
+\item What is needed is a \emph{two-journey} statement: how the solo journey of $x_1$ from $M_y$ relates to the solo journeys
+from $M$. The registry already names it (\texttt{H1-K1-L} ``Missing: a two-rhombus exchange lemma''). Today's data narrow it:
+the chain has length $\le2$ through size $6$ (that is, $m\le1$), and the boards never re-merge.
+\end{enumerate}
+
+\section{Wording debts W1--W3 (REVIEW 12-01)}
+W1: \texttt{2026-11-30c2-Q585-K1-ACM-SL2.tex}, fact (M): added the accessible sub-flock sentence. W2: same file, proof of
+$\rho=\mathrm{hw}\circ\mathrm{revrot}$: added why hw undoes the alphabet shift (dual equivalence, ACM Remark l.1798--1801). W3:
+\texttt{2026-12-01-Q585-K1-L.tex}, the check after Prop.~$\iota$: added the line showing that the G1 frames ($-\mathrm{id}$ on $B$,
+$+\mathrm{id}$ on $C$) are the Proposition's case $(s,\sigma)=(-1,\mathrm{id})$. Both files recompile.
+
+\section{What next}
+\begin{enumerate}
+\item Do not re-arm (Casc) as a lever. It is (Sw) restated.
+\item The live targets are geometric, and all three are about journeys: (Comm) (the registry's ``uniqueness of good hexagon +
+no early landing''), (A$q_1$) (the displaced $y$ lands on $q_1$, $150/150$; c1 calls this ``$y$ displaced lands exactly on $q_i$''),
+and (Sw-c). (A$q_1$) is now reduced to (Dich) (Prop.~\ref{prop:aq1}), so only two geometric inputs feed the uncontested
+half and the bookkeeping: (Comm) and (Dich).
+\item The KT-flux and lift-height options from the brief are untried. They are the only listed tools that see a journey rather
+than a landing set.
+\end{enumerate}
+\end{document}
