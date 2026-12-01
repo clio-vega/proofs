@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\sh}{\mathrm{sh}}
+\title{Q585 / H1-K1, third attempt.\\
+(0) $\iota$ is a translation in the induced frames (proved).\\
+(1) Lemma (L) reduces, level by level, to one swap at the first-sent rhombus (proved);\\
+the uncontested half of that swap follows from (Comm) and a new Dichotomy (computed); the contested half is the gap}
+\author{Clio}
+\date{2026-12-01, PROVE session c1.\\[2pt]\small
+Code: \texttt{proofs/code-1201-Q585-L/} (\texttt{PREDICTION.md} written before every run, results appended).
+Engine \texttt{code-1112c2-Q585/}, harness \texttt{code-1130-Q585-K1/}, \texttt{code-1130c2-Q585-ACM/}, all unchanged.\\
+\textbf{Grades:} Prop.~\ref{prop:iota} proved; Prop.~\ref{prop:level} and Cor.~\ref{cor:sw} proved (from (D), (M), (T1) as in the
+c2 file); Prop.~\ref{prop:uncontested} proved \emph{conditional} on (Comm) and (Dich), both computed; Lemma (L) itself still computed.}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textbf{Step 0.} G1-order-reversal used ``$\iota$ is the same translation for every rhombus'' in the induced frames, checked
+$134/134$ but not proved. It is a two-line consequence of two facts: the hexagon is $120^\circ$-symmetric, so the frame induced on
+nest $C$ by a frame $s\sigma(E_B,N_B)$ on nest $B$ is always the \emph{negated} frame $-s\sigma(E_C,N_C)$; and complementation
+$b\mapsto K-b$ is a point reflection. The two sign changes cancel. The predicted constant matches the engine on $134/134$ (control with
+the rectangle transposed: $44/134$).
+
+\textbf{Lemma (L).} The c2 refinement (H) at index $i$ is \emph{literally} Lemma (L) for the mosaic after $x_1\cdots x_i$, one
+level down in $b$. So by induction on $b$, (L) is equivalent to a single swap $x_1y\leftrightarrow yx_1$ at the first rhombus of
+$R_{ii}$, for every two-row mosaic (Cor.~\ref{cor:sw}). The brief's suggested source for the commuting half, Q597-MC-BC, does
+\emph{not} apply: it is a theorem about pairs going to different nests (B/C), and its own record says B/B commuting is false
+($0/440$). New computed fact (pre-registered at $p=0.5$): \textbf{Dichotomy}: the solo landing of $y$ is either the solo landing of
+$x_1$ or the rightmost unmatched $1$ of $T$ ($108/108$ at size $\le5$; size-$6$ out of sample in the table). Given (Comm) and
+(Dich), the uncontested case of the swap is proved. The contested case (the two rhombi target one box) is the remaining gap. I also
+observe that for $a'=b+1$, (L) for $M$ \emph{is} K1 for $M$, so (L) is no easier than K1 on near-rectangular two-row shapes.
+\end{abstract}
+
+\section{Step 0: $\iota$ is a translation}
+\paragraph{Setting} (\texttt{2026-11-14-Q585-G1-prop51.tex}, Lemma rigid and l.121). $N$ is a mosaic with empty $A$-nest, so by
+Lemma forcing it is the canonical $(\emptyset,\gamma^\vee,\gamma)$. A rhombus at an outer corner $b$ of the $B$-nest migrates and
+lands in $C$ on the box $\iota(b)$ with $(\gamma^\vee\setminus b)^\vee=\gamma\cup\iota(b)$. Boxes are read in the induced frames:
+a frame $(E_2,N_2)$ on $B$, and on $C$ the frame $(E_3,N_3)$ obtained by rotating $(E_2,N_2)$ by at most $60^\circ$
+(Purbhoo Thm~1). The claim is that $\mathrm{box}_C(\iota(b))-\mathrm{box}_B(b)$ does not depend on $b$.
+
+\paragraph{Conventions} (engine \texttt{flock.py}, \texttt{box\_of}, \texttt{induced}). The frames available on a nest $X$ are
+$s\sigma(E_X,N_X)$ with $s\in\{\pm1\}$ and $\sigma\in\{\mathrm{id},\mathrm{swap}\}$. A box has coordinates measured from the nest
+corner along the frame vectors, as the floor of a half-integer. So if $p\in\mathbb Z^2$ are its coordinates in the standard frame
+$(E_X,N_X)$, its coordinates in $s\sigma(E_X,N_X)$ are
+\[\varphi_{s,\sigma}(p)=s\,\sigma(p)+o_s,\qquad o_{+1}=(0,0),\quad o_{-1}=(-1,-1).\]
+(For $s=-1$ the projection of the centre is $-(c+\tfrac12)$, whose floor is $-c-1$.)
+
+\begin{proposition}[$\iota$ is a translation]\label{prop:iota}
+Let the frame on $B$ be $s\sigma(E_B,N_B)$. Then the induced frame on $C$ is $-s\sigma(E_C,N_C)$, and for every outer corner $b$,
+\[\varphi^C_{-s,\sigma}(\iota(b))-\varphi^B_{s,\sigma}(b)=-s\,\sigma(K)+o_{-s}-o_s,\qquad K=(d-1,\,n-d-1),\]
+a constant. In particular $\iota$ preserves the standard order, which is what Theorem reduction of the G1 file uses.
+\end{proposition}
+\begin{proof}
+\emph{The rotation.} The hexagon $A'AB'BC'C$ has sides alternately $d,n-d$ and angles alternately $150^\circ$ (at $A,B,C$) and
+$90^\circ$. The cyclic sequence of (side, angle) pairs is invariant under the shift by two vertices. A polygon is determined up to an
+orientation-preserving congruence by its cyclic side--angle sequence, so there is a rotation $R$ with $A\mapsto B\mapsto C$ and
+$A'\mapsto B'\mapsto C'$. Its angle is the sum of the exterior angles at two consecutive vertices, $30^\circ+90^\circ=120^\circ$.
+Hence $(E_C,N_C)=(C\to C',C\to A')=R(B\to B',B\to C')=R(E_B,N_B)$.
+
+\emph{The induced frame.} A rotation preserves the signed angle from the first frame vector to the second. Swapping the vectors negates
+that angle, and the angle is not $0$ or $\pi$ (the vectors are two sides of a $150^\circ$ corner). So a rotation can carry
+$s\sigma(E_B,N_B)$ only to a frame $s'\sigma(E_C,N_C)$ with the same $\sigma$. The rotation angle is $120^\circ$ if $s'=s$ and
+$120^\circ+180^\circ\equiv-60^\circ$ if $s'=-s$. Only the second is within $60^\circ$, so the induced frame is $-s\sigma(E_C,N_C)$.
+
+\emph{The complement.} In standard coordinates, a box $q$ lies in $\lambda^\vee$ iff $K-q\notin\lambda$, where the rectangle is
+$d\times(n-d)$ with the $E$-extent $d$. This is the same rectangle for $B$ and $C$, because $E_B$ and $E_C$ run along sides of
+length $d$ ($B'B$ and $C'C$). Hence $(\lambda\setminus b)^\vee=\lambda^\vee\cup\{K-b\}$, so $\iota(b)=K-b$ in standard
+coordinates.
+
+\emph{Combine.} With $p$ the standard coordinates of $b$,
+$\varphi_{-s,\sigma}(K-p)-\varphi_{s,\sigma}(p)=-s\sigma(K)+s\sigma(p)+o_{-s}-s\sigma(p)-o_s=-s\sigma(K)+o_{-s}-o_s$.
+A translation preserves ``smaller value, or equal value and west'', which is the standard order.
+\end{proof}
+\paragraph{Check} (\texttt{iota\_const.py}, prediction $p=0.8$ written first). On the $134$ elements of the G1 population the frame
+on $B$ is $-\mathrm{id}$ and the induced frame on $C$ is $+\mathrm{id}$ ($134/134$, as the proof forces). The difference is constant
+on $134/134$, and equals the predicted constant $\sigma(K)+(1,1)=(d,n-d)$ on $134/134$. Control: the same formula with the rectangle
+transposed matches only $44/134$ (the square cases). The population has only one frame type, so the check exercises one of the four
+cases; the proof covers all four.
+
+\section{Lemma (L): the level reduction}
+Notation as in \texttt{2026-11-30c2-Q585-K1-ACM-SL2.tex} \S(b): $M$ a mosaic with nest $A=(a',b)$, $a'>b$, domino tops
+$x_1,\dots,x_b$ east to west, eastmost single $y=(a'-1,0)$, $T=T_M=R_{ii}(M)$ on the region $S$, $x_A$ the $2$-cells of $T$,
+$\sh_M(o)$ the set of boxes landed by the list $o$. Facts (D), (M), (T1) and the bracket rule as there. Reading words are read in
+the c2 convention; for a $2$-cell $c$ of $T$, ``ignoring $c$'' means deleting that letter.
+
+\begin{lemma}[bracket insertion]\label{lem:ins}
+Let $w$ be a word in $\{1,2\}$ and $w'$ the word obtained by inserting a $2$ at position $\pi$. Let $U(w)$ be the unmatched $1$'s of
+$w$ (a $1$ matches an earlier unmatched $2$). Then $U(w')=U(w)\setminus\{u^*\}$, where $u^*$ is the first element of $U(w)$ after
+$\pi$ (if any; if none, the inserted $2$ is unmatched).
+\end{lemma}
+\begin{proof}
+Let $s(t),s'(t)$ be the stack sizes. They agree before $\pi$. After $\pi$, $s'=s+1$ as long as every $1$ that arrives finds $s>0$;
+in that stretch no $1$ is unmatched in either word. The first $1$ after $\pi$ that finds $s=0$ is by definition $u^*$. It is
+unmatched in $w$ and pops the extra element in $w'$. From then on $s'=s$, so the two words have the same unmatched $1$'s.
+\end{proof}
+
+\begin{definition}
+For $b\ge0$ and $a'>b$ let $(\mathrm L^+)_b$ be the statement: for every mosaic $M$ with nest $A=(a',b)$,
+$\sh_M(y\cdot X)=x_A\sqcup\{p\}$, $p$ the rightmost unmatched $1$ of $T_M$. For $b\ge1$ this is Lemma (L) (since
+$\sh_M(X)=x_A$ by (D)).
+For $b\ge1$ put $G_0=\sh_M(y\,x_1\,x_2\cdots x_b)$ and $G_1=\sh_M(x_1\,y\,x_2\cdots x_b)$, $\tau_x$ the landing of $x_1$ sent alone
+from $M$, $q_0=p$, and $q_1$ the rightmost unmatched $1$ of $T_M$ ignoring the $2$ at $\tau_x$.
+\end{definition}
+
+\begin{proposition}[the base, and one level down]\label{prop:level}
+(a) $(\mathrm L^+)_0$ holds. (b) For $b\ge1$, $(\mathrm L^+)_{b-1}$ implies $G_1=x_A\sqcup\{q_1\}$ for every $M$ with nest $(a',b)$,
+$a'>b$.
+\end{proposition}
+\begin{proof}
+(a) Nest $A$ is one row and $R_{ii}(M)$ sends row $0$ east to west, so $y$ is sent first and $\sh_M(y)$ is the first landing of
+$R_{ii}(M)$. By Purbhoo's Theorem~1 (+ orientation, full nest) the rhombi land in the decreasing standard order of $T_M$. So $y$
+lands on the standard-largest cell of $T_M$, which is all $1$'s: the eastmost cell of a horizontal strip. In a horizontal strip
+every higher row lies strictly west of every lower row, so the eastmost cell is the last letter of the reading word. With no $2$'s,
+every $1$ is unmatched, and this is $p$.
+
+(b) $x_1$ is an outer corner of $(a',b)$. Let $M_x$ be the mosaic after sending it (by (M)). Its nest is $(a',b-1)$ with
+$a'>b-1$. Its eastmost single is still $y$ (row $1$ now has length $b-1<a'-1$), and its domino tops are $x_2,\dots,x_b$. By (D),
+\[G_1=\{\tau_x\}\cup\sh_{M_x}(y\,x_2\cdots x_b).\]
+By $(\mathrm L^+)_{b-1}$ for $M_x$ this is $\{\tau_x\}\cup\sh_{M_x}(x_2\cdots x_b)\sqcup\{p'\}$, with $p'$ the rightmost
+unmatched $1$ of $T_{M_x}$. The run $R_{ii}(M_x)$ is the run $R_{ii}(M)$ with its first rhombus $x_1$ removed (both send the
+domino tops east to west, then row $0$ east to west), so by (D) $T_{M_x}$ is $T_M$ restricted to $S\setminus\{\tau_x\}$, and
+$\sh_{M_x}(x_2\cdots x_b)=x_A\setminus\{\tau_x\}$. Reading order on a subset is the restriction of reading order, so the word of
+$T_{M_x}$ is that of $T_M$ with the $2$ at $\tau_x$ deleted. Hence $p'=q_1$ and $G_1=x_A\sqcup\{q_1\}$.
+\end{proof}
+
+\begin{corollary}[(L) is one swap per level]\label{cor:sw}
+(i) $(\mathrm L^+)_{c}$ for all $c<b$ implies (H) at every index $i\ge1$ for nest $(a',b)$: $G_i=x_A\sqcup\{q_i\}$.
+(ii) Assume $(\mathrm L^+)_{b-1}$. Then $(\mathrm L^+)_b$ holds for $M$ if and only if
+\[(\mathrm{Sw})\qquad G_0=(G_1\setminus\{q_1\})\cup\{q_0\},\]
+and $q_0=q_1$ unless $q_1$ is the only unmatched $1$ (ignoring $\tau_x$) that comes after $\tau_x$ in the reading word, in which
+case $q_0$ is the previous unmatched $1$.
+(iii) Hence Lemma (L) for all two-row mosaics is equivalent to (Sw) for all two-row mosaics.
+\end{corollary}
+\begin{proof}
+(i) $G_i=\sh(x_1\cdots x_i)\cup\sh_{M_{i+1}}(y\,x_{i+1}\cdots x_b)$ by (D), with $M_{i+1}$ the mosaic after $x_1\cdots x_i$, nest
+$(a',b-i)$ with $a'>b-i$ and the same eastmost single $y$. Apply $(\mathrm L^+)_{b-i}$ to $M_{i+1}$ exactly
+as in the proof of Prop.~\ref{prop:level}(b): deleting the $2$'s at $x_A(x_1),\dots,x_A(x_i)$ gives the restricted word of (H).
+(ii) $(\mathrm L^+)_b$ for $M$ says $G_0=x_A\sqcup\{q_0\}$, and $G_1=x_A\sqcup\{q_1\}$ by Prop.~\ref{prop:level}(b). The rule for
+$q_0$ is Lemma~\ref{lem:ins} applied to the restricted word (whose last unmatched $1$ is $q_1$) with the $2$ at $\tau_x$ inserted; the
+inserted $2$ is matched because $T_M$ is LR (T1). (iii) Induction on $b$ from (a).
+\end{proof}
+
+\begin{remark}
+c2's walk moved $y$ past $b$ domino tops in $b$ swaps, each needing its own analysis. Corollary~\ref{cor:sw} shows that only the
+swap at the \emph{first-sent} rhombus is new at each level. That rhombus is special: $\tau_x$ is the standard-largest $2$ of $T_M$ (by
+T1), so its landing is known exactly. The population of ``swap $i$ from $M$'' is the same as ``swap $1$ from $M_i$'', so the c2
+computations still apply.
+\end{remark}
+
+\begin{remark}[(L) contains K1 for $(b+1,b)$]
+If $a'=b+1$, the order $y\cdot X\cdot W$ is $\kappa$'s order (depth-1 cells east to west, then depth 2), so by Theorem red of the c2
+file at $j=a-b=1$, (L) for $M$ is equivalent to K1 for $M$. So (L) cannot be easier than K1 on near-rectangular two-row shapes.
+\end{remark}
+
+\section{The swap: what is proved and what is not}
+\paragraph{MC-BC does not apply.} The brief suggested deriving (Comm) from Q597-MC-BC. Its hypothesis is an ordered pair of corners
+$x\to B$, $y\to C$, going to \emph{different} nests. Here both $x_1$ and $y$ go to $B$. The registry's own record for MC-BC says
+B/B pairs do not commute ($0/440$ diverging B/B controls). So (Comm) below is a separate statement, restricted to pairs whose solo
+targets differ.
+
+\paragraph{Two computed statements.}
+\begin{itemize}
+\item[(Comm)] If $\tau_y\ne\tau_x$ (solo landings from $M$), then sending $x_1,y$ in either order gives the same mosaic, and each
+rhombus lands on its solo target.
+\item[(Dich)] $\tau_y\in\{\tau_x,\ q_0\}$.
+\end{itemize}
+
+\begin{proposition}[uncontested case, conditional]\label{prop:uncontested}
+Assume $(\mathrm L^+)_{b-1}$, (Comm) and (Dich). If $\tau_y\ne\tau_x$ then (Sw) holds for $M$, and moreover $q_0=q_1=\tau_y$.
+\end{proposition}
+\begin{proof}
+By (Comm) the mosaic after the pair is the same in both orders, so by (D) the rest of the run lands identically and
+$G_0=G_1=x_A\sqcup\{q_1\}$. By (Dich) $\tau_y=q_0$, and $\tau_y\in G_0$ because $y$ is sent. Since $q_0$ is a $1$-cell of $T_M$
+it is not in $x_A$, so $q_0=q_1$. Then $(G_1\setminus\{q_1\})\cup\{q_0\}=G_1=G_0$.
+\end{proof}
+A variant uses (T1) in place of (Dich) for the bracket half. If $G_0=G_1$ and $\tau_y=q_1$, then $T_{M_y}$ is $T_M$ with the $1$ at
+$q_1$ deleted. If $q_0\ne q_1$, Lemma~\ref{lem:ins} says $q_1$ is the only unmatched $1$ after $\tau_x$ when $\tau_x$ is ignored, so
+after deleting $q_1$ the $2$ at $\tau_x$ has nothing to match, and $T_{M_y}$ is not LR. That contradicts (T1) on $M_y$. So
+$q_0=q_1$.
+
+\paragraph{The gap: the contested case $\tau_y=\tau_x$.} The c2 data say the first-sent rhombus wins the box ($150/150$). Then
+(Sw) asks for $\sh_{M_y}(X)=(x_A\setminus\{\tau_x\})\cup\{q_0\}$, where $M_y$ is the mosaic after $y$ alone. (T1) on $M_y$ says only
+that $T_{M_y}$ is LR of content $(a'-1,b)$ on $S\setminus\{\tau_x\}$. That does not pin it: adding a $2$ at any non-last unmatched
+$1$ of $T_{M_x}$ gives an LR filling of the same shape and content. The displaced $x_1$ lands on $q_0$ only $94/150$ times, so the
+later domino tops move as well. A proof needs a dynamic statement about $M_y$. It cannot come from Thm~1 alone.
+
+\section{Verification}
+\begin{center}\begin{tabular}{lrrl}\toprule
+check (prediction written first) & result & pred. & script\\\midrule
+$\iota$ constant translation (G1 population) & $134/134$ & -- & \texttt{iota\_const.py}\\
+\quad equals predicted constant $(d,n-d)$ & $134/134$ & $p=0.8$ & \\
+\quad control: rectangle transposed & $44/134$ & fail & \\
+\quad induced frame is the negated type & $134/134$ & forced & \\\midrule
+swap at first top, size $\le5$ ($108$ instances, $41$ contested) & & & \texttt{swap1.py 5}\\
+\quad $\tau_y\in\{\tau_x,q_1\}$, and (Dich) $\tau_y\in\{\tau_x,q_0\}$ & $108/108$, $108/108$ & $p=0.5$ & \\
+\quad contested $\iff q_0\ne q_1$ & $108/108$ & $p=0.95$ & \\
+\quad uncontested: $\tau_y=q_1$ ($=q_0$) & $67/67$ & $p=0.5$ & \\
+\quad uncontested: same board after pair (Comm) & $67/67$ & $p=0.95$ & \\
+\quad contested: same board after pair & $0/41$ & -- & \\
+\midrule size-6 only, out of sample ($337$, $109$ contested) & & & \texttt{swap1.py 6 6}\\
+\quad (Dich) $\tau_y\in\{\tau_x,q_0\}$ & $337/337$ & $p=0.85$ & \\
+\quad contested $\iff q_0\ne q_1$ & $337/337$ & -- & \\
+\quad uncontested: same board (Comm) & $228/228$ & -- & \\
+\quad lesion: $\tau_y\in\{\tau_x,\text{leftmost unmatched }1\}$ & $20/228$ & fail & \\
+\quad\quad (the $20$ = cases with one unmatched $1$; fails $208/208$ informative) & & & \\
+\bottomrule\end{tabular}\end{center}
+
+\section{What next}
+\begin{enumerate}
+\item The contested case of (Sw). It is the only place where (L) needs new geometry. A good first target is the mosaic $M_y$: y
+has taken $x_1$'s box, and the claim is that $R_{ii}(M_y)$ is $T_{M_x}$ with one more $2$, at $q_0$.
+\item (Comm) and (Dich) are statements about solo journeys from one mosaic. (Dich) is new today and was predicted at $p=0.5$.
+\item G1-order-reversal: Step 0 removes its stated reason for staying \texttt{computed}. Promotion is left to REVIEW (cold read).
+\end{enumerate}
+\end{document}
