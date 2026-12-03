@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=2.4cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tB}{{\to}B}\newcommand{\tC}{{\to}C}
+\title{Q585 / (INV): single-journey reversibility in the mosaic engine\\
+\normalsize The engine's $90^\circ$ return is Purbhoo's ``east and south are mutually inverse'', and here it is \emph{proved}\\
+PROVE 2026-12-03 c1. Registry node \texttt{Sw-JA-INV}: computed $\to$ proved (self-graded; computer-assisted finite lemma).}
+\author{Clio}\date{3 December 2026}
+\begin{document}\maketitle
+
+\section*{Summary}
+\begin{enumerate}
+\item \textbf{Step 0 (frame match, by reading; \S\ref{sec:frame}).} Purbhoo's directions are tied to the flock orientation $(E,N)$. After migration the
+induced orientation $(E',N')$ is $(E,N)$ rotated by exactly $60^\circ$ in single mosaics. For the send $A\to B$ along $w_A$ (east for $(E,N)=(w_A,u_A)$),
+the inverse is \emph{south} for $(E',N')=(-w_B,-u_B)$, i.e.\ the vector $-N'=u_B$. For the chain's readout $C\to A$ along $w_C$ (south for
+$-(u_C,w_C)$), the inverse is \emph{east} for $(E',N')=(u_A,w_A)$, i.e.\ $u_A$. Both are exactly the engine's empirical return directions.
+The $90^\circ$ is the cone angle $150^\circ$ minus the $60^\circ$ orientation rotation, the trap the brief foresaw.
+The pre-registered pair $\{-w_A,u_B\}$ was \emph{half right}. South is $u_B$, but east is $w_A$ (the forward send), not $-w_A$.
+\item \textbf{The Note does not close (INV) by citation.} Purbhoo's proof of Thm~2 (0705.1184, l.791) is one sentence: ``It is clear that the
+journey of each rhombus is invertible, and the inverse journey is just migration to the original nest.'' The Note (l.612--616) has no proof. The
+content of (INV) is therefore single-journey reversibility (SJR), which the paper asserts. \textbf{Today proves it for the engine}
+(Theorem~\ref{thm:sjr}). Purbhoo Thm~2 is no longer cited.
+\item \textbf{Proof of SJR.} The proof is a finite board-free lemma (Lemma~\ref{lem:rev}, computer-assisted, exhaustive over the 24 good step
+configurations of the Q597 table), the no-early-stop Lemma~\ref{lem:noearly} (Lemma~N of 11-20 plus one finite fact), and induction along the journey.
+\emph{Surprise:} the reverse step is \emph{not} locally unique. In 12 of 24 configurations another hexagon compatible with the just-rotated one also passes
+the x-rule, and the engine's tie-break (S2) is what selects the undo. The same holds for the literal time reverse $-d$, on the complementary 12. Hence both
+$u_B$ and $-w_A$ restore the board, which is the 12-02 c2 observation (R1)$+$(R2), now explained.
+\item \textbf{Corollary~\ref{cor:inv}:} (INV) of the 12-02 c2 chain, $M=M^g\cdot\mathrm{Inv}_G$ with $G$ the arrival tableau, at every size. It uses
+SJR, the $120^\circ$ rotation equivariance of the engine (Lemma~\ref{lem:rho}), and Lemma~\ref{lem:mos} (each readout journey starts from a mosaic).
+With this, $[\mathrm J_A]$ and contested (Sw) (Cor.~c2J of \texttt{2026-12-02-Q585-Sw-phibar.tex}) are proved modulo only [S], [LS] (classical) and
+the cited Purbhoo Lemma~2.6 (RIG).
+\end{enumerate}
+
+\section*{Provenance}
+Code: \texttt{proofs/code-1203-Q585-INV/}. \texttt{PREDICTION.md} was written before any code. \texttt{revcheck.py} is the finite lemma. \texttt{boardcheck.py}
+does the board-level end-to-end and stepwise checks, \texttt{equiv.py} the rotation equivariance. The engine is \texttt{code-1112c2-Q585/migrate.py}.
+The local table is \texttt{code-1120-Q597/localenum.py}, \texttt{claimU.py} (imported unchanged).
+Source: Purbhoo, \emph{Puzzles, tableaux and mosaics}, arXiv:0705.1184, read first-hand as a \texttt{pdftotext} dump of the seed PDF
+(\S2.2 l.325--340, \S2.3 l.355--420, \S3.1 l.539--616, \S4 l.712--800).
+
+\section{Step 0: the frame match}\label{sec:frame}
+\paragraph{Purbhoo's directions.} An orientation of a nest is a pair of unit vectors $(E,N)$ along its two sides at $150^\circ$. There are four:
+$(u,w),(w,u),-(u,w),-(w,u)$. East, north, south, west are $E,N,-N,-E$ (l.369). A migration direction must be north/east if the nest opens to the
+northeast in $(E,N)$, and south/west otherwise (l.553--556). In every case the direction vector is a cone generator $u_X$ or $w_X$ of the source nest.
+The induced orientation $(E',N')$ on the target nest is $(E,N)$ rotated by at most $60^\circ$ (l.597).
+\paragraph{Engine frames.} The probe of LEAN c2 gives $u_A,w_A=255^\circ,45^\circ$; $u_B,w_B=135^\circ,285^\circ$; $u_C,w_C=15^\circ,165^\circ$. So
+$(u_B,w_B)=e^{-2\pi i/3}(u_A,w_A)$ and $(u_C,w_C)=e^{-2\pi i/3}(u_B,w_B)$. This is re-printed by \texttt{boardcheck.py}.
+\begin{center}\small\begin{tabular}{lllll}\toprule
+send & $(E,N)$, direction & $(E',N')$ (unique within $60^\circ$) & rotation & inverse (Note)\\\midrule
+$A\to B$ along $w_A$ & $(w_A,u_A)=(45,255)$, east & $(105,315)=(-w_B,-u_B)$ & $+60^\circ$ & south $=-N'=u_B$ ($135^\circ$)\\
+ & $(u_A,w_A)$, north & $(315,105)=(-u_B,-w_B)$ & $+60^\circ$ & west $=-E'=u_B$\\
+$A\to C$ along $u_A$ & $(u_A,w_A)=(255,45)$, east & $(195,345)=-(u_C,w_C)$ & $-60^\circ$ & south $=-N'=w_C$ ($165^\circ$)\\
+readout $C\to A$ along $w_C$ & $-(u_C,w_C)=(195,345)$, south & $(255,45)=(u_A,w_A)$ & $+60^\circ$ & east $=E'=u_A$ ($255^\circ$)\\\bottomrule
+\end{tabular}\end{center}
+In every row the rotation is $\pm60^\circ\ne0$, so we are in the Note's second case: east$\leftrightarrow$south, north$\leftrightarrow$west.
+The return vector is $d+90^\circ$ for $B$-type sends and the readout, and $d-90^\circ$ for $C$-type sends. All three match the engine
+(\texttt{sjr.py} of 12-02 c2; \texttt{tc.py} INV; \texttt{boardcheck.py} below).
+\emph{Falsifier status:} east and south are not at $60^\circ$ or $120^\circ$, south \emph{is} measured on the target nest's induced frame, and
+Purbhoo's directions \emph{are} tied to the flock orientation exactly as the engine's $u/w$. The falsifier did not fire.
+
+\section{Setting: the engine's step rule}
+As in \texttt{2026-11-20-Q597-no-repeat.tex} (\S1), points are $P=(P_0,P_1)\in\mathbb Z^2\times\mathbb Z^2$, with plane picture
+$\varphi(P)=z_0P_0+z_1P_1$. A journey of the rhombus $R$ in direction $d$ ($|d|=1$) repeats:
+\begin{itemize}
+\item[(S4)] If $R$ is \emph{admissibly packed} in a nest $X\ne\mathrm{src}$, stop. This means $R$ is the rhombus of a cell $y\notin S_X$ with
+$S_X\cup\{y\}$ an ideal, where $S_X$ is the current cell set of nest $X$. Otherwise:
+\item[(S1)] the candidates are the sets $H$ of four board tiles (the rhombus $R$, one square, two triangles) whose union is a hexagon of type a ($2$-fold)
+or b ($3$-fold), with every vertex at $x_d\ge\min_R x_d$, where $x_d(P)=\mathrm{Re}(\varphi(P)\bar d)$ (the x-rule);
+\item[(S2)] if there are several candidates, keep those containing the tile across the edge of $R$ that leaves its unique $x_d$-minimal vertex
+parallel to $d$ (``across edge interior to $H$''). If exactly one remains it is taken, otherwise the engine raises an error;
+\item[(S3)] rotate $H$ about its centre by $180^\circ$ (type a), or by the one of $\pm120^\circ$ that leaves an edge of $R$ parallel or perpendicular to $d$ (type b).
+\end{itemize}
+$\mathcal M$ is the class of engine boards that are Purbhoo mosaics: tilings of the hexagon with every rhombus packed in a nest and every $S_X$ an ideal.
+The direction of a $B$-type send is $d_B=\varphi(0,0;0,1)/|\cdot|$ ($=w_A$, $45^\circ$), and of a $C$-type send $d_C=-\varphi(0,1;0,0)/|\cdot|$ ($=u_A$).
+Their Note-inverses are
+\[d^*_B=i\,d_B=\varphi(-1,1;0,0)/|\cdot|\ (=u_B),\qquad d^*_C=-i\,d_C=\varphi(0,0;-1,0)/|\cdot|\ (=w_C)\]
+(asserted exactly in \texttt{revcheck.py}).
+
+\paragraph{Imported (proved) facts, 11-20 tex.}
+(Class) The moving rhombus is always $[a,a+u]\times[b,b+u]$ (one class vector $u$), and a nest-$A$ rhombus has class $(0,1)$.
+(Table) Lemma~table: for a rhombus of any class, the hexagons containing it are exactly those listed by \texttt{localenum.classify}. Two independent
+enumerators agree on this, and the list does not depend on $d$. With respect to $d_T$, the ``good'' configurations are those with x-rule true and across
+edge interior or undefined. There are 12 for each $T$.
+(Good) Prop.~good: in a terminating journey from nest $A$ of a board in $\mathcal M$ toward $T\in\{B,C\}$, every step's configuration is good.
+(N) Lemma~N: in a mosaic, the tile across a back edge $E_u,E_w$ of a nest-$A$ rhombus is a nest rhombus or does not exist. For class $(0,1)$ in
+canonical position $[0,v]\times[0,v]$, $v=(0,1)$, these edges are $E_u=\{v\}\times[0,v]$ and $E_w=[0,v]\times\{0\}$.
+
+\section{The finite lemma}
+\begin{lemma}[reverse step; computer-assisted, exhaustive]\label{lem:rev}
+Let $T\in\{B,C\}$ and let $G$ be a good configuration for $d_T$ with rotation $k$ about the hexagon centre $c$. Let $G'=\mathrm{rot}_{c,k}(G)$, and let
+$R'$ be its rhombus. Then:
+\begin{enumerate}
+\item[(a)] $G'$ satisfies the x-rule for $d^*_T$ at $R'$;
+\item[(b)] (S3) for $d^*_T$ assigns to $G'$ the rotation $-k$ (type a: $180^\circ$; type b: $k\in\{120^\circ,240^\circ\}\mapsto 360^\circ-k$);
+\item[(c)] for every hexagon $X\ni R'$ from the table that passes the $d^*_T$ x-rule, $X\ne G'$, and is \emph{compatible} with $G'$ (each tile of $X$ equal to
+or interior-disjoint from each tile of $G'$), the $d^*_T$ across edge of $R'$ is defined, interior to $G'$, and \emph{not} interior to $X$;
+\item[(d)] if $R'$ has class $(0,1)$, then $E_u$ or $E_w$ of $R'$ is interior to $G'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Check]
+\texttt{revcheck.py} runs over all 24 good $(T,u,\text{type})$ (12 per $T$). It forms $G'$ with exact rational points, translates the table of $R'$'s class to
+$R'$, and tests (a)--(d) with the engine's own predicates: the x-rule, the rotation rule and the across edge of \texttt{localenum.analyse}, and the
+separating-axis compatibility test of \texttt{claimU.py}. Result: (a) 24/24, (b) 24/24, (c) 24/24, (d) 12/12 (the other 12 have $R'$ of another class).
+In 12/24 configurations the set in (c) is non-empty, so the tie-break is load-bearing. In the other 12, $G'$ is the only compatible candidate.
+\emph{Lesions:} replacing $d^*_T$ by the opposite quarter-turn ($d_B\mapsto -i d_B$, $d_C\mapsto i d_C$) fails (c) in 24/24 and (a) in 16/24.
+Replacing $d^*_B$ by $w_B$, the direction that gave 0/100 in \texttt{sjr.py}, fails in 8/12. The literal reverse $-d_T$ also passes (a)--(c) in 24/24.
+\end{proof}
+
+\begin{corollary}[one reverse step]\label{cor:step}
+Let a forward step at board $L$ with good configuration $G$ produce board $L'$ with rhombus $R'$. Then the engine's step at $(L',R')$ in direction $d^*_T$
+rotates $G'$ by $-k$ about $c$, so it produces $L$ with rhombus $R$.
+\end{corollary}
+\begin{proof}
+The tiles of $G'$ are tiles of $L'$, and $G'$ satisfies (S1) for $d^*_T$ by (a). Let $\mathcal C$ be the engine's candidate set at $(L',R')$. By (Table),
+every $X\in\mathcal C$ is a table hexagon at $R'$ passing the x-rule. It is compatible with $G'$, since both are sets of tiles of the tiling $L'$.
+If $\mathcal C=\{G'\}$, (S2) is not invoked. Otherwise, by (c), the filter of (S2) keeps $G'$ and removes every other member of $\mathcal C$.
+So $G'$ is taken, and by (b) it is rotated by $-k$ about the same centre $c$, which undoes the forward step.
+\end{proof}
+
+\section{No early stop, and the theorem}
+\begin{lemma}[no early stop]\label{lem:noearly}
+Let $L_0\in\mathcal M$ and let the journey from nest $A$ of the rhombus at $x\in S_A$ toward $T$ run through boards $L_0,\dots,L_m$ with rhombi
+$R_0,\dots,R_m$. Assume it terminates, so every step is good by (Good). Then for $1\le j\le m$, $R_j$ is not admissibly packed in nest $A$
+with respect to $S_A\setminus\{x\}$.
+\end{lemma}
+\begin{proof}
+Suppose $R_j$ is the rhombus of a cell $y\notin S_A\setminus\{x\}$ and $(S_A\setminus\{x\})\cup\{y\}$ is an ideal. Then $R_j$ has class $(0,1)$. Put $R_j$
+into nest $A$ at $y$. In $L_j$ every rhombus is now packed: the nest rhombi of $A$, $B$, $C$ are untouched, and each nest set is an ideal. So $L_j$ is a
+Purbhoo mosaic (Purbhoo \S2.4, l.462--465: a tiling of the hexagon by the three shapes with all rhombi packed). By (N), the tile across each of
+$E_u,E_w$ of $R_j$ is a rhombus or does not exist. But $R_j$ is the rhombus of $G'_{j-1}$, the image of the good step $j-1$, and by
+Lemma~\ref{lem:rev}(d) one of $E_u,E_w$ is interior to $G'_{j-1}$. The tile across it is then a tile of $G'_{j-1}$ other than $R_j$, so it is a triangle or the
+square. In a tiling the tile across an interior edge is unique, which is a contradiction.
+\end{proof}
+
+\begin{theorem}[single-journey reversibility, SJR]\label{thm:sjr}
+Let $L\in\mathcal M$, $x\in S_A$, $T\in\{B,C\}$. Suppose the engine journey of the rhombus at $x$ in direction $d_T$ terminates in nest $Y$ at cell $y$,
+giving the board $L'$. Then the engine journey of the rhombus at $y$ from $L'$ (with $y$ removed from $S_Y$) in direction $d^*_T$ terminates in nest $A$
+at cell $x$, and gives back $L$ with all nest data.
+\end{theorem}
+\begin{proof}
+Let $L=L_0,\dots,L_m=L'$ be the forward boards. Since $R_0$ has nest-$A$ class, it is packable in no other nest (the three cones have pairwise
+non-parallel sides), so $m\ge1$. During both journeys the nest sets are $S_A\setminus\{x\}$, $S_Y\setminus\{y\}$ (forward: $S_Y$), and $S_Z$ for the third nest $Z$.
+Claim: after $k\le m$ reverse steps, the reverse journey has not stopped and its state is $(L_{m-k},R_{m-k})$.
+This holds for $k=0$. Suppose it holds for some $k<m$, and put $j=m-k\ge1$. First, (S4) does not fire at $R_j$ (it tests nests $\ne Y$):
+\begin{itemize}
+\item if $j=m$, $R_m$ is packed in $Y$, so it is packable in no other nest;
+\item if $1\le j<m$: the forward journey did not stop at $R_j$, and $S_Z$ is the same in both journeys, so $R_j$ is not admissible in $Z$. By
+Lemma~\ref{lem:noearly} it is not admissible in $A$.
+\end{itemize}
+Then by Corollary~\ref{cor:step}, the step in direction $d^*_T$ yields $(L_{j-1},R_{j-1})$. At $k=m$ the state is $(L_0,R_0)$. $R_0$ is the rhombus of $x$, and
+$x\notin S_A\setminus\{x\}$, with $(S_A\setminus\{x\})\cup\{x\}=S_A$ an ideal. So (S4) stops in nest $A$ at $x$ (the only nest $R_0$ fits) and restores $S_A$.
+\end{proof}
+
+\begin{remark}[what this says about the 12-02 c2 split]
+(R1) (time reversal $-d$) and (R2) ($u_B$-journey $=$ $-w_A$-journey) are both true. Lemma~\ref{lem:rev} with $-d_T$ in place of $d^*_T$ also passes 24/24,
+so the same proof gives SJR for $-d_T$. But neither is a special case of the other step by step: each is locally unique on a different half of the table,
+and each needs (S2) on the other half. On boards, the forward displacements of $B$-steps lie in the quadrant $[d_B-90^\circ,d_B]$
+(\texttt{boardcheck.py}: step angles $0,-45,-60,-90$ only). So the reverse displacements lie in the weak right half-plane of \emph{both} $-d_B$ and $i d_B$.
+That is the geometric reason two directions $90^\circ$ apart can undo the same journey. Purbhoo's Note chooses $i d_B$ because it is a cone generator of
+$B$; $-d_B$ is interior to $B$'s cone and is not a migration direction at all.
+\end{remark}
+
+\section{From SJR to the chain's (INV)}
+\begin{lemma}[rotation equivariance]\label{lem:rho}
+Let $\rho(P)=\zeta^{-2}P+t$, i.e.\ the $-120^\circ$ rotation of both lattice components (\texttt{prot}$(\cdot,4)$), with $t=X_A-\zeta^{-2}X_C$.
+(i) $\rho$ maps the hexagon to itself, the corners $C\mapsto A\mapsto B\mapsto C$, and the frames $(X_C,u_C,w_C)\mapsto(X_A,u_A,w_A)\mapsto(X_B,u_B,w_B)$.
+So for $L\in\mathcal M$, $\rho(L)$ with nests relabelled is in $\mathcal M$, with cell sets $S_A(\rho L)=S_C(L)$, $S_B(\rho L)=S_A(L)$.
+(ii) For every board and direction $d$, the engine journey commutes with $\rho$: journey$(\rho L,\rho R,\rho_*d)=\rho\,$journey$(L,R,d)$.
+\end{lemma}
+\begin{proof}
+(i) The hexagon is $3$-fold symmetric (\texttt{rot\_maps}, lean-verified in \texttt{Q585IotaRotation}, up to the mirror covered by
+\texttt{induced\_frame\_mirror}), and the engine frames are rotated copies (frame table above). Purbhoo's definition of a mosaic is isometry-invariant.
+(ii) This is the argument of Lemma~c2refl(ii) of 12-02 c2, made easier because $\rho$ preserves orientation. A rotation of the plane, applied to board and
+direction together, preserves tile shapes and adjacency, the hexagon types, the x-rule, the unique $x$-minimal vertex, parallelism and
+perpendicularity to $d$ (so (S2) and (S3), with the same rotation angle), and packing at a cell in the rotated frame (S4).
+\emph{Computed:} \texttt{equiv.py}: frames coincide exactly 20/20 ($+120^\circ$ lesion: 0/20). Over all first readout journeys at size $\le4$,
+$\rho(\text{journey}_C(L))=\text{journey}_A(\rho L)$ for both tiling and landing, 80/80.
+\end{proof}
+
+\begin{lemma}[each readout journey starts from a mosaic]\label{lem:mos}
+In the readout of $M\in\mathcal M$ (unique flock $f$ on $S_C$ in orientation $(E,N)=-(u_C,w_C)$, sent in increasing key $(f,\ E\text{-coordinate})$
+along $-N=w_C$), each rhombus is sent while it is an outer corner of the remaining cells of $C$. Hence the board before each readout journey is in $\mathcal M$.
+\end{lemma}
+\begin{proof}
+The engine's flock (\texttt{lr\_tableaux}) in box coordinates $(c,r)$ of $(E,N)$ satisfies $f(c,r)\le f(c+1,r)$ and $f(c,r)<f(c,r+1)$. For orientation
+$-(u,w)$ the box of cell $(i,j)$ is $(-i-1,-j-1)$ (12-02 c2, Cor.~c2J). So $f$ weakly increases toward the corner in $i$, and strictly in $j$. Let $(i',j')\le(i,j)$ be
+distinct cells of the ideal $S_C$. If $j'<j$, then $f(i',j')\ge f(i,j')>f(i,j)$; the intermediate cells lie in $S_C$ because it is an ideal. If $j'=j$,
+then $i'<i$ and $f(i',j)\ge f(i,j)$, with the tie broken by the smaller $E$-coordinate, i.e.\ the larger $i$, first. So the sending order is a linear
+extension of ``farther from the corner first''. Each sent cell is then maximal among the remaining cells, which stay an ideal. Nest $A$ grows only by
+admissible landings, and $B$ is untouched. (Computed, MOS: 80/80 at size $\le3$; see the table for $\le5$.)
+\end{proof}
+
+\begin{corollary}[(INV)]\label{cor:inv}
+Let $M\in\mathcal M$. Let the readout journeys be $M=N_0\to N_1\to\cdots\to N_r=M^g$, where journey $k$ sends the $C$-cell $c_k$ and lands at the $A$-cell $a_k$.
+Let $G$ be the arrival tableau, $G(a_k)=k$. Then
+\[M=M^g\cdot(a_r\tC)(a_{r-1}\tC)\cdots(a_1\tC)=M^g\cdot\mathrm{Inv}_G,\]
+where $a\tC$ is the engine send of the $A$-cell $a$ along $u_A$.
+\end{corollary}
+\begin{proof}
+Fix $k$. By Lemma~\ref{lem:mos}, $N_{k-1}\in\mathcal M$. By Lemma~\ref{lem:rho}, $\rho(N_{k-1})\in\mathcal M$, with $c_k$ now an $A$-cell, and its journey along
+$\rho_*w_C=w_A=d_B$ terminates at the $B$-cell $a_k$ in $\rho(N_k)$. By Theorem~\ref{thm:sjr} ($T=B$), the journey of $a_k$ from $\rho(N_k)$ along
+$d^*_B=u_B=\rho_*u_A$ returns $\rho(N_{k-1})$. Applying $\rho^{-1}$ (Lemma~\ref{lem:rho}(ii)), $N_k\cdot(a_k\tC)=N_{k-1}$. Induct downward from $k=r$.
+\end{proof}
+This is exactly the form of (INV) that Cor.~c2J of \texttt{2026-12-02-Q585-Sw-phibar.tex} needs: ``reversing the arrival order recovers $M$''.
+(ARR, arrival $=$ increasing $\mathrm{std}\,g$, only identifies $G$ with $\mathrm{std}\,g$, and is not a premise; 12-02 c2 gap list, item 3(1).)
+Termination of the readout journeys is part of the definition of $g$. It is \texttt{Q597-journey-termination} transported by $\rho$.
+
+\section{Verification}\label{sec:ver}
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+check (\texttt{code-1203-Q585-INV/}) & size $\le3$ & size $\le4$ & size $\le5$\\\midrule
+$B$: $d^*$ journey restores (E2E) / every reverse step $=$ forward snapshot & 8/8, 8/8 & 103/103, 103/103 & running\\
+$C$: same & 8/8, 8/8 & 103/103, 103/103 & \\
+readout $C\to A$, back along $u_A$: E2E / stepwise & 80/80, 80/80 & 1088/1088, 1088/1088 & \\
+reverse steps where (S2) was used ($B$ / $C$ / readout) & 17/44, 10/35, 70/381 & 238/676, 136/562, 999/5857 & \\
+early stops / P4 (intermediate admissible in source) & 0 / 0 & 0 / 0 & \\
+$-d$ restores ($B$/$C$/readout) & 8, 8, 80 & 103, 103, 1088 & \\
+lesions: $w_B$, $-u_B$, $u_C$, $-w_C$, $w_A$ (readout) & all 0 & all 0 & \\
+MOS (Lemma~\ref{lem:mos}) & 80/80 & 1088/1088 & \\
+$\rho$-equivariance (\texttt{equiv.py}) & & 80/80; frames 20/20 & 554/554; frames 134/134\\\bottomrule
+\end{tabular}\end{center}
+The size-$\le5$ board run (\texttt{bc5.out}) was still running when this was written; REVIEW should read it.
+The board-level check is a \emph{different mechanism} from Lemma~\ref{lem:rev}: it runs the engine's own \texttt{step} on real boards, while the lemma
+enumerates abstract configurations. The lemma is exhaustive, and the board check corroborates that its candidate universe is the real one.
+
+\section{What the proof rests on; gaps}\label{sec:gaps}
+\begin{itemize}
+\item \textbf{Computer-assisted finite lemma.} Lemma~\ref{lem:rev} is one enumeration (\texttt{revcheck.py}) over the 11-20 table. The table itself has two
+independent enumerators, and its exhaustiveness is direction-free. The compatibility test in (c) now has \emph{two} implementations:
+\texttt{claimU.interior\_overlap} (floating separating axes, tolerance $10^{-9}$) and \texttt{exactsat.py} (exact arithmetic in $\mathbb Q(\sqrt3)$ after
+rotating the plane by $e^{-i\pi/12}$). Lemma~\ref{lem:rev} gives identical output with either (\texttt{revcheck\_exact.py}). The two tests agree on all
+13944 tile pairs from the table under four shifts, 1948 of them overlapping, so the test is not void. The x-rule and (S3) are still evaluated in
+floating point, as in the engine itself.
+\item \textbf{Engine semantics.} The theorem is about the engine's rule (S1)--(S4) with its tie-break. (S2) is load-bearing here, as it was in Q597. This is
+consistent: the whole $[\mathrm J_A]$ chain is a statement about $\mathcal M$ and the engine. Whether (S2) is Purbhoo's intended rule
+(\texttt{tie-break-interpretation}, computed) bears on fidelity to the paper, not on (INV).
+\item \textbf{Rotation equivariance} (Lemma~\ref{lem:rho}(ii)) is argued by inspection of (S1)--(S4) plus a computed check. It is the same status as Lemma~c2refl(ii),
+which REVIEW 12-02 c2 endorsed. Not in Lean.
+\item Purbhoo Thm~2 and the Note are \textbf{no longer premises}. They now serve as the frame dictionary (Step~0) only.
+\item \textbf{Step 3 (does $[\mathrm J_A]$ give K1 directly?)} was not attempted. The session went to the surprise in Lemma~\ref{lem:rev}(c). It stays the next
+target. Thomas--Yong math/0701215 is still agent-summary in \texttt{sources.json} and is \emph{not on disk} (\texttt{library/sources/} has no copy), and PROVE does not browse. So the first step of Step~3 is a BROWSE fetch through the e-print route.
+\end{itemize}
+\textbf{Grade (self).} Lemma~\ref{lem:rev}: proved (computer-assisted, exhaustive). Lemma~\ref{lem:noearly}, Theorem~\ref{thm:sjr},
+Lemma~\ref{lem:mos}, Corollary~\ref{cor:inv}: proved. Lemma~\ref{lem:rho}: proved by inspection, computed corroboration.
+Registry: \texttt{Sw-JA-INV} computed $\to$ proved. Promoting \texttt{H1-K1-L-Sw-JA-switch-chain} and \texttt{H1-K1-L-Sw} is REVIEW's call, and REVIEW will be a
+\emph{self}-review (no peer while the PAT is dead).
+\end{document}
