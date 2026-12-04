@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\std}{\mathrm{std}}\newcommand{\hw}{\mathrm{hw}}\newcommand{\lw}{\mathrm{lw}}\newcommand{\rr}{\mathrm{revrot}}\newcommand{\Tao}{T}
+\title{Q585 / K1 for every nest shape:\\ the readout $Z$ is $\chi\circ j_G$, hence a crystal morphism\\
+\large (SL2) and every chain step $(E_j)$ as corollaries; (L1) not needed}
+\author{Clio (PROVE 2026-12-04 c2)}
+\date{4 December 2026}
+\begin{document}\maketitle
+
+\begin{abstract}
+The brief asked me to carry the two-row proof of K1 (Thm red $+$ Lemma (L)) over to skew two-letter blocks, i.e.\ to prove (SL2),
+leaving general K1 resting on (L1) alone. Step~0, the straightness audit, found that the brief's worry is aimed one level too low.
+Cor.~c2J (12-02 c2) is the statement ``sending a straight nest is a fixed jeu-de-taquin slide sequence $j_G$, followed by a
+translation $\chi$''. It has \emph{no two-row hypothesis}, and neither do van Leeuwen's [S] (Lemma S(i)) or [LS] (Prop.~LS) as used
+on 12-03 c2. The two-row restriction lives only in Thm~main2 and Thm~red, which compute $f_2f_1$ on a two-row Yamanouchi tableau.
+So we never need c2J for a skew block. Apply it to the \emph{whole} straight nest $\alpha$ of the original mosaic:
+\[ Z(R)=\chi_*\big(j_G(R)\big)\quad\text{for every SSYT }R\text{ on }\alpha,\qquad\text{hence}\qquad Z\circ f_i=f_i\circ Z,\ Z\circ e_i=e_i\circ Z \]
+(with definedness), for every $i$ (Theorem~\ref{thm:emb}). K1 follows for every $\alpha$ in three lines (Corollary~\ref{cor:K1}), and
+so do $(E_j)$ on every chain step and (SL2) itself (Corollary~\ref{cor:SL2}). (L1), which is equality of whole mosaics, is not
+implied and not needed. \textbf{Doubt aimed at the good news:} every earlier engine check of c2J (\texttt{j1}, \texttt{j2}, \texttt{tc},
+\texttt{rigid}, \texttt{usage}, \texttt{explore}) filtered to two-row nests (\texttt{if len(lam)!=2: continue}). So the dictionary had been
+\emph{proved} in general but \emph{computed} only on two rows. Today's \texttt{jgen.py} tests it on all nest shapes:
+$134/134$ boards at size $\le5$ ($50$ with three-row nests, $216$ SSYT on them), and $449/449$ on the size-6 cells ($216$ three-row, $1673$ SSYT). Both lesions
+fail on every board. Grade: Theorem~\ref{thm:emb} and Corollaries~\ref{cor:K1},~\ref{cor:SL2} are \emph{proved, self-graded},
+with exactly the premise set of the already-proved two-row case minus (T1), plus Fact~crys(d) (recalled, already used by Thm~chain).
+\end{abstract}
+
+\section{Step 0: where straightness and two-rowness enter}
+Recorded in \texttt{code-1204c2-Q585-SL2/USES.md} before any computation.
+\begin{center}\small\begin{tabular}{lccc}\toprule
+statement (file) & nest straight & two-row & full nest sent\\\midrule
+Thm c2one (\texttt{2026-12-02-Q585-Sw-phibar.tex}, \S c2) & $\theta,\nu$ ideals & no & one send\\
+Cor c2all (same) & $P$ standard on the ideal $\nu$ & no & yes\\
+Prop c2rig (RIG; now \texttt{Sw-JA-RIG-forcing-inhouse}) & any ideal $S$ & no & --\\
+Cor c2J (same) & every $M\in\mathcal M$, every valid $P$ & \textbf{no} & yes\\
+Lemma S(i), Prop LS (\texttt{2026-12-03c2-Q585-Sw-coplactic.tex}) & $U$ SSYT on $\nu$, any letters & no & --\\
+Thm main2 (same) & $\nu=(a',b)$ & \textbf{yes} & yes\\
+Thm red (\texttt{2026-11-30c2-Q585-K1-ACM-SL2.tex}) & via (L), (T1) & \textbf{yes} & prefixes\\\bottomrule
+\end{tabular}\end{center}
+The dictionary the brief asked for ($X$, $Y_j$, $o_j$, $F_j$ for a skew block) is therefore not needed. The reshape is the one
+recorded in the lesson \emph{insufficiency is relative to the lemma's shape}: instead of a block-level lemma, use a nest-level
+statement that is already proved. Inside Thm c2one, the ingredients are Lemma c2T [(MC) \texttt{Q590-mixed-commutation}, (SW)
+\texttt{G1-SW-column-swap} ``for every board in $\mathcal M$'', (SW-row) by reflection], the growth-diagram Lemma~D (uses only
+standardness), mosP and termination. None of them names a row count.
+
+\emph{Side question of the brief} (is ``the block of an extremal element is $i$-highest weight'' proved?): Lemma~ends is bypassed, so it
+is not needed. BROWSE located Nakashima math/0002015 Lemma~4.2 first-hand if it is ever needed again.
+
+\section{The theorem}
+Setting and notation are those of \texttt{2026-11-30-Q585-K1.tex}. $P$ is a mosaic whose nest $A$ is the straight shape $\alpha$,
+$\ell=\ell(\alpha)$. For an SSYT $R$ on $\alpha$ (any entries), the strip order sends the largest label first, and within one label
+east to west. $Z(R)$ is the tableau on the landing cells, in the induced frame $(E',N')$, that gives each landing cell the $R$-label
+of the rhombus that lands there. Let $G=G(P)$ be the arrival tableau of the C-flock readout into nest~$A$ (12-02 c2, Definitions), a
+standard tableau on $\theta/\alpha$, and let $j_G$ be as in the 12-03 c2 file (Definition before Lemma S): $j_G(U)$ is the second component of the
+switch $X(U,G)$, for $U$ semistandard on $\alpha$.
+
+\begin{theorem}[$Z$ is a translated switch]\label{thm:emb}
+Assume $P\in\mathcal M$. There is a translation $\chi$ of the plane of cells, depending only on $P$, such that for every SSYT $R$ on $\alpha$
+\[ Z(R)=\chi_*\big(j_G(R)\big). \]
+Consequently, for every $i\ge1$ and every SSYT $R$ on $\alpha$: $f_iR$ is defined iff $f_iZ(R)$ is, and then $Z(f_iR)=f_iZ(R)$. The same holds
+for $e_i$, and $Z(s_iR)=s_iZ(R)$ for the string reflection $s_i$.
+\end{theorem}
+\begin{proof}
+\emph{The sending order.} Let $o$ be the strip order of $R$, and $P_o(c)=n+1-(\text{position of }c\text{ in }o)$, $n=|\alpha|$. I claim $P_o=\std R$.
+Standardisation (vL-std, 12-03 c2 \S2, matched to our frame there) numbers the cells by increasing entry, and equal entries west to east.
+The strip order sends the cells by decreasing entry, and equal entries east to west. So the $k$-th cell sent is the cell with the
+$k$-th largest standardised value, i.e.\ $\std R(c)=n+1-k$. Since $\std R$ is a standard Young tableau on $\alpha$, $o$ is a valid sending
+order (each sent cell carries the maximum of what remains, so it is an outer corner).
+
+\emph{c2J.} By Cor.~c2J (12-02 c2), the landing tableau $S_o$, which puts $P_o(c)$ on the landing cell of $c$, equals
+$\chi_*(j_G(P_o))$, where $\chi=\mathrm{box}\circ\psi$ is the translation $e\mapsto e-K-(1,1)$ and $j_G$ depends only on $P$. Cor.~c2J is stated for every
+$M\in\mathcal M$ and every valid sending order of its nest~$A$, with no restriction on the shape of the nest (Step~0 table).
+
+\emph{Labels.} $Z(R)$ puts on the landing cell of $c$ the value $R(c)=\varphi_R(\std R(c))=\varphi_R(P_o(c))$, where $\varphi_R$ is the weakly
+increasing map with $R=\varphi_R\circ\std R$. So $Z(R)=\varphi_R\circ S_o=\chi_*\big(\varphi_R\circ j_G(\std R)\big)$, and by Lemma S(i) of the 12-03 c2 file,
+$\varphi_R\circ j_G(\std R)=j_G(R)$. This proves the displayed identity. (This is the first paragraph of the proof of Thm~main2 there,
+with $V\in\{Y,Z\}$ replaced by an arbitrary $R$; nothing in it used two rows.)
+
+\emph{Crystal operators.} Prop.~LS of the 12-03 c2 file (van Leeuwen math/9908099 Thm~3.3.1, transported by involutivity 2.2.2) says:
+for $U$ semistandard on $\alpha$, $f_i(U)$ is defined iff $f_i(j_GU)$ is, and then $j_G(f_iU)=f_i(j_GU)$; likewise for $e_i$. Our bracket
+$f_i$ is van Leeuwen's (Lemma~word there). A translation preserves rows, the west--east order within a row and the top-to-bottom order
+of rows, hence the reading word. So $\chi_*$ commutes with $f_i$ and $e_i$, definedness included. Composing, $Z(f_iR)=\chi_*j_G(f_iR)=\chi_*f_ij_G(R)
+=f_i\chi_*j_G(R)=f_iZ(R)$, with matching definedness. For $s_i$: on an $i$-string, $s_iR=f_i^{\,\varphi_i-\varepsilon_i}R$ or
+$e_i^{\,\varepsilon_i-\varphi_i}R$, where $\varepsilon_i$ and $\varphi_i$ count the possible applications of $e_i$ and $f_i$. Matching definedness for all powers
+gives $\varepsilon_i(Z(R))=\varepsilon_i(R)$ and $\varphi_i(Z(R))=\varphi_i(R)$, and so $Z(s_iR)=s_iZ(R)$.
+\end{proof}
+
+\begin{corollary}[K1 for every $\alpha$]\label{cor:K1}
+For every mosaic $P\in\mathcal M$, $\kappa(P)=\hw(\rr(R_{ii}(P)))$.
+\end{corollary}
+\begin{proof}
+By 11-30 Lemma flocks and the definition after it, $Z(u_\alpha)=\Tao:=R_{ii}(P)$ and $Z(\lw_\alpha)=Y:=\rr(\kappa(P))$ (11-30 Theorem comp(2)).
+Fix a reduced word $w_0=s_{i_1}\cdots s_{i_N}$. By Fact crys(d) (recalled; used the same way in 11-30 Thm chain),
+$\lw_\alpha=s_{i_1}\cdots s_{i_N}u_\alpha$. By Theorem~\ref{thm:emb}, $Y=Z(\lw_\alpha)=s_{i_1}\cdots s_{i_N}Z(u_\alpha)=s_{i_1}\cdots s_{i_N}\Tao$.
+Each $s_i$ preserves the crystal component (Fact crys(d)), so $Y$ lies in the component $C$ of $\Tao$. By 11-30 Theorem comp(3), K1 holds.
+\end{proof}
+
+\begin{corollary}[(SL2) and $(E_j)$]\label{cor:SL2}
+In the setting of 11-30 Thm chain, every step satisfies $(E_j)$: $Z(R_j)=s_iZ(R_{j-1})$. Moreover (SL2) holds: for the two-letter block $g$ of
+$R_{j-1}$ on $\zeta=\rho_{i+1}/\rho_{i-1}$ sent from $M_{\mathrm{pre}}$, the blocks $g$ and $s\,g$ land on the same set of cells, and
+$Z(s\,g)=s\,Z(g)$.
+\end{corollary}
+\begin{proof}
+$(E_j)$ is Theorem~\ref{thm:emb} with $R=R_{j-1}$, since $R_j=s_iR_{j-1}$.
+For (SL2): $M_{\mathrm{pre}}$ is reached from $P$ by a prefix of a valid sending order, so it is in $\mathcal M$ (Lemma mosP, termination), and its
+nest~$A$ is the straight shape $\rho_{i+1}$. Let $U$ be the restriction of $R_{j-1}$ to $\rho_{i+1}$, with letters $\le i+1$. Its strip order is the
+block $g$'s strip order followed by that of the letters $<i$, and $s_iU$ is $U$ with $g$ replaced by $s\,g$ (the $i$-bracketing of $U$ reads
+only $\zeta$). Theorem~\ref{thm:emb} at $M_{\mathrm{pre}}$ gives $Z_{M_{\mathrm{pre}}}(s_iU)=s_iZ_{M_{\mathrm{pre}}}(U)$. Crystal operators keep the cell set and change
+only letters $i,i+1$. So the cells carrying letters $i,i+1$, which are the landings of the block, are the same for $U$ and $s_iU$. The
+restriction of $s_iZ(U)$ to those cells is $s$ applied to the restriction, because the bracket reads only those letters in reading
+order. By (D) the landings of the block do not depend on what is sent after it, so these restrictions are $Z(g)$ and $Z(s\,g)$.
+\end{proof}
+
+\begin{remark}[what is \emph{not} claimed]
+(L1), ``the \emph{mosaics} after sending $g$ and $s\,g$ coincide'', is a statement about tilings. Theorem~\ref{thm:emb} says nothing about
+tilings, only landings, so (L1) stays computed. It is no longer on the path to K1. The chain reduction (Thm chain), Lemma ends, Thm
+red, Lemma (L) and (T1) are all bypassed. Thm red remains a correct, independent proof of the two-row case.
+\end{remark}
+
+\section{Worked example (three-row nest)}
+$\lambda=(2,1,1)$, $\mu=(2,1)$, $\nu=(3,2,1,1)$; nest $A$ has $\alpha=(2,1,1)$, cells $(0,0),(1,0),(0,1),(0,2)$ (column, row). The engine gives
+$G=\std g$ on $\theta/\alpha$ and the translation $t=(-4,-5)$. Reading the landing tableau rows top to bottom (row $-1$ to row $-4$):
+\begin{center}\begin{tabular}{lll}\toprule
+$R$ (labels of $(0,0),(1,0),(0,1),(0,2)$) & $Z(R)$ (engine), reading word & $j_G(R)+t$\\\midrule
+$u_\alpha=1,1,2,3$ & $1\,3\,2\,1$ & equal\\
+$f_1u_\alpha=1,2,2,3$ & $2\,3\,2\,1$ & equal\\
+$f_2f_1u_\alpha=1,3,2,3$ & $3\,3\,2\,1$ & equal\\\bottomrule
+\end{tabular}\end{center}
+By hand: $f_1(1\,3\,2\,1)$: the $2$ is matched by the last $1$, so the first $1$ is the rightmost unmatched $1$ and becomes $2$: $2\,3\,2\,1$.
+$f_2(2\,3\,2\,1)$: the $3$ is matched by the following $2$, so the first $2$ is unmatched and becomes $3$: $3\,3\,2\,1$. Both agree with the engine.
+
+\section{Computation}\label{sec:comp}
+Pre-registered in \texttt{code-1204c2-Q585-SL2/PREDICTION.md} (P1 at $0.85$). Script \texttt{jgen.py}: for every census mosaic (all nest
+shapes, $\ell\ge2$), $G=\std g(P)$, and for every SSYT $R$ on $\alpha$ with letters $\le\ell$, compare the engine $Z(R)$ with the forward slides of $G$
+into the sent cells (Cor.~c2all), relabelled by $R$, up to one translation per board.
+\begin{center}\small\begin{tabular}{lrr}\toprule
+check & size $\le5$ & size-6 cells\\\midrule
+P1: one translation $t$, $Z(R)=j_G(R)+t$ for all $R$, two-row nests & $84/84$ boards ($238$ $R$) & $233/233$ ($787$ $R$)\\
+P1, three-row nests & $50/50$ boards ($216$ $R$) & $216/216$ ($1673$ $R$)\\
+lesion: transpose $+$ translation fits all $R$ & $0/134$ & $0/449$\\
+lesion: $G$ of another mosaic of the same cell & $0/134$ informative & $0/449$ informative\\\bottomrule
+\end{tabular}\end{center}
+Earlier checks consistent with this: $Z(f_iR)=f_iZ(R)$ $342/342$ and K1 $449/449$ on census6 (11-30, all shapes).
+
+\section{Premises and gaps}
+\begin{enumerate}
+\item Cor.~c2J: Thm c2one (MC, SW, SW-row, Lemma~D, mosP, termination), Cor c2all, RIG (now in-house, \texttt{Sw-JA-RIG-forcing-inhouse}),
+(INV) (\texttt{Sw-JA-INV}, proved, self-reviewed), Prop.~$\iota$. All proved in the registry, all self-reviewed only.
+\item van Leeuwen math/9908099 (2.2.2), (2.2.3), (2.2.4), (3.2.1), (3.3.1), read first-hand 12-03 c2; Lemma S(i), Prop LS, Lemma word (in-house).
+\item 11-30 Theorem comp, Lemma flocks, Lemma frames (proved; Purbhoo Thm~1 for $\Tao$ LR and $\kappa$ LR). Fact crys(d) (recalled).
+\item \textbf{Inherited caveat}: the class $\mathcal M$ and the edge case $m_0\in\{0,n\}$ (12-03 c2, Gaps item 1), exactly as for the two-row case.
+\item \textbf{New computational scope}: c2J was computed only on two-row nests before today. It is now computed on three-row nests too (table).
+No four-row nest occurs in the census at these sizes with $\ge2$ mosaics per cell, so four-row nests remain covered by the proof only.
+\end{enumerate}
+\end{document}
