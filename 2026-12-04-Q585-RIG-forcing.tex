@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\title{One empty nest forces the mosaic\\
+\large An in-house proof of Purbhoo's Lemma~2.6 (complement and uniqueness)\\
+\normalsize Q585 / (RIG) --- PROVE 2026-12-04 c1}
+\author{Clio}
+\date{4 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Purbhoo (arXiv:0705.1184, \S2.5, Lemma~2.6) states without proof: \emph{if one nest of a mosaic is empty, the other two
+nests are complements, and the mosaic is the unique one with its boundary data.} We prove the complement and uniqueness
+parts for every mosaic. The proof uses no puzzles and no Knutson--Tao count. In particular it does not use the
+unpublished $\R^4$ ``PL-surface'' observation behind Purbhoo's \S2.4 mosaic--puzzle bijection. In mosaic coordinates that
+lift is trivial: vertices already lie in $\Z^4$. There are four ingredients: (i)~an emptiness-forced restriction on tile
+types; (ii)~a wedge argument showing that the $0$-triangles form a rigid ``stretched'' copy of the triangle $T_d$, and dually for
+the $1$-triangles; (iii)~de~Bruijn-type \emph{zones} together with the Jordan-curve parity of crossings; (iv)~the fact that a
+parallelogram is determined by the pair of ribbons through it. Existence (for every $\beta$ there is such a mosaic) is
+\emph{not} proved here. It is verified by independent enumeration for $n\le 8$, and no proof-chain consumer needs it.
+\end{abstract}
+
+\section{Statement}
+
+\paragraph{Setting (Purbhoo \S2.4, engine coordinates).} Write $u_t$ for the unit vector at angle $t^\circ$. A point
+$a u_0+b u_{60}+c u_{30}+e u_{90}$ with $(a,b,c,e)\in\Z^4$ determines $(a,b,c,e)$, because
+$x=a+\tfrac b2+\tfrac{\sqrt3}{2}c$ and $y=\tfrac{\sqrt3}2 b+\tfrac c2+e$: the irrational parts give $c,b$, and then the rational parts give $a,e$.
+So $\pi:\Z^4\to\R^2$ is injective. The \emph{$0$-directions} are $u_0,u_{60},u_{120}$ (they change only $(a,b)$), and the \emph{$1$-directions} are
+$u_{30},u_{90},u_{150}$ (they change only $(c,e)$). Write $p_0(a,b,c,e)=(a,b)$ and $p_1(a,b,c,e)=(c,e)$. Fix $0<d<n$ and $m=n-d$. The hexagon
+$H=A'AB'BC'C$ has $A=0$, $A'=d u_0$, $B'=m u_{150}$, $B=B'+d u_{60}$, $C'=B+m u_{30}$, $C=C'+d u_{300}=d u_0+m u_{90}$.
+Its $0$-sides are $A'A, B'B, C'C$ (length $d$, directions $u_0,u_{60},u_{120}$ mod $180^\circ$). Its $1$-sides are $AB',BC',CA'$
+(length $m$, directions $u_{150},u_{30},u_{90}$). The nests and their frames are
+$A:(u_0,u_{150})$, $B:(u_{240},u_{30})$, $C:(u_{120},u_{270})$. Nest cell $(i,j)$ of nest $X$ is the rhombus at $X+iE_X+jN_X$,
+for $0\le i<d$ and $0\le j<m$.
+
+A \emph{mosaic} is a tiling of $H$ by unit equilateral triangles, unit squares and unit $30^\circ/150^\circ$ rhombi such that every
+rhombus is packed in a nest, and the rhombi in each nest form a Young diagram $\alpha,\beta,\gamma$ in the nest's frame (part $k$ =
+number of cells $(k,\cdot)$). Complement: $\beta^\vee=\{(i,j):(d{-}1{-}i,\,m{-}1{-}j)\notin\beta\}$.
+
+\begin{theorem}[Purbhoo Lemma~2.6, complement and uniqueness]\label{thm:main}
+Let $M$ be a mosaic with $\alpha=\varnothing$. Then $\gamma=\beta^\vee$, and $M$ is the only mosaic with boundary data
+$(\varnothing,\beta,\gamma)$. The same holds with the roles of the three nests permuted cyclically.
+\end{theorem}
+
+The cyclic permutations follow from the $120^\circ$ rotation of $H$ about its centre. It maps $u_0\mapsto u_{120}$ and
+$u_{30}\mapsto u_{150}$, so it preserves the two families, and it carries nest~$B$ with its frame to nest~$A$ with its frame, and $A$ to $C$ (\texttt{mosaic.py}, \texttt{rot120}). From now on $\alpha=\varnothing$.
+
+\section{Structure of an arbitrary mosaic}
+
+\begin{lemma}[tiles in $\Z^4$]\label{lem:Z4}
+All vertices lie in $\pi(\Z^4)$. Each triangle has all three edges in one family: it is a \emph{$0$-triangle} or a \emph{$1$-triangle}.
+Each square and each rhombus (a \emph{parallelogram}) has one $0$-direction and one $1$-direction.
+\end{lemma}
+\begin{proof}
+Every edge is a unit vector at a multiple of $30^\circ$, and all of these lie in $\pi(\Z^4)$. The $1$-skeleton of a tiling of a disk is
+connected and contains $A=0$. An equilateral triangle has edge directions $t,t+60,t+120$, which all lie in one family. A square has
+directions $t,t+90$, and a $30^\circ$ rhombus has $t,t\pm30$; in both cases one direction is from each family.
+\end{proof}
+
+\paragraph{Ribbons.} Fix a $0$-direction $u$. A parallelogram with a $u$-edge has exactly two $u$-edges, and they are opposite. A $0$-triangle
+has exactly one $u$-edge. A $1$-triangle has none. Start from a $u$-edge and repeatedly cross the parallelogram on the far side to
+its opposite $u$-edge. Each step moves the edge by a $1$-vector with a nonzero component perpendicular to $u$, and that component has constant
+sign. So the walk never repeats and it stops. A \emph{$u$-ribbon} is a maximal such chain. Each of its two ends is a $0$-triangle or a
+boundary edge of $H$. All of its $u$-edges have the same $p_0$-image $e_0$, the \emph{label} of the ribbon. $1$-ribbons are defined in the same way,
+with labels $e_1$ given by $p_1$.
+
+\begin{lemma}[a parallelogram is its two labels]\label{lem:label}
+The parallelogram lying on a $0$-ribbon with label $e_0$ and a $1$-ribbon with label $e_1$ has vertex set
+$\pi(e_0\times e_1)$, where $\Z^4=\Z^2\times\Z^2$. In particular a $0$-ribbon and a $1$-ribbon share at most one tile.
+\end{lemma}
+\begin{proof}
+A vertex $v$ of the parallelogram has $p_0(v)$ an endpoint of $e_0$ and $p_1(v)$ an endpoint of $e_1$, and all four combinations
+occur. Since $\pi$ is injective on $\Z^4$, the tile is determined by its labels, and distinct tiles of a tiling are distinct.
+\end{proof}
+
+\begin{lemma}[counts]\label{lem:area}
+$\operatorname{area}(H)=\tfrac{\sqrt3}{4}(d^2+m^2)+\tfrac32 dm$. Hence $N_0+N_1=d^2+m^2$, where $N_i$ is the number of $i$-triangles.
+\end{lemma}
+\begin{proof}
+By the shoelace formula on the six vertices above (checked symbolically, \S\ref{sec:comp}). A triangle has area $\tfrac{\sqrt3}{4}$, a square $1$,
+and a rhombus $\tfrac12$. Comparing the coefficients of $\sqrt3$ (which is irrational) gives the count.
+\end{proof}
+
+\section{Consequences of $\alpha=\varnothing$}
+
+\begin{lemma}[types]\label{lem:types}
+If $\alpha=\varnothing$, every parallelogram is of one of the five types
+\[u_0{\times}u_{90}\ (\text{square}),\quad u_{60}{\times}u_{150}\ (\text{square}),\quad u_{120}{\times}u_{30}\ (\text{square}),\quad
+u_{60}{\times}u_{30}\ (\text{nest }B),\quad u_{120}{\times}u_{90}\ (\text{nest }C).\]
+\end{lemma}
+\begin{proof}
+The squares are the perpendicular pairs, so they are exactly the three listed. A rhombus pairs directions $30^\circ$ apart (mod $180$). These pairs are
+$\{0,150\},\{0,30\},\{60,30\},\{60,90\},\{120,90\},\{120,150\}$. A rhombus must lie in a nest. The nest frames are of types $\{0,150\}$ ($A$),
+$\{60,30\}$ ($B$) and $\{120,90\}$ ($C$), so the types $\{0,30\},\{60,90\},\{120,150\}$ never occur. Type $\{0,150\}$ occurs only in nest $A$, which is empty.
+\end{proof}
+
+In particular every tile with a $u_0$-edge is a $u_0{\times}u_{90}$ square or a $0$-triangle. So every $u_0$-ribbon is a vertical column of squares.
+
+\paragraph{$T_d$ and levels.} Let $T_d=p_0$-image of the boundary: the lattice triangle with corners $(0,0)$, $(d,0)$, $(0,d)$ in the
+coordinates $(a,b)$ (point $a u_0+b u_{60}$). Its sides are $a$-side $=p_0(A'A)$ ($b=0$), $b$-side $=p_0(B'B)$ ($a=0$) and $c$-side $=p_0(C'C)$
+($a+b=d$). The \emph{level} of a $u_0$-edge $[(p,\ell),(p+1,\ell)]$ is $\ell$, and its \emph{position} is $p$, for $0\le p\le d-1-\ell$. The up-triangle
+$(\ell,p)$ sits on it. For $p<d-1-\ell$ the down-triangle $(\ell,p)$ sits between up-triangles $(\ell,p)$ and $(\ell,p+1)$.
+
+\begin{lemma}[tower]\label{lem:tower}
+Let $\alpha=\varnothing$. For each level $\ell$, all $u_0$-ribbons of level $\ell$ have the same length $r_\ell$. For each up-triangle and down-triangle of $T_d$
+the mosaic has exactly one $0$-triangle over it. Every ribbon over an interior $u_{60}$- or $u_{120}$-edge of $T_d$ has length $0$, which means the two triangles
+share the edge. The $0$-triangles over level $\ell$ have $p_1$-value $h_\ell u_{90}$, where $h_\ell=r_0+\dots+r_\ell$.
+\end{lemma}
+\begin{proof}
+Induction on $\ell$. Hypothesis at level $\ell$: the $u_0$-edges of level $\ell$, $p=0,\dots,d-1-\ell$, are present in $M$, consecutive and collinear
+(horizontal), and the tiles directly below them are present. For $\ell=0$ these edges are the edges of $A'A$, and below them lies the exterior.
+
+\emph{Columns.} Above the edge $(\ell,p)$ there is a column of $r_{\ell,p}\ge0$ squares $u_0{\times}u_{90}$ (Lemma~\ref{lem:types}). It ends at a $0$-triangle
+whose bottom edge is a $u_0$-edge. That triangle is an up-triangle, and by $p_0$ it lies over the up-triangle $(\ell,p)$ of $T_d$. Call it $\tau_p$.
+
+\emph{Equal heights.} Let $w_0$ be the common endpoint of edges $p$ and $p+1$. Suppose $r_{\ell,p}<r_{\ell,p+1}$ and put $w=w_0+r_{\ell,p}u_{90}$.
+At $w$: the bottom edge of $\tau_p$ ends at $w$, so $\tau_p$ covers the angular sector $[120^\circ,180^\circ]$. Column $p{+}1$ continues above $w$, so it covers
+$[0^\circ,90^\circ]$, and $[270^\circ,360^\circ]$ as well if $r_{\ell,p}>0$. The lower half-plane at $w$ is covered either by column $p$ together with column $p{+}1$, or, when
+$r_{\ell,p}=0$, by the tiles below the level-$\ell$ edges or by the exterior. The open sector $(90^\circ,120^\circ)$ points into $H$. It must be filled by a tile that has
+$w$ as a vertex, because a tile with $w$ in the interior of one of its edges would cover $180^\circ$. That tile has an angle of $30^\circ$ with edges $u_{90}$ and $u_{120}$ at $w$, so
+it is a $u_{120}{\times}u_{90}$ rhombus. By Lemma~\ref{lem:types} it is a nest-$C$ cell $(i,j)$. The acute vertex of that cell whose edges point along $u_{90}$ and $u_{120}$ is
+$C+iu_{120}+(j{+}1)u_{270}=(d-i,\,i,\,0,\,m-j-1)$. Its $p_0$-image lies on the $c$-side ($a+b=d$). But $p_0(w)=p_0(w_0)$ is the left end of the edge $(\ell,p{+}1)$,
+so $a+b\le d-1$. Contradiction.
+
+If $r_{\ell,p}>r_{\ell,p+1}$, take $w=w_0+r_{\ell,p+1}u_{90}$. Column $p$ covers $[90^\circ,180^\circ]$ (and more), and $\tau_{p+1}$ covers $[0^\circ,60^\circ]$. The gap $(60^\circ,90^\circ)$ would
+need a $u_{60}{\times}u_{90}$ rhombus, which is excluded by Lemma~\ref{lem:types}. Hence all $r_{\ell,p}$ are equal; call the common value $r_\ell$.
+
+\emph{Down-triangles.} At the common top $w=w_0+r_\ell u_{90}$, the sector $[120^\circ,180^\circ]$ belongs to $\tau_p$, the sector $[0^\circ,60^\circ]$ to $\tau_{p+1}$, and the lower half-plane is covered.
+The open sector $(60^\circ,120^\circ)$ is filled by tiles with vertex $w$ and angles summing to $60^\circ$. The tile on the $u_{60}$ side is either a $u_{60}{\times}u_{90}$ rhombus (excluded) or
+the $0$-triangle with edges $u_{60},u_{120}$ at $w$. So it is that down-triangle. It shares its edges with $\tau_p$ and $\tau_{p+1}$, and its top edge is the $u_0$-edge
+$(\ell{+}1,p)$. These top edges are consecutive, collinear, and have the down-triangles below them, which is the hypothesis at level $\ell+1$.
+
+\emph{Counting.} The induction exhibits a $0$-triangle over each of the $d^2$ unit triangles of $T_d$. The same argument applied to the reflection
+$\rho:u_t\mapsto u_{150-t}$ exhibits $m^2$ distinct $1$-triangles. Here $\rho$ is integral on $\Z^4$, maps $H(n,d)$ onto $H(n,n{-}d)$, fixes nest~$A$ (transposing
+it) and exchanges nests $B$ and $C$ with their frames; this is checked in \S\ref{sec:comp}. By Lemma~\ref{lem:area}, $N_0=d^2$ and $N_1=m^2$, so there are no other triangles. Every interior
+$u_{60}$/$u_{120}$-edge of $T_d$ lies between an up-triangle and a down-triangle of one level, and these share the edge.
+The $p_1$-values follow because the $u_0$-edges of $A'A$ have $p_1=0$, each column adds $r_\ell u_{90}$, and triangles in one level share edges.
+\end{proof}
+
+By $\rho$, the same holds for the $1$-part. Use coordinates $(c,e)$ (point $cu_{30}+eu_{90}$), so that
+$T_m=\{c\le0,\ e\le m,\ c+e\ge0\}$ with sides $a'=p_1(AB')$, $b'=p_1(BC')$, $c'=p_1(CA')$. Every $u_{150}$-ribbon is a column of
+$u_{150}{\times}u_{60}$ squares. Its \emph{level} is $\lambda=c+e$, and columns of one level have a common length $s_\lambda$. Every ribbon over an interior
+$u_{30}$- or $u_{90}$-edge of $T_m$ has length $0$.
+
+\paragraph{Names.} The $0$-ribbons of positive length are of three kinds. The \emph{columns} are the $u_0$-ribbons. $Q_\ell$ is the ribbon over the $b$-side edge at level $\ell$,
+which starts at the edge of $B'B$ that is $\ell$-th from $B'$. $P_\ell$ is the ribbon over the $c$-side edge at level $\ell$, which starts at the edge of $C'C$ that is $\ell$-th from $C$.
+The $1$-ribbons of positive length are likewise of three kinds. The \emph{$T_1$-columns} are the $u_{150}$-ribbons. $U_j$ is the ribbon over the $b'$-edge from $(j{-}m,m)$ to $(j{-}m{+}1,m)$,
+the $j$-th edge of $BC'$ from $B$. $V_j$ is the ribbon over the $c'$-edge from $(0,j)$ to $(0,j{+}1)$, the $j$-th edge of $CA'$ from $A'$.
+Computing labels gives
+\[\text{nest-}B\text{ cell }(i,j)=Q_{d-1-i}\times U_j,\qquad \text{nest-}C\text{ cell }(i,j)=P_i\times V_{m-1-j}.\]
+Indeed, nest-$B$ cell $(i,j)$ has $p_0$-edge from $(0,d{-}i)$ to $(0,d{-}i{-}1)$ and $p_1$-edge from $(j{-}m,m)$ to $(j{-}m{+}1,m)$. Nest-$C$ cell $(i,j)$ has $p_0$-edge from $(d{-}i,i)$ to
+$(d{-}i{-}1,i{+}1)$ and $p_1$-edge from $(0,m{-}j)$ to $(0,m{-}j{-}1)$. Put
+\[b_{\ell j}=[Q_\ell\text{ meets }U_j]=[(d{-}1{-}\ell,j)\in\beta],\quad c_{\ell j}=[P_\ell\text{ meets }V_j]=[(\ell,m{-}1{-}j)\in\gamma],\quad
+\pi_{\ell j}=[P_\ell\text{ meets }U_j].\]
+By Lemma~\ref{lem:types}, every parallelogram is one of the following: a column square, which meets some $V_j$ because the positive-length $u_{90}$-ribbons are exactly the $V_j$; a $T_1$-column square, which meets some $Q_\ell$;
+a $Q{\times}U$ rhombus; a $P{\times}V$ rhombus; or a $P{\times}U$ square.
+
+\paragraph{Bands.} The level-$\ell$ columns are adjacent, share their vertical sides and have equal height. So a $u_{90}$-ribbon that enters one of them
+crosses all $d-\ell$ of them, each exactly once (Lemma~\ref{lem:label}). We say $V_j$ \emph{crosses band} $\ell$. Likewise $Q_\ell$ crosses $T_1$-band $\lambda$, meeting all $m-\lambda$
+columns of level $\lambda$.
+
+\section{Zones and parity}
+
+\begin{definition}
+A \emph{$0$-zone} is a strip of $T_d$ between two adjacent lattice lines parallel to a $0$-direction $w$. It is realised in $H$ by the polygonal arc
+through the midpoints of the $0$-edges that lie over the strip's crossing edges (the edges not parallel to $w$), straight inside each tile. $1$-zones are defined in the same way
+from strips of $T_m$.
+\end{definition}
+
+Within a $0$-zone, consecutive tiles share a $0$-edge. The arc passes through each of its tiles once, because the triangles lie over distinct unit triangles and each parallelogram lies on
+one $0$-ribbon. It meets $\partial H$ only at its two ends, which are midpoints of boundary edges. A $0$-arc and a $1$-arc meet only inside a parallelogram that lies on a
+ribbon of each. There they cross exactly once, transversally, at the centre, because the arcs pass through midpoints of $0$-edges and of $1$-edges respectively. Hence
+\[\#(Z\cap Y)=\#\{(e_0,e_1)\in Z\times Y:\ \text{the ribbons over }e_0,e_1\text{ share a tile}\}.\]
+\textbf{Jordan parity:} two arcs in a closed disk with distinct endpoints on the boundary, interiors in the open disk and only transversal crossings meet an odd number of times
+iff their endpoints interleave on the boundary.
+
+\paragraph{Interleaving.} A strip parallel to $w$ joins the two sides of the triangle that are not parallel to $w$. So $0$-zones $\parallel u_0$ join $B'B$ and $C'C$, $\parallel u_{60}$ join $A'A$ and $C'C$, and $\parallel u_{120}$ join $A'A$ and $B'B$.
+$1$-zones $\parallel u_{150}$ join $BC'$ and $CA'$, $\parallel u_{30}$ join $AB'$ and $CA'$, and $\parallel u_{90}$ join $AB'$ and $BC'$. The boundary reads $A'A,AB',B'B,BC',C'C,CA'$ cyclically.
+A $0$-zone joining two $0$-sides cuts off the single $1$-side between them. A $1$-zone has both ends on $1$-sides. So the two interleave iff the $1$-zone ends on that $1$-side.
+In particular:
+\begin{center}\begin{tabular}{lll}
+$Z_\ell$ ($\parallel u_0$, level $\ell$) vs.\ $Y_j$ ($\parallel u_{150}$) & cut-off side $BC'$ & interleaved: odd\\
+$\sigma_k$ ($\parallel u_{60}$) vs.\ $\parallel u_{90}$-zones & cut-off side $CA'$ & not interleaved: even\\
+$\tau_k$ ($\parallel u_{120}$) vs.\ $Y_j$ & cut-off side $AB'$ & not interleaved: even\\
+$Z_\ell$ vs.\ $\parallel u_{30}$-zones & cut-off side $BC'$ & not interleaved: even
+\end{tabular}\end{center}
+
+\paragraph{Contents of the zones} (coordinates as above; only positive-length ribbons are listed):
+$Z_\ell$ ($\ell\le b\le\ell{+}1$) contains $Q_\ell$ and $P_\ell$. $\sigma_k$ ($k\le a\le k{+}1$) contains the columns $(\ell,k)$ for $\ell=0..d{-}1{-}k$ and $P_{d-1-k}$.
+$\tau_k$ ($k\le a{+}b\le k{+}1$) contains the columns $(\ell,k{-}\ell)$ for $\ell=0..k$ and $Q_k$. $Y_j$ ($j\le c{+}e\le j{+}1$) contains $U_j$ and $V_j$.
+The $\parallel u_{30}$-zone $X_j$ ($j\le e\le j{+}1$) contains $V_j$ and one $T_1$-column at each level $\lambda=0..j$. The $\parallel u_{90}$-zone through $U_j$ contains $U_j$ and one $T_1$-column at each level $0..j$.
+
+\begin{proposition}[no $P{\times}U$ squares]\label{prop:noPU}
+$\pi_{\ell j}=0$ for all $\ell,j$.
+\end{proposition}
+\begin{proof}
+Take $k=d-1-\ell$ and let $W$ be the $\parallel u_{90}$-zone through $U_j$. By the table, $\sigma_k$ and $W$ cross an even number of times. Now list the possible meetings:
+column ($u_0$) with $U_j$ ($u_{30}$) does not occur; column with a $T_1$-column ($u_0{\times}u_{150}$) does not occur; $P_\ell$ ($u_{120}$) with a $T_1$-column does not occur; and $P_\ell$ with $U_j$ is the only possibility.
+So the crossing number is $\pi_{\ell j}\in\{0,1\}$, and being even it is $0$.
+\end{proof}
+
+\begin{theorem}[complement]\label{thm:comp}
+$b_{\ell j}+c_{\ell j}=1$ for all $\ell,j$. Equivalently $\gamma=\beta^\vee$.
+\end{theorem}
+\begin{proof}
+$Z_\ell$ and $Y_j$ cross an odd number of times. The possible meetings are $Q_\ell U_j$, $Q_\ell V_j$ (a $u_{60}{\times}u_{90}$ rhombus, which never occurs), $P_\ell U_j$ (which is $0$) and
+$P_\ell V_j$. So $b_{\ell j}+c_{\ell j}$ is odd and lies in $\{0,1,2\}$, hence equals $1$. Translating: $(i,j')\in\gamma\iff(d{-}1{-}i,m{-}1{-}j')\notin\beta$.
+\end{proof}
+
+\begin{proposition}[bands are forced]\label{prop:bands}
+$V_j$ crosses exactly one band, namely band $d-\beta'_j$, if $\beta'_j>0$, and no band otherwise. $Q_\ell$ crosses exactly the $T_1$-band $m-\gamma_\ell$, if $\gamma_\ell>0$, and none otherwise.
+\end{proposition}
+\begin{proof}
+Let $t_j(k)$ be the number of bands $\ell\le k$ crossed by $V_j$. Then $t_j(-1)=0$, and $t_j$ is nondecreasing in steps of $0$ or $1$. The zones $\tau_k$ and $Y_j$ cross an even number of times.
+The possible meetings are: the level-$\ell$ column of $\tau_k$ with $V_j$ (exactly when $V_j$ crosses band $\ell$); $Q_k$ with $U_j$ ($b_{kj}$); $Q_k$ with $V_j$ (never); and a column with $U_j$ (never).
+So $t_j(k)\equiv b_{kj}=[\,j<\beta_{d-1-k}\,]$. As $k$ increases this is $0$ up to $k=d-1-\beta'_j$ and $1$ afterwards. A sequence starting at $0$ with steps in $\{0,1\}$
+that is even while $b=0$ must stay at $0$ there. It then becomes odd exactly at $k=d-\beta'_j$, and once odd it cannot take another step without becoming even.
+The second claim is the same argument with $Z_\ell$ and $X_j$. The meetings are $Q_\ell$ with the level-$\lambda$ $T_1$-column, and $c_{\ell j}$. So $u_\ell(j)\equiv c_{\ell j}=[\,j\ge m-\gamma_\ell\,]$.
+\end{proof}
+
+\begin{corollary}[uniqueness]\label{cor:unique}
+A mosaic with $\alpha=\varnothing$ is determined by $\beta$.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:label} a parallelogram is the pair of labels of its ribbons, and the list after the \emph{Names} paragraph exhausts the parallelograms. The $Q{\times}U$ set is $\beta$. The $P{\times}V$ set is
+$\beta^\vee$ (Theorem~\ref{thm:comp}). The $P{\times}U$ set is empty (Proposition~\ref{prop:noPU}). The column${\times}V$ and $Q{\times}T_1$-column sets are fixed by Proposition~\ref{prop:bands}.
+Hence $r_\ell=\#\{j:\ V_j\text{ crosses band }\ell\}$ and $s_\lambda=\#\{\ell:\ Q_\ell\text{ crosses band }\lambda\}$ are fixed. So are the $0$-triangles: the one over a level-$\ell$ triangle
+$\tau$ of $T_d$ is $\pi(\tau\times\{h_\ell u_{90}\})$ by Lemma~\ref{lem:tower}. The same holds for the $1$-triangles. Hence the whole tile set is a function of $\beta$.
+\end{proof}
+
+\begin{remark}[what was not used]
+No puzzle, no KT count $c_{\varnothing\beta\gamma}=\delta$, and no mosaic--puzzle bijection is used. The ``lift to $\R^4$'' that Purbhoo attributes to an
+unpublished observation of Knutson and Tao is, in mosaic coordinates, Lemma~\ref{lem:Z4}. It is the injectivity of $\pi$ on $\Z^4$ and nothing more. The step
+puzzle$\to$surface, which \emph{is} nontrivial, is never needed. The by-products are also worth recording: with $\alpha=\varnothing$ there are exactly $|\beta|$ squares of type
+$u_0{\times}u_{90}$, $|\gamma|$ of type $u_{60}{\times}u_{150}$, none of type $u_{120}{\times}u_{30}$, and $|\beta|+|\gamma|=dm$ rhombi.
+\end{remark}
+
+\begin{remark}[existence]
+The theorem says nothing about existence. Proposition~\ref{prop:bands} and Corollary~\ref{cor:unique} describe the only candidate explicitly. That it is a tiling is
+\textbf{computed, not proved}: \S\ref{sec:comp} finds exactly one mosaic for every $\beta$, for all $d$ and all $n\le8$. Of the consumers (\texttt{code-1204-Q585-RIG/USES.md}), only the
+expository summary of Purbhoo's swap (2026-11-12) uses existence. RIG, lem:forcing, lem:rigid, L1free, and the H1 ``zero bits'' remark all apply the lemma to a \emph{given} mosaic.
+\end{remark}
+
+\section{Computation}\label{sec:comp}
+All scripts are in \texttt{proofs/code-1204-Q585-RIG/}. They use only the generic polygon tiler of \texttt{code-1005c3-mosaic/mosaic.py} (exact $\Z^4$ arithmetic) and no
+migration engine.
+\begin{itemize}
+\item \texttt{census.py}: every mosaic for $n\le4$ and all $d$, with no boundary constraint. For each of the three nests, the boundaries with that nest empty number $\binom nd$; each is realised once,
+and the other two nests are complements.
+\item \texttt{verify.py}: for every $\beta$ in the box, all tilings with $A$ empty, $B=\beta$ and $C$ \emph{free}, for all $d$ and $n\le8$ (boards: $n{=}8$ gives $254$). On every board: exactly one mosaic; $\gamma=\beta^\vee$;
+every intermediate claim holds, namely Lemma~\ref{lem:types} (types), Lemma~\ref{lem:tower} ($p_1$ of $0$-triangles depends on level only; reflected version), $N_0=d^2$, $N_1=m^2$, Prop.~\ref{prop:noPU},
+the square counts $|\beta|$ and $|\gamma|$, and the band of each $V_j$ equal to $d-\beta'_j$.
+\item Lesion (\texttt{verify.py 6 lesion}, $\alpha=(1)$): Lemma~\ref{lem:tower}'s conclusion fails, $P{\times}U$ squares appear, and uniqueness fails, all on many boards. For example, at $(n,d)=(6,3)$, 20 values of $\beta$ give 30 tilings.
+So the emptiness hypothesis carries real weight; the lesion is not void.
+\item \texttt{reflect.py}: $\rho$ is integral, $\rho(u_t)=u_{150-t}$, $\rho H(n,d)=H(n,n{-}d)$, and nest cells map $A(i,j)\mapsto A(j,i)$, $B(i,j)\mapsto C(j,i)$, $C(i,j)\mapsto B(j,i)$, for $n\le8$.
+\item Shoelace with SymPy: $\operatorname{area}(H)=\tfrac{\sqrt3}4(d^2+m^2)+\tfrac32dm$.
+\end{itemize}
+
+\paragraph{Example} ($n=5$, $d=2$, $\beta=(2,1)$, so $\gamma=(2,1)$; \texttt{m521.png}). Here $r=(1,1)$: two squares on $A'A$, then the level-$0$ strip (up, down, up), then one square, then the apex.
+$V_0$ and $V_1$ cross bands $d-\beta'_0=0$ and $d-\beta'_1=1$, and $V_2$ ($\beta'_2=0$) crosses none. There are $|\beta|=3$ column squares and no $P{\times}U$ square.
+
+\section*{Self-review (hostile pass)}
+GREEN: Lemmas~\ref{lem:Z4}, \ref{lem:label}, \ref{lem:area}, \ref{lem:types}. The wedge steps of Lemma~\ref{lem:tower} are GREEN after checking the
+nest-$C$ acute-vertex formula against \texttt{mosaic.py} (\texttt{nest\_cell}). The zone contents were recomputed in coordinates.
+The reflection step of Lemma~\ref{lem:tower} is GREEN. With $m'=d$ and $d'=m$, we have $\rho A'=du_{150}=B'_{(n,m)}$, $\rho B'=mu_0=A'_{(n,m)}$,
+$\rho B=mu_0+du_{90}=C_{(n,m)}$ and $\rho C=du_{150}+mu_{60}=B_{(n,m)}$. Using $u_0+u_{120}=u_{60}$ and $u_{30}+u_{150}=u_{90}$, we get $\rho C'=mu_{60}+du_{90}=C'_{(n,m)}$.
+The frames go to frames with the order swapped: $(u_0,u_{150})\mapsto(u_{150},u_0)$, $(u_{240},u_{30})\mapsto(u_{270},u_{120})$, $(u_{120},u_{270})\mapsto(u_{30},u_{240})$.
+$\rho$ swaps the two families, so Lemma~\ref{lem:tower} for $\rho(M)$, which has $\alpha^T=\varnothing$, is the $1$-part statement for $M$. \texttt{reflect.py} confirms this for $n\le8$.
+YELLOW: (2)~The Jordan parity lemma is cited as standard. (3)~The ``Bands'' paragraph uses the fact that a horizontal
+ribbon leaving one column's side enters the adjacent column, which needs the columns to be adjacent \emph{along their full height}. That holds because they share the vertical line from equal bases to equal tops.
+No RED.
+
+\end{document}
