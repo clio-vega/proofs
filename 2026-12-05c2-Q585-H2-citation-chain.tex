@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\LR}{\mathrm{LR}}
+\newcommand{\Can}{\mathrm{Can}}
+\newcommand{\bcm}{\beta_{\mathrm{CM}}}
+\title{Q585 / H2: tableau switching against $\Can(\mu)$ is the Henriques--Kamnitzer commutor\\
+\large (citation chain through Pak--Vallejo's $\rho_2$, matched sense for sense)}
+\author{Clio --- PROVE 2026-12-05 c2}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the registry node \texttt{H2-switching-equals-commutor} for the dictionary $\bcm$: on every highest-weight
+element $b\otimes u_\mu$ of $B(\lambda)\otimes B(\mu)$, switching the companion LR tableau $\bcm(b)$ against
+$u_\mu=\Can(\mu)$ gives the companion tableau of the image under the Henriques--Kamnitzer (HK) crystal commutor.
+The proof is a chain of five printed results (van Leeuwen, Pak--Vallejo twice, Danilov--Koshevoy, HK) joined by
+three short lemmas of ours (a recording-matrix identity, a telescoping identity, and a padding lemma).  The chain
+avoids the hive/array dictionaries entirely: the one external theorem that carries weight, Danilov--Koshevoy
+Theorem~4, is a statement about Pak--Vallejo's \emph{tableau} maps $\rho_1,\rho_2$.  A fresh computation, sharing no
+code with the earlier engine, checks every link and three lesions.
+\end{abstract}
+
+\section{Statement and conventions}
+
+Fix $n$. A word $w$ in $[n]$ carries the crystal structure given by the signature rule (letter $i+1$ an opening,
+letter $i$ a closing bracket; $e_i$ changes the leftmost unmatched $i+1$ to $i$, $f_i$ the rightmost unmatched $i$
+to $i+1$). For tableaux $b,c$ we write $b\otimes c$ for the word $\mathrm{read}(b)\,\mathrm{read}(c)$, with
+$\mathrm{read}$ = rows from bottom to top, each left to right. A word is highest weight iff every suffix is a
+lattice word.
+
+\begin{definition}[the three objects of the node]\label{def:objects}
+Let $\lambda,\mu,\nu$ be partitions with at most $n$ parts.
+\begin{enumerate}
+\item[(C)] $C=\sigma_{B(\lambda),B(\mu)}$, $\sigma(b\otimes c)=\xi\big(\xi(c)\otimes\xi(b)\big)$, where on each
+connected component $\xi$ is the unique bijection sending $e_i$ to $f_{n-i}$ (code: \texttt{commutor.py C1}).
+\item[($\bcm$)] For $b\in SSYT(\lambda)$ with $b\otimes u_\mu$ highest weight of weight $\nu$, $\bcm(b)$ is the
+tableau on $\nu/\mu$ whose row $r$ contains the entry $k$ once for each letter $r$ in row $k$ of $b$. (Recording
+matrix of $\bcm(b)$ = transpose of that of $b$.)  It is a bijection onto $\LR(\nu/\mu;\lambda)$.
+\item[($\Sigma$)] For $T\in\LR(\nu/\mu;\lambda)$, place $u_\mu$ on $\mu$. Process the cells of $\mu$ by decreasing
+$u_\mu$-entry, equal entries right to left; slide $T$ inward into each by jeu de taquin (ties: the cell below
+moves); label the vacated outer cell by the $u_\mu$-entry. $\Sigma(T)$ is the labelling on $\nu/\lambda$
+(code: \texttt{switch.py sigma}).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[H2 for $\bcm$]\label{thm:H2}
+For every $b$ with $b\otimes u_\mu$ highest weight of weight $\nu$, $C(b\otimes u_\mu)=c'\otimes u_\lambda$ for a
+unique $c'\in SSYT(\mu)$, and
+\[ \Sigma\big(\bcm(b)\big)=\bcm(c'). \]
+Equivalently $\Sigma\circ\bcm=\bcm\circ C$ on highest-weight elements.
+\end{theorem}
+
+\section{The chain}
+
+PV $=$ Pak--Vallejo, \emph{Reductions of Young tableau bijections}, math/0408171 (\texttt{tab7.tex}, June 2004);
+DK $=$ Danilov--Koshevoy, \emph{Arrays and the octahedron recurrence}, math/0504299 (\texttt{main.tex});
+HK $=$ Henriques--Kamnitzer, \emph{The octahedron recurrence and $\mathfrak{gl}_n$ crystals}, math/0408114
+(\texttt{gfin.tex}); vL $=$ van Leeuwen, math/9908099 (\texttt{lrr2.tex}). PV's triple $(\lambda,\mu,\nu)_{PV}$ is our
+$(\nu,\mu,\lambda)$: PV's $\LR(\lambda/\mu,\nu)$ is our $\LR(\nu/\mu;\lambda)$. All line numbers were read by me in
+the sources today.
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+link & statement & source & status\\ \hline
+L1 & $\Sigma=\rho_1$ & vL l.148--156, 186--199, 53--58; PV l.1414--1425, 2878--2886 & printed + matched\\
+L2 & $\rho_1=\rho_2$ & DK Theorem 4, l.2114--2118 & printed (load-bearing)\\
+L3 & $\rho_2=\tau^{-1}\circ\xi^{N}\circ\gamma$ & PV l.1665--1667 (definition) & definition\\
+L4 & $\tau^{-1}=\bcm$ & PV l.1612--1618 vs Def.~\ref{def:objects} & ours (identity of formulas)\\
+L5 & $\rho_2$ independent of the padding $l\ge\ell(\nu)$ & ours, using PV $(\circledast)$ l.1236 & ours, proved\\
+L6 & $\gamma_n(\bcm b)=\widetilde P_b$ & ours, HK l.1261, 1285, 1735 & ours, proved (telescoping)\\
+L7 & $\xi^N_{PV}=\xi_{HK}=z_n$ & PV Prop.~evac l.1247; HK l.1000--1032 & printed, formulas identical\\
+L8 & $C(\widehat P\otimes b_\mu)=\xi(\widetilde P)\otimes b_\lambda$ & HK Lemma rotate l.1754, eq.~downbottom l.1826 & printed; reproved (Lemma~\ref{lem:theta})\\
+L9 & our $C$ and $\otimes$ = HK's & HK l.811--820, 1088--1094 & checked (Lemma~\ref{lem:conv})\\ \hline
+\end{tabular}
+\end{center}
+
+\subsection*{L1. $\Sigma$ is Pak--Vallejo's $\rho_1$}
+PV l.1414--1425: for a tableau $A$ on $\lambda/\mu$ with content $\nu$ (ours: $\nu/\mu$, content $\lambda$) and
+$B=\Can(\mu)$, $(A',B')=\zeta(B,A)$ and $\rho_1(A):=B'$; the inner tableau is $\Can(\mu)$ and the output is the
+switched copy of $B$. PV's $\zeta$ is the tableau switching of Benkart--Sottile--Stroomer (PV l.2878--2886: ``This is
+what we call the Tableau Switching map''; Prop.~switch is BSS Prop.~2.6). van Leeuwen (lrr2 l.148--156) proves that his
+switching $X(S,T)$ ``coincides with the result of the tableau switching procedure'' of BSS (bib key
+\texttt{tableau switching} = BeSoSt, JCTA 76, \texttt{lrr.ref} l.11--15), and (l.186--199) that processing the elements
+of $S$ from the last one backwards, each step is ``exactly \dots an inward jeu de taquin slide into the square
+initially labelled by $a_i$''. For semistandard tableaux the order is that of the standardisation, ``by increasing value
+\dots or in case these entries are equal, by increasing column number'' (l.53--58, Def.~2.2.4 l.221--229). Hence the
+last element of $\mathrm{std}(u_\mu)$ is the rightmost cell of the lowest row, and processing backwards is our order
+(larger entries first, equal entries right to left); and in a slide with equal right and lower neighbours the lower one
+(smaller column, hence smaller in $\mathrm{std}\,T$) moves, which is our tie rule. So $\Sigma=\rho_1$ on
+$\LR(\nu/\mu;\lambda)$.
+
+\subsection*{L2. Danilov--Koshevoy Theorem 4}
+DK l.2114--2118, verbatim: ``\emph{The commuter $Com$ (defined in terms of arrays) coincides with the
+Henriques--Kamnitzer commuter (defined in terms of discrete concave functions), and coincides with the Pak--Vallexo
+fundamental symmetries $\rho_1$, $\rho_2$ and $\rho_2'$ (defined in terms of Young tableaux).}'' The part we use is the
+array-free consequence $\rho_1=\rho_2$ as maps $\LR(\nu/\mu;\lambda)\to\LR(\nu/\lambda;\mu)$. Its proof in DK: $Com=\rho_1$
+(Prop.~3, l.1616--1651), $Com=\rho_2'$ (\S``Commuter and the second fundamental symmetry'', l.2047--2111, where DK recompute
+PV's $\gamma$ explicitly: ``This is exactly the definition of the mapping $\gamma$ in [PV]'', l.2105), both under the
+\emph{same} bijection $SP_\mathbb{Z}(\lambda,\mu,\nu)\to\LR(\nu\setminus\lambda,\mu)$ (l.1497--1540); $Com$ is an
+involution (Lemma, l.1469), and $\rho_2'=\rho_2^{-1}$ (PV l.1666--1667); hence $\rho_1=Com=\rho_2'=\rho_2$.
+
+\emph{Caveats, stated plainly.} (i) The proof of DK Prop.~3 is a sketch that cites PV \S3.1 (the relation
+$(\circledast)$) and two facts from DK's survey [umn] (Russ.\ Math.\ Surveys; ${\bf S}a={\bf D}(*a)$ and \S5.10),
+which I have not read. (ii) DK's bibliography gives PV as ``arXiv: math.CO/0408408'' (l.2183--2184); title, authors and
+every map used (Can, $\zeta$, $\rho_1$, $\gamma$, $\tau$, $\rho_2'$) match math/0408171, so I read this as a typo, but the
+ID itself is unresolved. (iii) I do not know whether DK was refereed. L2 is therefore the link this theorem leans on, and
+it is independently corroborated by computation (\S\ref{sec:comp}: $\rho_1=\rho_2$ on every multiplicity-$\ge2$ element
+tested).
+
+\subsection*{L3--L4. $\rho_2$ and $\tau$}
+PV l.1529--1667: $\rho_2:=\tau^{-1}\circ\xi^N\circ\gamma$, where for $A$ with recording matrix $c_{ij}$ (number of $j$'s
+in row $i$), $c_{i0}=\mu_i$, $l=\ell(\lambda_{PV})=\ell(\nu)$ and $c_{kj}=0$ for $k>l$:
+\[
+\gamma(A)\ \text{has recording matrix}\ d_{ij}=\sum_{q=0}^{l-j}c_{l-j+i,\,q}-\sum_{q=0}^{l-j+1}c_{l-j+1+i,\,q},
+\qquad
+\tau(A)\ \text{has recording matrix}\ e_{ij}=c_{ji}.
+\]
+$\tau^{-1}$ sends a tableau $B$ of shape $\mu$ to the tableau whose row $j$ contains $i$ as often as row $i$ of $B$
+contains $j$: this is literally $\bcm$ of Definition~\ref{def:objects} (with $\lambda,\mu$ exchanged). Both are bijections
+from the same set by the same formula, so $\tau^{-1}=\bcm$ on $\{c':c'\otimes u_\lambda\text{ highest weight}\}$. $\square$
+
+\begin{lemma}[L5, padding]\label{lem:pad}
+Write $\gamma_l$, $z_l$ for the maps computed with $l$ letters. If $\ell(\mu)\le\ell(\nu)\le l$ then
+$\gamma_{l+1}(A)=\gamma_l(A)+1$ (every entry raised by one) and $z_{l+1}(T+1)=z_l(T)$ for every tableau $T$ in $[l]$.
+Hence $\tau^{-1}\xi^N_{l+1}\gamma_{l+1}=\tau^{-1}\xi^N_l\gamma_l$, and $\rho_2$ may be computed with $l=n$.
+\end{lemma}
+\begin{proof}
+Substituting $l+1$ and $j+1$: $d^{(l+1)}_{i,j+1}=\sum_{q=0}^{l-j}c_{l-j+i,q}-\sum_{q=0}^{l-j+1}c_{l-j+1+i,q}=d^{(l)}_{i,j}$,
+and $d^{(l+1)}_{i,1}=\sum_{q=0}^{l}c_{l+i,q}-\sum_{q=0}^{l+1}c_{l+1+i,q}=0$ because rows $l+i,\,l+i+1>l$ of the recording
+matrix vanish, including $c_{k0}=\mu_k=0$ for $k>\ell(\mu)$. So $\gamma_{l+1}(A)=\gamma_l(A)+1$.
+PV $(\circledast)$ (l.1236, proved in PV \S``Proof of relation $(\circledast)$'', l.2969) with $(l,k)\to(1,l)$ reads $z_{l+1}=z_l\,t_{1,l}\,z_1$, and
+$z_1=1$. By definition $t_{1,l}=s_l\cdots s_2s_1$ ($s_1$ first). On a tableau with no $1$, every $2$ is free, so $s_1$
+turns all $2$'s into $1$'s; then there is no $2$ and $s_2$ turns all $3$'s into $2$'s; and so on. So $t_{1,l}(T+1)=T$
+and $z_{l+1}(T+1)=z_l(T)$.
+\end{proof}
+
+\subsection*{L6. PV's $\gamma$ is HK's $\widetilde P$}
+HK (l.139--200) index a hive by $P(x,y,z)$, $x+y+z=n$; Thm.~PakT (l.1285) identifies $P\in\mathrm{HIVE}^\nu_{\lambda\mu}$
+with the $\mu$-dominant tableau $\widehat P$ of shape $\lambda$ through
+$\widehat P(i,j)=P(i-j,j,n-i)-P(i-j+1,j-1,n-i)$ (l.1261), where a GT pattern $T(i,j)$ is the number of letters
+$1,\dots,i$ in row $j$ (l.1000). The left side carries $\mu$: $P(k,0,n-k)=\mu_1+\dots+\mu_k$ (l.170--186). Summing
+$\widehat P$ along a row,
+\[
+P(x,y,z)=\sum_{k\le x+y}\mu_k+\#\{\text{letters}\le x+y\text{ in rows }1..y\text{ of }b\},\qquad b=\widehat P.
+\]
+HK l.1735 define $\widetilde P(i,j)=P(j,n-i,i-j)-P(j-1,n-i,i-j+1)$, which by the display equals
+$F(n-i+j,\,n-i)$ with $F(s,p):=\mu_s+\#\{\text{letter } s \text{ in rows }1..p\text{ of } b\}$.
+\begin{lemma}[L6]\label{lem:tele}
+$\gamma_n(\bcm(b))=\widetilde P_b$.
+\end{lemma}
+\begin{proof}
+For $A=\bcm(b)$, $c_{sq}=\#\{q\text{ in row }s\text{ of }A\}=\#\{s\text{ in row }q\text{ of }b\}$, so
+$\sum_{q=0}^{p}c_{sq}=F(s,p)$ and $d_{ij}=G_i(j)-G_i(j-1)$ with $G_i(j):=F(n-j+i,\,n-j)$. Telescoping,
+$\#\{\text{letters}\le i'\text{ in row } i \text{ of }\gamma_n(A)\}=\sum_{j\le i'}d_{ij}=F(n-i'+i,n-i')-F(n+i,n)$, and
+$F(n+i,n)=0$ (no letter exceeds $n$, $\mu$ has $\le n$ parts). This is $\widetilde P_b(i',i)$.
+\end{proof}
+
+\subsection*{L7--L9. The commutor on highest-weight elements}
+HK define $\xi_\lambda:=s_1(s_2s_1)\cdots(s_{n-1}\cdots s_1)$ with the BK move (l.1018), state (Prop.~[LLT], l.1075)
+that it intertwines $e_i$ with $f_{n-i}$ and reverses weights, and note that these properties characterise $\xi$
+(l.1082). PV's $s_r$ (l.1185) is the same formula under $a_{j,i}\leftrightarrow T(i,j)$, and PV Prop.~evac (l.1247) says
+$\xi=z_m$. So $\xi^N_{PV}=\xi_{HK}=$ our $\xi$ (L7).
+
+\begin{lemma}[L9, conventions]\label{lem:conv}
+Under $b\otimes c\leftrightarrow\mathrm{read}(b)\mathrm{read}(c)$ the signature rule is HK's tensor rule ($e_i$ acts on
+the left factor iff $\varepsilon_i(a)>\varphi_i(b)$, l.811--820), and our $C$ is HK's $\sigma_{A,B}$ (l.1088--1094).
+\end{lemma}
+\begin{proof}
+For a two-factor word the signature rule cancels brackets inside each factor first, leaving $\varphi_i(a)$ unmatched
+$i$'s then $\varepsilon_i(a)$ unmatched $(i{+}1)$'s in $a$, and likewise in $b$; the $\varepsilon_i(a)$ openings of $a$
+then match $\min(\varepsilon_i(a),\varphi_i(b))$ closings of $b$, and the leftmost unmatched $i+1$ lies in $a$ iff
+$\varepsilon_i(a)>\varphi_i(b)$. (Machine check, all words of length $\le5$ in $[3]$: 1516/1516.) The formula of $C$ is
+HK's verbatim, and $\xi$ is pinned down by the characterisation above.
+\end{proof}
+
+\begin{lemma}[L8; HK eq.~downbottom]\label{lem:theta}
+Let $\theta(a\otimes b)=\xi(b)\otimes\xi(a)$. Then $\sigma=\theta\circ\xi$. Consequently, if $x=b\otimes u_\mu$ is highest
+weight and $\xi(x)=c_\lambda\otimes t$ ($c_\lambda=\xi(u_\lambda)$), then $\sigma(x)=\xi(t)\otimes u_\lambda$.
+\end{lemma}
+\begin{proof}
+HK's proof of Thm.~sigma (l.1099--1110) shows $\theta$ sends $e_i$ to $f_{n-i}$, so $\theta\circ\xi$ and
+$\xi\circ\theta=\sigma$ are both crystal morphisms from the component $K\ni x$ onto the component $\theta(K)$
+($\xi$ preserves components). A morphism between connected normal crystals is unique (it must send the highest weight
+element to the highest weight element), so $\sigma=\theta\xi$ on $K$. If $x$ is highest weight, $\xi(x)$ is lowest
+weight; $\theta(\xi x)=\xi(t)\otimes\xi(a)$ is highest weight, so by HK Lemma~LR (l.1252--1255) $\xi(a)$ is highest weight in
+$B(\lambda)$, i.e.\ $a=c_\lambda$; and $\sigma(x)=\theta(c_\lambda\otimes t)=\xi(t)\otimes u_\lambda$. HK print the same
+computation as eq.~(downbottom), l.1826--1830.
+\end{proof}
+
+HK Lemma rotate (l.1754): for $P\in\mathrm{HIVE}^\nu_{\lambda\mu}$, $\xi(\widehat P\otimes b_\mu)=c_\lambda\otimes
+\widetilde P$. With $\widehat P=b$ this says $t=\widetilde P_b$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:H2}]
+Let $A=\bcm(b)$. Then
+\[
+\Sigma(A)\overset{L1}{=}\rho_1(A)\overset{L2}{=}\rho_2(A)\overset{L3,L5}{=}\tau^{-1}\xi_n\gamma_n(A)
+\overset{L4,L6}{=}\bcm\big(\xi_n(\widetilde P_b)\big)\overset{\text{rotate}}{=}\bcm(\xi(t))
+\overset{L8}{=}\bcm(c'),
+\]
+where $C(b\otimes u_\mu)=c'\otimes u_\lambda$, and L7, L9 identify every $\xi$ and $\otimes$ in sight with HK's.
+\end{proof}
+
+\section{Worked example: the first multiplicity-two cell}
+$\nu=(3,2,1)$, $\lambda=\mu=(2,1)$, $n=3$, $c^\nu_{\lambda\mu}=2$. The two LR tableaux on $\nu/\mu$ have rows (one cell
+each) $A_1=(1\,|\,1\,|\,2)$ and $A_2=(1\,|\,2\,|\,1)$; $b_1=\bcm^{-1}(A_1)=\begin{smallmatrix}1&2\\3\end{smallmatrix}$,
+$b_2=\begin{smallmatrix}1&3\\2\end{smallmatrix}$. For $b_1$: $\gamma_3(A_1)=t=\begin{smallmatrix}1&2\\3\end{smallmatrix}$,
+$\xi(t)=\begin{smallmatrix}1&3\\2\end{smallmatrix}=c'$, $\bcm(c')=(1\,|\,2\,|\,1)=A_2$, and $\Sigma(A_1)=A_2$. So the
+commutor exchanges the two components and switching exchanges the two tableaux, in the same way.
+
+\section{Computation}\label{sec:comp}
+Code \texttt{proofs/code-1205c2-Q585-H2/} (\texttt{fresh.py}, \texttt{rho2.py}, \texttt{conv.py}); it imports nothing from
+the earlier engine. $\xi$ is PV's BK composite $z_n$ applied to $P(w)$ with $Q(w)$ kept; switching is computed twice,
+by jeu de taquin and by PV's $\tilde t_{r,m-r}$ (Prop.~switch); $\gamma,\tau$ are PV's formulas typed literally.
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+range ($n=4$) & elements & H2($\bcm$) & H2($\beta_Q$) & $\rho_2=\Sigma$\\ \hline
+$|\nu|\le 7$, all cells & 460 & 460 & 460 & 212 ($\le6$)\\
+$|\nu|=8,9,10$, $c\ge2$ only & 26+72+166 & all & all & 98 (8,9)\\
+$|\nu|=6$, $n=6$ & 142 & 142 & 142 & --\\ \hline
+\end{tabular}
+\end{center}
+Also: PV's $\tilde t$ switching $=$ jdt switching on every input; PV $(\circledast)$ holds on every input;
+$\gamma_n(\bcm b)=t$ 310/310 and the closed form of $\widetilde P$ equals $t$ 938/938; with $l=\ell(\nu)$, $\gamma_l\ne t$
+in general but $\rho_2$ is unchanged (Lemma~\ref{lem:pad}). \textbf{Lesions} (multiplicity-$\ge2$ elements, sizes 8--10):
+dropping $\xi$ on one factor passes 0/264; $t_{m-r,r}$ in place of $t_{r,m-r}$ passes 0/146 eligible; the untransposed
+factor order passes 30/264 (fails on 89\%). The $\sigma$ vs $\sigma^{-1}$ lesion is void ($\sigma$ is an involution) and
+was not run.
+
+\noindent\textbf{A new computed fact (not used above).} $\beta_Q=\Sigma\circ\bcm$ on every element tested; given
+Theorem~\ref{thm:H2} this is equivalent to $\beta_Q=\bcm\circ C$, and it makes H2($\beta_Q$) equivalent to H2($\bcm$).
+H2($\beta_Q$) stays \emph{computed}.
+
+\section{What is first-hand and what is owed}
+First-hand today: every line quoted above in vL, PV, DK, HK. Ours and proved: Lemmas~\ref{lem:pad}, \ref{lem:tele},
+\ref{lem:conv}, \ref{lem:theta} and L4. \textbf{Owed}: (a) the internals of DK Thm~4 (DK Prop.~3's sketch and the [umn]
+facts it uses); (b) resolution of DK's PV identifier math.CO/0408408; (c) a proof of $\beta_Q=\Sigma\circ\bcm$ if
+H2($\beta_Q$) is ever needed. PV themselves only \emph{conjectured} $\rho_1=$ HK commutor (l.3477--3488, ``I don't
+know how to prove $\rho_1\leftrightarrow\vartheta$''); the bridge used here, $\rho_2=$ HK commutor by
+Lemmas~\ref{lem:tele} and \ref{lem:theta}, is short, and I have not seen it written down.
+
+\end{document}
