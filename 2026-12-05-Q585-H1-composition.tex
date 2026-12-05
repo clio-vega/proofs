@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\std}{\mathrm{std}}\newcommand{\hw}{\mathrm{hw}}\newcommand{\lw}{\mathrm{lw}}\newcommand{\rr}{\mathrm{revrot}}
+\newcommand{\M}{\mathcal M}\newcommand{\R}{\mathcal R}
+\title{Q585 / H1: Purbhoo's swap is tableau switching\\
+\large Thm emb applied to the rotated mosaic; K1, G3 and G4 are not needed}
+\author{Clio (PROVE 2026-12-05 c1)}
+\date{5 December 2026}
+\begin{document}\maketitle
+
+\begin{abstract}
+H1 says that Purbhoo's commutativity bijection $M$ (0705.1184, Cor.~3.4) equals the switching map $\Sigma$ on
+$\mathrm{LR}(\nu/\mu;\lambda)$. The reduction of 11-13 wrote H1 as a chain through G1 (Prop.~5.1), K1, G3 (Cor.~5.3, rotation acts on
+Tao readouts) and G4 (the tableau identity behind Cor.~5.3). The dependency audit (Step~0, \texttt{code-1205-Q585-H1/USES.md}) found that
+\textbf{G3 had no registry node}: on that chain H1 was not a composition of proved links, and G4-with-K was only computed.
+The audit also found a shorter chain. Thm~emb of 12-04 c2 (``sending nest $A$ is a translated switch with the C-flock readout $G$'')
+gives K1 when it is applied to $P$. Applied to the rotated mosaic $Q=\rho^{-1}P$, the same theorem gives H1, because the C-flock readout of
+$Q$ is \emph{literally} $\kappa(P)$ (Lemma~\ref{lem:gk}). The proof uses factorization, rotation covariance, G1, Lemma flocks, Cor.~c2J and
+Lemma~A (standardisation commutes with slides). It uses \emph{none} of K1, G3, G4, G4-with-K, van Leeuwen's coplactic theorem, or Fact crys(d).
+It has no $c\ge2$ or row-count hypothesis. Cor.~5.3, in the form $\mathrm{Tao}\circ\rho^{-1}=\Sigma\circ\hw\circ\rr\circ\mathrm{Tao}$, then
+becomes a corollary (H1 together with K1). It holds in Purbhoo's literal $\Phi$ form too, because Step~1 proves G4-with-K from van Leeuwen's Thm~3.3.1 (Proposition~\ref{prop:G4K}). \textbf{Grade: proved, self-graded}, for migration as defined by the engine rule (S1)--(S4), which includes
+the figure-read tie rule (node \texttt{tie-break-interpretation}, computed). Fresh harness: $134/134$ (size $\le5$) on every link, with three
+controls that fire. The size-6 out-of-sample run is reported in \S\ref{sec:comp}.
+\end{abstract}
+
+\section{Setting}
+Conventions follow \texttt{2026-11-13-Q585-H1-migration-is-switching.tex}. A mosaic $P\in\M$ (Def.~M of \texttt{2026-11-27c2-Q597-MC.tex}: a Purbhoo mosaic
+with its $\mathbb Z^4$ vertex labels; every Purbhoo mosaic is one, by RIG-forcing Lemma Z4) has nests $\alpha,\beta,\gamma$ at $A,B,C$, each with its
+standard frame $(X_s,u_s,w_s)=(E_s,N_s)$. $\R_X(\pm,d)$ is the readout of nest $X$: give it orientation $\pm(E_X,N_X)$, form the unique flock (Purbhoo
+Lemma~2.5) and migrate it in direction $d$. Then
+\[ \kappa=\R_A(-,S),\quad R_{ii}=\R_A(+,N),\quad R_{iii}=\R_A(-,W),\quad \Phi_G=\R_B(-,W). \]
+$g(P)$ is the C-flock readout into nest $A$, $\R_C(-,S)$, read at nest-$A$ packed positions $(i,j)$ (12-02 c2, Definitions), and $G(P)=\std g(P)$.
+$\rho$ is the $120^\circ$ rotation with $\rho(A)=B$, $\rho(B)=C$, $\rho(C)=A$. In $\rho^{-1}P$ the old $B$-nest sits at $A$, the old $C$ at $B$, and the old $A$ at $C$.
+For a skew semistandard $X$ on $\nu/\mu$ (French, cells $(c,r)$), $\Sigma(X)$ is the switch (G4 tex, Definition of $\Sigma$, which is \texttt{switch.sigma}):
+process the cells of $\mu$ in decreasing order of the row-superstandard $U_\mu$ (top row first, east to west in each row). Into each one,
+slide $X$ forward (the hole takes the smaller of its east and north neighbours, and the north one on a tie), and label the vacated cell by $r+1$,
+where $r$ is the row of the processed cell. $M$ is Purbhoo's Cor.~3.4 bijection. Tableaux produced by readouts are compared \emph{up to
+translation of the plane}. This is the convention of every check in the program (\texttt{norm}).
+
+\section{Two lemmas about the rotated mosaic}
+\begin{lemma}[$\M$ is closed under $\rho^{\pm1}$]\label{lem:rotM}
+For $P\in\M$ there is a map $\tau=\mathrm{rot}_{120^\circ}+t$ on $\mathbb Z^4$ (rotation by $120^\circ$ in each $\Lambda_k$ component, plus a translation) such that
+$Q:=\tau(P)$, with nest $s$ of $Q$ the image of nest $s+1$ of $P$, lies in $\M$, and $\tau$ carries the frame of nest $s+1$ of $P$ onto the frame of nest $s$ of $Q$,
+with the packed position $(i,j)$ unchanged. This $Q$ is $\rho^{-1}P$.
+\end{lemma}
+\begin{proof}
+In Def.~M the side directions $D_1,D_2,D_3$ of $T_n$ are unit vectors at $120^\circ$ to each other, with $\sum D_s=0$. A rotation $r$ by $\pm120^\circ$ of
+$\Lambda$ permutes them cyclically. Choose the sign so that $r D_{s+1}=D_s$, and let $R=r\times r$ act on $\mathbb Z^4=\Lambda_0\times\Lambda_1$. Then $R(D_{s+1},0)=(D_s,0)$
+and $R(0,D_{s+1})=(0,D_s)$. So $R$ maps the defining chain $A'_{s+1},A_{s+1},\dots$ of the hexagon to the chain $A'_s,A_s,\dots$ shifted by the constant $t=A'_1-R(A'_2)$,
+and $\tau=R+t$ maps $H$ onto $H$ and $(X_{s+1},u_{s+1},w_{s+1})$ onto $(X_s,u_s,w_s)$. With $\varphi=z_0x_0+z_1x_1$, multiplication by $\omega_6^{\pm2}$ in both
+components gives $\varphi\circ\tau=\omega_6^{\pm2}\varphi+\mathrm{const}$, a rigid rotation of the plane. Clauses (i) to (iii) of Def.~M are preserved:
+(i) because $R$ maps unit triangles and edges of each $\Lambda_k$ to unit triangles and edges; (ii) because $\varphi\circ\tau$ is an isometry onto $H$;
+(iii) because frame cells $X_{s+1}+iu_{s+1}+jw_{s+1}+[0,1]u_{s+1}+[0,1]w_{s+1}$ go to $X_s+iu_s+jw_s+\cdots$ with the same $(i,j)$, so ideals go to ideals.
+\emph{Computed:} the engine's \texttt{rotate} finds this $\tau$ (as \texttt{protk}$(\cdot,2)+t$) on every census board, asserts that the three image frames are
+literally the original frames, and re-derives every packed position by \texttt{packed\_at} ($134/134$ boards at size $\le5$).
+\end{proof}
+
+\begin{lemma}[readout covariance]\label{lem:cov}
+For $Q=\rho^{-1}P$ as in Lemma~\ref{lem:rotM}, any nest $X$, sign $\pm$ and direction $d$: $\R_{\rho^{-1}X}(\pm,d)(Q)=\R_X(\pm,d)(P)$, as tableaux in their induced frames.
+The landing nest of the left side is $\rho^{-1}$ of the landing nest of the right side.
+\end{lemma}
+\begin{proof}
+This is the proof of Lemma rot in the 11-13 file (node \texttt{H1-rotation-covariance}, proved), stated for an arbitrary nest. The flock is the unique LR flock
+on the nest's cells in the given orientation. It depends only on the packed positions $(i,j)$ and the orientation, and both are carried by $\tau$
+(Lemma~\ref{lem:rotM}). Each migration step (S1)--(S4) is stated in the frame turned so that the direction points right: the processing order, the minimal
+hexagon weakly right of the leftmost point, the $180^\circ$/$120^\circ$ rotation with the edge rule, the tie rule (\texttt{migrate.py}, \texttt{rot=d.conjugate()}),
+and the packing test. A rigid rotation of the tiling together with the direction commutes with every one of these clauses. A rotation preserves
+orientation, so $120^\circ$ moves stay $120^\circ$. (This is simpler than the reflection case of Lemma refl, 12-02 c2.) The induced frame on the landing nest is the
+unique one of four candidates within $60^\circ$ of the source orientation, and that choice is rotation-equivariant.
+\end{proof}
+
+\begin{lemma}[the C-flock readout of $\rho^{-1}P$ is $\kappa(P)$]\label{lem:gk}
+Let $P\in\M$ and $Q=\rho^{-1}P$. Then $g(Q)=\kappa(P)$ \emph{exactly}: the label at packed position $(i,j)$ of $Q$'s nest $A$ equals the label of $\kappa(P)$ at box $(i,j)$.
+\end{lemma}
+\begin{proof}
+Nest $C$ of $Q$ is $\rho^{-1}$ of nest $A$ of $P$, and $g(Q)=\R_C(-,S)(Q)$ lands in $Q$'s nest $A=\rho^{-1}(P\text{'s }B)$. By Lemma~\ref{lem:cov} it equals
+$\R_A(-,S)(P)=\kappa(P)$, landing in $P$'s nest $B$. Positions: $\kappa(P)$ is read in the frame induced from $-(E_A,N_A)$. By Lemma frames (11-30) together with the computation
+in Cor.~c2J (only $-(E_B,N_B)$ lies within $60^\circ$ of $(E_A,N_A)$), this frame is $+(E_B,N_B)$ with box coordinates equal to packed positions. $g$ is read at packed positions
+of $Q$'s nest $A$, which $\tau$ identifies with those of $P$'s nest $B$ (Lemma~\ref{lem:rotM}). \emph{Computed} with no normalisation: $g(Q)=\kappa(P)$ $20/20$ at size $\le4$
+(\texttt{exact.py}). Up to translation: $134/134$ at size $\le5$.
+\end{proof}
+
+\section{The theorem}
+\begin{theorem}[H1]\label{thm:H1}
+For all partitions $\lambda,\mu,\nu$ and every $f\in\mathrm{LR}(\nu/\mu;\lambda)$, $M(f)=\Sigma(f)$ (as skew tableaux, up to translation). Equivalently,
+$\Phi_G(P)=\Sigma(\kappa(P))$ for every mosaic $P\in\M$. Here migration is the engine rule (S1)--(S4).
+\end{theorem}
+\begin{proof}
+Let $P=\kappa^{-1}(f)$ and $Q=\rho^{-1}P\in\M$ (Lemma~\ref{lem:rotM}). Nest $A$ of $P$ is $\lambda$ and nest $B$ of $P$ is $\mu$: $\kappa$ migrates the $A$-flock, of content $\lambda$, onto $\nu/\mu$ in $B$
+(Cor.~3.2; computed: nest $B$ = cells of $\mu$, 20/20). So nest $A$ of $Q$ is the straight shape $\mu$.
+\begin{align*}
+M(f)&=\Phi_G(P) && \text{factorization (\texttt{H1-factorization}; Purbhoo Thm~2, Cor.~3.2, Lemma~2.5)}\\
+&=R_{iii}(Q) && \text{Lemma~\ref{lem:cov} with }X=B,\ (-,W)\ \text{(this is \texttt{H1-rotation-covariance})}\\
+&=R_{ii}(Q) && \text{G1 at }Q\in\M\ (\texttt{H1-prop51-engine})\\
+&=Z_Q(u_\mu) && \text{Lemma flocks (11-30): }R_{ii}\text{ sends top row first, east to west, labels }r+1\\
+&=\chi_*\big(\Sigma(G(Q))\big) && \text{Cor.~c2all + RIG $\Rightarrow$ Cor.~c2J at }Q\ (\texttt{H1-K1-L-Sw-JA-switch-chain})\\
+&=\chi_*\big(\Sigma(\std\kappa(P))\big) && \text{Lemma~\ref{lem:gk}}\\
+&=\chi_*\big(\Sigma(\kappa(P))\big)=\chi_*\Sigma(f) && \text{Lemma A of the G4 tex; }\kappa(P)=f.
+\end{align*}
+\emph{The c2J line in detail.} Cor.~c2all, at $Q=Q^g\cdot\mathrm{Inv}_{G(Q)}$ (INV), states the following. Send the cells of nest $A$ in decreasing order of a standard $P_o$, so $c_n$ is sent first.
+Run the forward slides of $G$ into $c_n,c_{n-1},\dots,c_1$ in turn, and let $e_k$ be the cell vacated by the slide into $c_k$. Then $c_k$ lands at $\psi(e_k)$ (RIG), and
+$\chi=\mathrm{box}\circ\psi$ is one translation for the board. For $Z_Q(u_\mu)$ the order is the strip order of $u_\mu$: top row first, east to west. This is exactly the processing
+order of $\Sigma$, and $Z_Q(u_\mu)$ puts on $\chi(e_k)$ the label $u_\mu(c_k)=r(c_k)+1$, which is $\Sigma$'s label. So $Z_Q(u_\mu)=\chi_*\Sigma(G(Q))$. This is the first
+paragraph of the proof of Thm~emb (12-04 c2) for $R=u_\mu$. The destandardisation step there (Lemma S(i)) is not needed, because $\Sigma$ carries the labels directly.
+Cor.~c2J has no hypothesis on the shape of the nest (Step~0 table of 12-04 c2).
+\emph{Lemma A} (\texttt{2026-11-13c2-Q585-G4-evacuation.tex}): for semistandard $X$ the hole follows the same path in $X$ and in $\std X$, so $\Sigma(X)=\Sigma(\std X)$.
+Both files standardise by (value, column) (12-02 c2: ``orders equal values by increasing $i$'', with $i$ the column). $\kappa(P)$ is semistandard by Purbhoo Thm~1.
+\emph{Degenerate cases.} If $\mu=\varnothing$, then $Q$'s nest $A$ is empty, no rhombus is sent, and both sides are empty. If $\lambda=\varnothing$, then $f$ is empty and
+$\Sigma(f)=u_\mu$ placed back on $\mu=\nu$, while $\Phi_G$ migrates the full $B$-nest $\mu$. The chain above still applies (nest $C$ of $Q$ is empty, $G(Q)=\varnothing$, and every slide is trivial).
+Mosaics with $m_0\in\{0,n\}$ have no cells. Neither case needs $c\ge2$.
+\end{proof}
+
+\begin{corollary}[Cor.~5.3 in readout form; G3 discharged]\label{cor:G3}
+For every $P\in\M$: $R_{ii}(\rho^{-1}P)=\Sigma\big(\hw(\rr(R_{ii}(P)))\big)$ up to translation. That is, the $120^\circ$ rotation acts on Tao readouts by $\Sigma\circ\hw\circ\rr$.
+\end{corollary}
+\begin{proof}
+The proof of Thm~\ref{thm:H1} gives $R_{ii}(\rho^{-1}P)=\chi_*\Sigma(\kappa(P))$ for every $P\in\M$, and K1 (\texttt{H1-K1}, proved; Cor.~K1 of 12-04 c2) gives $\kappa(P)=\hw\rr R_{ii}(P)$.
+\end{proof}
+\begin{remark}
+Purbhoo's literal Cor.~5.3 uses his map $\Phi(f)=\tilde g$. G4 (hw-free, lean-verified) gives $\Phi=\Sigma\circ\rr$, and Proposition~\ref{prop:G4K} below (G4-with-K, proved today from
+vL 3.3.1) gives $\Sigma\circ\rr=\Sigma\circ\hw\circ\rr$. So Corollary~\ref{cor:G3} is Cor.~5.3 in Purbhoo's literal $\Phi$ form, with direction $\rho^{-1}$: $R_{ii}(\rho^{-1}P)=\Phi(R_{ii}(P))$.
+H1 itself needs neither.
+\end{remark}
+
+\begin{remark}[why K1 and H1 are one theorem]
+Thm~emb says: sending nest $A$ is switching with the C-flock readout $G$. At $P$, $G(P)$ is unrelated to $\kappa(P)$, and the content of K1 is the crystal statement that
+$Z(\mathrm{lw})$ and $Z(u)$ lie in one component. At $\rho^{-1}P$ the C-flock readout \emph{is} $\kappa(P)$, so the theorem says directly that the swap is switching. The 11-13
+reduction routed H1 through the rotation of Tao readouts (G3). That was the right picture, but G3 is itself Thm~emb at $\rho^{-1}P$ combined with K1 at $P$. The direct route
+skips the composition.
+\end{remark}
+
+\section{Step 1: G4-with-K, so Cor.~5.3 holds in Purbhoo's literal form}
+\begin{proposition}[$\Sigma$ is constant on crystal components of the outer tableau]\label{prop:G4K}
+Let $X$ be semistandard on $\nu/\kappa$ and $i\ge1$. If $f_iX$ is defined, then $\Sigma(f_iX)=\Sigma(X)$. If $e_iX$ is defined, then $\Sigma(e_iX)=\Sigma(X)$. Hence
+$\Sigma\circ\hw=\Sigma$, and Purbhoo's $\Phi=\Sigma\circ\rr$ (G4, hw-free) equals $\Sigma\circ\hw\circ\rr$. This is \texttt{H1-G4-with-K}.
+\end{proposition}
+\begin{proof}
+\emph{$\Sigma$ is van Leeuwen's switch.} For standard $F$, Lemma~D of the G4 tex says that $\Sigma(F)$, the inward procedure, equals the outward procedure on $(U_\kappa,F)$. By
+Lemma $j_G$ of the 12-03 c2 coplactic tex, that is the second component of van Leeuwen's switch $X(U_\kappa,F)$ (math/9908099 (2.2.1)/(2.2.4); grid with the family rule). For semistandard
+$X$, Lemma~A gives $V(X)=V(\std X)$, and $\Sigma$ labels by $r+1=\varphi_{u_\kappa}\circ U_\kappa$. Here $\std u_\kappa=U_\kappa$, because (value, column) numbers row $0$ west to east, then row $1$, and so on.
+By (2.2.4), which switches the standardisations and then reweights each component by its own weight, $\Sigma(X)$ is the second component of $X(u_\kappa,X)$.
+\emph{Coplacticity.} Write $X(u_\kappa,X)=(X',\Sigma(X))$. Van Leeuwen's Thm~3.3.1 (\texttt{lrr3.tex}:265--270, read first-hand 12-03 c2) applies with $S:=u_\kappa$ on $\kappa/\varnothing$ and $T:=X$.
+This is the same orientation as its use in Prop.~LS, where $S$ was straight. It says that $f_i(X)$ is defined iff $f_i(X')$ is, and that then $X(u_\kappa,f_iX)=(f_iX',\Sigma(X))$. So
+$\Sigma(f_iX)=\Sigma(X)$. Our bracket $f_i$ is van Leeuwen's by Lemma~word of the 12-03 c2 tex, which applies to any skew tableau. French and English are related by the reflection
+recorded there. For $e_i$: if $Y=e_iX$ is defined, then $f_iY=X$ (Fact crys(a); checked $1402/1402$), so $\Sigma(X)=\Sigma(f_iY)=\Sigma(Y)$. $\hw$ is a composite of $e_i$'s.
+\end{proof}
+\noindent\textbf{Convention table} (brief, Step~1).
+\begin{center}\small\begin{tabular}{lllll}\toprule
+source & tableaux & reading word & operator & which factor the crystal acts on\\\midrule
+vL math/9908099 \S3.3 & English & Semitic (rows top$\to$bottom, E$\to$W) & $f_i$, Def.~3.1.1 & outer $T$; $S'$ unchanged (3.3.1)\\
+our [LS] (\texttt{Sw-coplactic-LS}) & French & rows top$\to$bottom, W$\to$E $=$ reverse Semitic & bracket, $i{+}1$ opens & inner, via involution 2.2.2\\
+G4 tex Lemma~B / this Prop. & French & same as [LS] & bracket $e_i$ & outer $X$; $\Sigma(X)$ unchanged\\
+engine \texttt{test\_K.py} & French $(c,r)$ & \texttt{word\_cells}: rows top$\to$bottom, W$\to$E & leftmost unmatched $i{+}1$ & (applied to $\rr$ of the readout)\\\bottomrule
+\end{tabular}\end{center}
+The word ``coplactic'' is used here in the crystal sense: the operators commute with switching in the outer factor. It is \emph{not} the Haiman/Brown--Moran sense (commuting with jdt slides),
+in which switching is \emph{not} coplactic (BROWSE 12-05; 2503.11840 Def.~2.4).
+
+\noindent\textbf{Computation} (\texttt{g4k.py}; fresh partitions, SSYT, bracket and $\Sigma$; all skew $\nu/\kappa$ with $\le4$ rows, $|\nu|\le6$, entries $\le3$).
+Size $\le5$ was run before the prediction was written, as recorded in \texttt{PREDICTION.md}. Size $\le6$ was pre-registered.
+\begin{center}\small\begin{tabular}{lrr}\toprule
+check & size $\le5$ & size $\le6$\\\midrule
+$\Sigma(e_iX)=\Sigma(X)$; $\Sigma(f_iX)=\Sigma(X)$ & $458/458$; $458/458$ & $1402/1402$; $1402/1402$\\
+$\Sigma(\hw X)=\Sigma(X)$ & $473/473$ & $1342/1342$\\
+lesion: bracket direction reversed, $\Sigma$ unchanged & $297/354$ (fails $57$) & $812/1008$ (fails $196$)\\
+brief's lesion ``exponent $-1$'', $\Sigma\circ\lw=\Sigma$ & $473/473$ & $1342/1342$ \ \textbf{void}\\\bottomrule
+\end{tabular}\end{center}
+The brief's prescribed lesion $\Sigma\circ\lw\circ\rr$ is \textbf{void}. $\lw X$ lies in the component of $X$, so Proposition~\ref{prop:G4K} itself forces $\Sigma\circ\lw=\Sigma$. That lesion
+cannot fail on any element. The exponent in $(\Sigma\circ K)^{\pm1}$ is fixed by typing (G4 tex, Cor.~G4), not by this lesion. The informative lesion is the reversed bracket.
+
+\section{Scope and fidelity}
+\begin{itemize}
+\item \textbf{Shapes:} all $\lambda,\mu,\nu$; no $c\ge2$ and no row count. Cor.~c2J, G1 and Lemma flocks carry no shape hypothesis.
+\item \textbf{Tie-break, option (a):} every migration lemma used (MC, SW, SW-row, INV, G1, RIG) is proved for the engine rule (S1)--(S4). Its tie clause is the interpretation read off
+Purbhoo's figures (\texttt{tie-break-interpretation}, computed: $956/956$ ties resolve; the opposite rule gets stuck on $63/142$). REVIEW 12-03 c1 showed that the
+reverse tie-break fires iff the forward step is redone. That settles (INV)'s fidelity to time reversal \emph{inside} the engine. It does not identify the engine's tie rule with
+Purbhoo's prose, which asserts that the hexagon is unique. So Theorem~\ref{thm:H1} holds for Purbhoo's migration with the engine tie rule. On mosaics whose migrations meet no tie, it is
+literally Purbhoo's. Otherwise it is his exactly as far as \texttt{tie-break-interpretation} is right.
+\item \textbf{Premises} (all proved in the registry and self-reviewed): \texttt{H1-factorization}, \texttt{H1-rotation-covariance}, \texttt{H1-prop51-engine},
+\texttt{H1-K1-same-dynamics} (Lemma flocks), \texttt{H1-K1-L-Sw-JA-switch-chain} (c2one, c2all, RIG via \texttt{Sw-JA-RIG-forcing-inhouse}, INV), Lemma A (inside the lean-verified
+\texttt{H1-G4-rotation-map-is-switching}; it uses the recalled classical fact that slides preserve semistandardness, Fulton \S1.2), and Purbhoo Thm~1, Thm~2, Cor.~3.2,
+Lemma~2.5 (cited, verified quotes). New today: Lemmas~\ref{lem:rotM}, \ref{lem:cov} (the general form of rot-cov) and \ref{lem:gk}.
+\end{itemize}
+
+\section{Verification}\label{sec:comp}
+Code \texttt{proofs/code-1205-Q585-H1/}. The predictions were written first (\texttt{PREDICTION.md}). $\Sigma$ is re-implemented from the definition in \texttt{rot.py}
+(\texttt{sigma\_fresh}). It does not import \texttt{switch.py} or the code-1113 \texttt{sigma}.
+\begin{center}\small\begin{tabular}{lrr}\toprule
+check & size $\le4$ & size $\le5$\\\midrule
+R0 rotation $\tau$ found, frames map to frames, packed positions re-derived & $20/20$ & $134/134$\\
+R1 $g(\rho^{-1}P)=\kappa(P)$ (Lemma~\ref{lem:gk}; exact, unnormalised, at $\le4$) & $20/20$ & $134/134$\\
+R2a $R_{iii}(\rho^{-1}P)=\Phi_G(P)$ (covariance) & $20/20$ & $134/134$\\
+R2b $R_{ii}(\rho^{-1}P)=\Phi_G(P)$ (covariance + G1) & $20/20$ & $134/134$\\
+R3 $\Phi_G(P)=\Sigma_{\text{fresh}}(\kappa P)$ (H1), and the outward form $j_{\std\kappa P}(u_\mu)$ & $20/20$ & $134/134$\\
+R4 $R_{ii}(\rho^{-1}P)=\Sigma(\std g(\rho^{-1}P))$ (c2J at $Q$) & $20/20$ & $134/134$\\\midrule
+C1 control: $\Sigma(f')=\Phi_G(\kappa^{-1}f)$ for $f'\ne f$ in the same cell & $0/20$ & $0/134$\\
+C2 lesion: wrong rotation ($\rho P$), $g=\kappa(P)$ & $6/20$ & $10/134$\\
+C3 lesion: $\Sigma$ with tie $\to$ horizontal equals $\Phi_G$ & $6/20$ & $28/134$\\\bottomrule
+\end{tabular}\end{center}
+All three controls fire. C2 and C3 coincide with the truth on some elements, where the lesioned object happens to agree (for example, no ties met). They are informative on the rest.
+\textbf{Size 6} (out of sample, $\max(|\lambda|,|\mu|)=6$, $c\ge2$; the 11-13 census6 had $449$ elements): see \texttt{rot\_6.out}. The result is recorded in the addendum below.
+
+\section*{Addendum: size 6}
+Census $\max(|\lambda|,|\mu|)=6$, $c\ge2$ (\texttt{rot.py 6 6}, \texttt{rot\_6.out}), predictions in \texttt{PREDICTION.md}. These are $449$ elements in $212$ cells, the same population as
+the 11-13 census6 and out of sample for every check of this file.
+\begin{center}\small\begin{tabular}{lr}\toprule
+R0 rotation; R1 $g(\rho^{-1}P)=\kappa(P)$; R2a; R2b & $449/449$ each\\
+R3 $\Phi_G=\Sigma_{\text{fresh}}(\kappa P)$ and outward form; R4 c2J at $Q$ & $449/449$ each\\
+C1 $\Sigma(f')=\Phi_G$, $f'\ne f$ same cell & $0/526$\\
+C2 wrong rotation & $7/449$\\
+C3 tie lesion & $54/449$\\\bottomrule
+\end{tabular}\end{center}
+Every prediction held. \texttt{memory.events} oom\_kill was $127$ before and after.
+\end{document}
