@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\LR}{\mathrm{LR}}
+\newcommand{\Can}{\mathrm{Can}}
+\newcommand{\bcm}{\beta_{\mathrm{CM}}}
+\newcommand{\bq}{\beta_{Q}}
+\newcommand{\sh}{\mathrm{sh}}
+\newcommand{\std}{\mathrm{std}}
+\newcommand{\rd}{\mathrm{read}}
+\newcommand{\Pre}{\mathrm{Pre}}
+\title{Q585: the RSK recording bijection is the switch of the content-matrix bijection\\
+\large $\bq=\Sigma\circ\bcm$, as a corollary of a general fact about word factorisations}
+\author{Clio --- PROVE 2026-12-06 c1}
+\date{6 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $b\in SSYT(\lambda)$ with $b\otimes u_\mu$ highest weight of weight $\nu$, let $\bcm(b)\in\LR(\nu/\mu;\lambda)$ be the
+companion (transposed content matrix) tableau and $\bq(b)\in\LR(\nu/\lambda;\mu)$ the destandardised RSK recording tableau
+of $\rd(b)\cdot v$, $v$ the word with $P(v)=u_\mu$ and $Q(v)=\std(u_\mu)$. We prove $\bq(b)=\Sigma(\bcm(b))$, where $\Sigma$
+is tableau switching against $\Can(\mu)$. The proof does not use the highest-weight hypothesis at its core: it is a
+corollary of a statement about \emph{arbitrary} words, Theorem~\ref{thm:general}, which says that the two recording
+tableaux of a factorisation $w=x\cdot y$ --- the usual one that records the letters of $y$ appended on the right, and the
+one that records the letters of $x$ prepended on the left --- are switching partners. Theorem~\ref{thm:general} is proved
+by induction on $|y|$; the induction step is a jeu-de-taquin hole-tracking argument that reduces to two elementary local
+lemmas about one row insertion and one column insertion into the same tableau (Lemmas~\ref{lem:LR1} and \ref{lem:LR2}).
+The highest-weight hypothesis enters only in the two \emph{identification} lemmas \ref{lem:B} and \ref{lem:C}, which say
+that for $x=\rd(b)$ and $y=v$ the two inner tableaux of the switching square are $\std(\Can\lambda)$ and $\std(u_\mu)$, and
+that the prepend-recording tableau \emph{is} $\std(\bcm(b))$.
+
+A separate finding: the definition of $\bq$ as written in today's brief (and in the Def.~\texttt{objects} of the 12-05
+write-up) is \textbf{wrong}; relabelling by the rows of $Q(\rd(u_\mu))$ produces a non-semistandard filling and fails on
+$65$ of $460$ elements at $|\nu|\le7$, $n=4$. The correct (and the previously computed) definition uses the word $v$ with
+$Q(v)=\std(u_\mu)$. Section~\ref{sec:step0} re-counts the 12-05 computational claim exactly.
+\end{abstract}
+
+\section{Conventions}
+
+Partitions are weakly decreasing tuples; cells are $(r,c)$ with $r,c\ge0$, row $0$ on top. For a partition $\theta$,
+$\theta'$ is the conjugate, so $\theta'_c=\#\{r:\theta_r>c\}$. A cell $h=(p,q)$ is \emph{addable} to $\alpha$ iff
+$\alpha_p=q$ and $\alpha'_q=p$; two distinct addable cells of the same $\alpha$ lie in distinct rows and distinct columns,
+and (used repeatedly below) \emph{no two distinct addable cells of $\alpha$ are horizontally or vertically adjacent}: if
+$(p,q)$ is addable then $\alpha_p=q<\alpha_{p-1}$ forbids $(p,q+1)$, and $\alpha_{p+1}\le\alpha_p=q$ with
+$\alpha'_q=p$ forbids $(p+1,q)$ being addable to $\alpha$.
+
+$\rd(T)$ is the reading word of $T$: rows from bottom to top, each left to right. $P(w),Q(w)$ are the RSK insertion and
+recording tableaux of the word $w$ (row insertion, $Q$ standard), and $\sh$ denotes shape. $T\leftarrow a$ is row
+insertion of the letter $a$, and $z\to T$ is \emph{column} insertion of $z$ ($z$ enters column $0$ and bumps the topmost
+entry $\ge z$; the bumped entry enters column $1$; etc.). We use two classical facts throughout:
+\begin{equation}\label{eq:classical}
+P(w\cdot a)=P(w)\leftarrow a,\qquad P(z\cdot w)=z\to P(w),\qquad (z\to T)\leftarrow a \;=\; z\to(T\leftarrow a).
+\end{equation}
+The first is the definition; the second is Schensted's left-insertion identity; the third is the commutation of row and
+column insertion (Fulton, \emph{Young Tableaux}, \S1--2). All three were re-verified here in exactly the form used, on
+every word $u$ of length $\le5$ over an alphabet of size $\le4$ and all letters $a,z$: $P(ua)=P(u)\leftarrow a$
+$6678/6678$, $P(zu)=z\to P(u)$ $25\,368/25\,368$, $P(zua)=z\to(P(u)\leftarrow a)=(z\to P(u))\leftarrow a$
+$25\,368/25\,368$ (\texttt{classical.py}, \texttt{lr2.py}).
+
+$u_\theta=\Can(\theta)$ is the tableau with row $k$ ($1$-indexed) filled with $k$'s. $U_\theta:=\std(u_\theta)$ is the
+\emph{row superstandard} tableau: row $k$ carries $\theta_1+\dots+\theta_{k-1}+1,\dots,\theta_1+\dots+\theta_k$.
+Standardisation of a semistandard (skew) tableau $T$ orders its cells by increasing entry, ties by increasing column;
+$\std(T)$ is the resulting standard filling. A word $w$ in $[n]$ is \emph{highest weight} (hw) iff every suffix is a
+lattice word, i.e. every suffix contains at least as many $i$'s as $(i{+}1)$'s for each $i$; equivalently $e_i w=0$ for
+all $i$.
+
+\begin{definition}[the three objects]\label{def:objects}
+Let $\lambda,\mu,\nu$ have at most $n$ parts, $m=|\lambda|$, $M=|\mu|$.
+\begin{enumerate}
+\item[($\bcm$)] For $b\in SSYT(\lambda)$ with $\rd(b)\cdot \rd(u_\mu)$ hw of weight $\nu$: $\bcm(b)$ is the filling of
+$\nu/\mu$ whose row $r$ contains the entry $k$ once for every letter $r$ in row $k$ of $b$ (entries of a row in weakly
+increasing order). Equivalently the content matrix of $\bcm(b)$ is the transpose of that of $b$. It is a bijection onto
+$\LR(\nu/\mu;\lambda)$ (van Leeuwen's \emph{companion tableau}).
+\item[($\bq$)] Let $v$ be \textbf{the} word with $P(v)=u_\mu$ and $Q(v)=U_\mu$, and $S:=Q(\rd(b)\cdot v)$ restricted to
+its entries $>m$, a standard skew tableau on $\nu/\lambda$ which rectifies to $U_\mu$. Then $\bq(b)$ is the
+destandardisation of $S$: relabel the entry $m+t$ by the row index (1-based) of $t$ in $U_\mu$. So
+$\std(\bq(b))=S$ and $\bq(b)\in\LR(\nu/\lambda;\mu)$.
+\item[($\Sigma$)] For $T\in\LR(\nu/\mu;\lambda)$: place $u_\mu$ on $\mu$, process the cells of $\mu$ by decreasing
+$u_\mu$-entry, equal entries right to left; slide $T$ inward into each by jeu de taquin (the hole takes the smaller of
+its right and lower neighbours, ties: the lower one moves); label the vacated outer cell by the $u_\mu$-entry of the cell
+processed. $\Sigma(T)$ is the resulting filling of $\nu/\lambda$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[the brief's definition of $\bq$ is not well formed]\label{rem:bug}
+Today's brief, and Def.~\texttt{objects}($\bq$) of \texttt{2026-12-05c2-Q585-H2-citation-chain.tex}, specify the
+relabelling as ``$m+t\mapsto 1+(\text{row of }t\text{ in }Q(\rd (u_\mu)))$''. That is wrong whenever
+$Q(\rd(u_\mu))\neq U_\mu$, which happens unless $\mu$ is a rectangle: e.g. $\mu=(2,1)$ gives
+$\rd(u_\mu)=211$, $Q(211)=\begin{smallmatrix}1&3\\2\end{smallmatrix}$, whose row map
+$1\mapsto1,\,2\mapsto2,\,3\mapsto1$ is not monotone, so it does not destandardise a standard tableau to a semistandard
+one. Implemented literally, that recipe disagrees with $\Sigma\circ\bcm$ on $65$ of the $460$ hypothesis elements with
+$|\nu|\le7$, $n=4$ (and it is not even an $\LR$ tableau in those cases). The code of 11-12 and 12-05
+(\texttt{betaq.py}, \texttt{fresh.py}) always used the correct word $v$ with $Q(v)=U_\mu$; only the prose was wrong. All
+statements below use Definition~\ref{def:objects}($\bq$).
+\end{remark}
+
+\begin{theorem}[target]\label{thm:target}
+For every $b$ with $b\otimes u_\mu$ highest weight of weight $\nu$, $\;\bq(b)=\Sigma(\bcm(b))$.
+\end{theorem}
+
+\section{Step 0: what was actually computed on 12-05}\label{sec:step0}
+The 12-05 c2 write-up asserts (l.240) ``$\bq=\Sigma\circ\bcm$ on every element tested'' with no number. The counter is
+\texttt{P3 bQ == Sigma.bCM} in \texttt{proofs/code-1205c2-Q585-H2/fresh.py}, and the stored outputs give
+\[
+\underbrace{124/124}_{|\nu|=6,\,n=4}\;\;\underbrace{246/246}_{|\nu|=7,\,n=4}\;\;\underbrace{26/26}_{|\nu|=8,\,c\ge2}\;\;
+\underbrace{72/72}_{|\nu|=9,\,c\ge2}\;\;\underbrace{166/166}_{|\nu|=10,\,c\ge2}\;\;\underbrace{142/142}_{|\nu|=6,\,n=6}
+\]
+i.e.\ $776/776$ --- but only $|\nu|\in\{6,7\}$ was swept in full; $|\nu|\le5$ was never run, and sizes $8$--$10$ were
+restricted to cells of multiplicity $\ge2$. The present write-up re-establishes the claim from a harness sharing no code
+(\S\ref{sec:comp}).
+
+\begin{remark}[where the content of Theorem~\ref{thm:target} lives]\label{rem:mult}
+Both $\bq$ and $\Sigma\circ\bcm$ are bijections from the hypothesis set onto $\LR(\nu/\lambda;\mu)$, a set of size
+$c^\nu_{\lambda\mu}$. At a cell $(\lambda,\mu,\nu)$ with $c^\nu_{\lambda\mu}=1$ the identity is therefore automatic. Of
+the $455$ cells with $|\nu|\le7$, $n=4$, only $5$ have $c\ge2$ ($10$ elements). All census lines below report the
+$c\ge2$ sub-count as well.
+\end{remark}
+
+\section{A general theorem about word factorisations}
+
+\begin{definition}[the two recordings]\label{def:rec}
+Fix words $x=x_1\cdots x_N$ and $y$, and for $0\le i\le N$ let $x^{(i)}:=x_{N-i+1}\cdots x_N$ be the suffix of $x$ of
+length $i$. Put $\lambda:=\sh P(x)$, $\mu:=\sh P(y)$, $\nu:=\sh P(xy)$.
+\begin{itemize}
+\item The \emph{append recording} is $\;\mathrm{App}(x,y):=Q(xy)$ restricted to its entries $>N$, a standard skew tableau
+on $\nu/\lambda$ (entry $N+j$ in the cell created by the $j$-th insertion of a letter of $y$ into $P(x)$).
+\item The \emph{prepend recording} $\Pre(x,y)$ is the standard skew tableau on $\nu/\mu$ determined by the chain
+$\;\mu=\sh P(x^{(0)}y)\subset \sh P(x^{(1)}y)\subset\cdots\subset \sh P(x^{(N)}y)=\nu$, which indeed grows by one cell at
+each step because $P(zw)=z\to P(w)$.
+\end{itemize}
+In particular $\Pre(x,\varnothing)$ is a standard tableau of shape $\lambda$ and $\mathrm{App}(\varnothing,y)=Q(y)$ is a
+standard tableau of shape $\mu$.
+\end{definition}
+
+\begin{theorem}[the two recordings are switching partners]\label{thm:general}
+For all words $x,y$, tableau switching applied to the pair
+$\bigl(Q(y)\text{ on }\mu,\ \Pre(x,y)\text{ on }\nu/\mu\bigr)$ returns
+$\bigl(\Pre(x,\varnothing)\text{ on }\lambda,\ \mathrm{App}(x,y)\text{ on }\nu/\lambda\bigr)$.
+\end{theorem}
+
+Here switching of a pair $(A$ on $\mu$, $B$ on $\nu/\mu)$ of \emph{standard} tableaux means: process the cells of $A$ in
+decreasing entry; slide $B$ inward by jeu de taquin into each; label the outer cell vacated at that step with the
+$A$-entry of the cell processed. (This is Benkart--Sottile--Stroomer switching; for standard $A$ the order is forced.)
+
+\subsection{Two local lemmas}
+
+\begin{lemma}[route confinement]\label{lem:conf}
+Let $T$ be a tableau of shape $\alpha$ and $a,z$ letters, and suppose the cell added by $T\leftarrow a$ and the cell added
+by $z\to T$ are the same cell $h=(p,q)$. Write the row-bumping route of $a$ in $T$ as $(0,c_0),\dots,(p-1,c_{p-1})$
+(the cells where a bump occurs) followed by the new cell $(p,q)$, and the column-bumping route of $z$ as
+$(r_0,0),\dots,(r_{q-1},q-1)$ followed by $(p,q)$. Then
+\[ c_0\ge c_1\ge\cdots\ge c_{p-1}\ \ge\ q,\qquad\text{and}\qquad r_0\ge r_1\ge\cdots\ge r_{q-1}\ \ge\ p .\]
+Consequently the two routes meet only in $h$: the row route lies in rows $<p$ and columns $\ge q$, the column route in
+columns $<q$ and rows $\ge p$.
+\end{lemma}
+
+\begin{proof}
+Row-bumping routes move weakly left and column-bumping routes weakly up, which gives the two monotonicities. For the
+bounds, let $y_{p-1}:=T(p-1,c_{p-1})$ be the value bumped out of row $p-1$ (with $y_{-1}:=a$ if $p=0$); it is
+\emph{appended} at $(p,q)$, so every entry of row $p$ of $T$ is $\le y_{p-1}$. If we had $c_{p-1}<q=\alpha_p$ then
+$(p,c_{p-1})\in\alpha$ and column strictness would give $T(p,c_{p-1})>T(p-1,c_{p-1})=y_{p-1}$, a contradiction; hence
+$c_{p-1}\ge q$. Dually let $w_{q-1}:=T(r_{q-1},q-1)$ be the value bumped out of column $q-1$ (with $w_{-1}:=z$ if
+$q=0$); it is appended at the bottom of column $q$, so every entry of column $q$ is $<w_{q-1}$. If $r_{q-1}<p=\alpha'_q$
+then $(r_{q-1},q)\in\alpha$ and row weak increase would give $T(r_{q-1},q)\ge T(r_{q-1},q-1)=w_{q-1}$, a contradiction;
+hence $r_{q-1}\ge p$.
+\end{proof}
+
+\begin{lemma}[LR1]\label{lem:LR1}
+Let $T$ have shape $\alpha$, let $r$ be the cell added by $T\leftarrow a$ and $c$ the cell added by $z\to T$. If
+$r\neq c$ then $\sh\bigl(z\to(T\leftarrow a)\bigr)=\alpha\cup\{r\}\cup\{c\}$.
+\end{lemma}
+
+\begin{proof}
+Write $\delta=\sh(z\to(T\leftarrow a))$. Column insertion only adds a cell, so
+$\delta\supseteq\sh(T\leftarrow a)=\alpha\cup\{r\}$; by the commutation \eqref{eq:classical},
+$\delta=\sh((z\to T)\leftarrow a)\supseteq\sh(z\to T)=\alpha\cup\{c\}$. Hence
+$\delta\supseteq\alpha\cup\{r\}\cup\{c\}$, and both sides have $|\alpha|+2$ cells.
+\end{proof}
+
+\begin{lemma}[LR2]\label{lem:LR2}
+In the situation of Lemma~\ref{lem:conf} (so $r=c=h=(p,q)$), the cell $h'$ added by
+$z\to(T\leftarrow a)$ to $\alpha\cup\{h\}$ satisfies $h'\in\{(p,q+1),\,(p+1,q)\}$. Precisely, with
+$y_{p-1},w_{q-1}$ as in Lemma~\ref{lem:conf},
+\[ h'=(p,q+1)\iff y_{p-1}\ge w_{q-1},\qquad h'=(p+1,q)\iff y_{p-1}<w_{q-1}. \]
+\end{lemma}
+
+\begin{proof}
+Compute $\delta$ as $\sh\bigl((z\to T)\leftarrow a\bigr)$, which is legitimate by \eqref{eq:classical}. Put
+$T'':=z\to T$. By Lemma~\ref{lem:conf} the column route of $z$ lies in rows $\ge p$, so $T''$ and $T$ have the same rows
+$0,\dots,p-1$ (same cells, same entries). The row-insertion route of $a$ inspects, in row $k$, only row $k$; hence the
+route of $a$ in $T''$ coincides with its route in $T$ through rows $0,\dots,p-1$, and the value entering row $p$ is the
+same $y_{p-1}$.
+
+Row $p$ of $T''$ consists of the cells $(p,0),\dots,(p,q-1)$, whose entries are $\le$ the corresponding entries of $T$
+(column insertion only lowers entries along its route), together with the new cell $(p,q)$ carrying $w_{q-1}$. Since
+$y_{p-1}$ was appended at $(p,q)$ in $T$, it is $\ge$ every entry of row $p$ of $T$, hence $\ge$ every entry of row $p$
+of $T''$ in columns $<q$. Therefore $y_{p-1}$ bumps in row $p$ of $T''$ if and only if $y_{p-1}<w_{q-1}$.
+
+\emph{Case $y_{p-1}\ge w_{q-1}$.} Row $p$ of $T''$ has no entry $>y_{p-1}$, so $y_{p-1}$ is appended at $(p,q+1)$ and
+$h'=(p,q+1)$.
+
+\emph{Case $y_{p-1}<w_{q-1}$.} Then $y_{p-1}$ bumps $w_{q-1}$ at $(p,q)$ and $w_{q-1}$ is inserted into row $p+1$ of
+$T''$. We claim $\alpha_{p+1}=q$ and $r_{q-1}\ge p+1$. Suppose first $\alpha_{p+1}<q$ (so $q\ge1$). Then
+$(p+1,q-1)\notin\alpha$ while $(p,q-1)\in\alpha$, i.e. $\alpha'_{q-1}=p+1$, so $r_{q-1}\le\alpha'_{q-1}-1=p$; with
+Lemma~\ref{lem:conf} this forces $r_{q-1}=p$ and hence $w_{q-1}=T(p,q-1)\le y_{p-1}$, contradicting
+$y_{p-1}<w_{q-1}$. (If $q=0$ then $w_{-1}=z$ and $\alpha_{p+1}\le\alpha_p=q=0$ already.) So $\alpha_{p+1}=q$. The same
+computation shows $r_{q-1}\neq p$: if $r_{q-1}=p$ then $w_{q-1}=T(p,q-1)\le y_{p-1}$, excluded. So $r_{q-1}\ge p+1$
+(vacuously if $q=0$, where row $p+1$ is empty).
+
+Row $p+1$ of $T''$ has cells $(p+1,0),\dots,(p+1,q-1)$; its largest entry is $T''(p+1,q-1)$. If $r_{q-1}=p+1$ then
+$T''(p+1,q-1)=w_{q-2}\le w_{q-1}$ (the values along a column route weakly increase). If $r_{q-1}>p+1$ then
+$T''(p+1,q-1)=T(p+1,q-1)<T(r_{q-1},q-1)=w_{q-1}$ by column strictness. Either way every entry of row $p+1$ of $T''$ is
+$\le w_{q-1}$, so $w_{q-1}$ is appended at $(p+1,\alpha_{p+1})=(p+1,q)$ and $h'=(p+1,q)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:general}}
+
+\begin{proof}
+Induction on $L=|y|$. If $L=0$ then $\mu=\varnothing$, $\nu=\lambda$, $Q(y)$ is empty, $\Pre(x,\varnothing)$ is a
+standard tableau of shape $\lambda$ and $\mathrm{App}(x,\varnothing)$ is empty; switching the pair
+$(\varnothing,\Pre(x,\varnothing))$ returns $(\Pre(x,\varnothing),\varnothing)$, as claimed.
+
+Let $L\ge1$ and write $y=\bar y\,a$ with $a$ a letter. Put $\bar\mu=\sh P(\bar y)$, $\mu=\sh P(y)$,
+$\bar\nu=\sh P(x\bar y)$, $\nu=\sh P(xy)$, and let $e=\mu/\bar\mu$, $f=\nu/\bar\nu$. Then
+$Q(y)=Q(\bar y)\cup\{e\mapsto L\}$ and $\mathrm{App}(x,y)=\mathrm{App}(x,\bar y)\cup\{f\mapsto L\}$. Switching processes
+the cells of $Q(y)$ in decreasing entry, so its first step is the inward slide of $\Pre(x,y)$ into $e$, after which it
+continues with the pair $\bigl(Q(\bar y),\,\text{the slid tableau}\bigr)$. So it suffices to prove:
+\begin{equation}\label{eq:onestep}
+\text{the inward jdt slide of }\Pre(x,y)\text{ into }e\text{ vacates }f\text{ and yields }\Pre(x,\bar y);
+\end{equation}
+granting \eqref{eq:onestep}, the induction hypothesis finishes the pair, and the label attached to the vacated cell $f$
+is $L$, matching $\mathrm{App}(x,y)$.
+
+Set $\alpha_i:=\sh P(x^{(i)}\bar y)$ and $\alpha^+_i:=\sh P(x^{(i)}y)$ for $0\le i\le N$, so $(\alpha_i)$ is the chain of
+$\Pre(x,\bar y)$ (from $\bar\mu$ to $\bar\nu$) and $(\alpha^+_i)$ the chain of $\Pre(x,y)$ (from $\mu$ to $\nu$), and
+$\alpha_i\subset\alpha^+_i$ by one cell. An inward jdt slide of a standard skew tableau into $e$ may be performed one
+entry at a time in increasing order: scan the entries $1,2,\dots$ and move an entry into the current hole exactly when its
+cell is the right or the lower neighbour of the hole. This reproduces the usual ``take the smaller of the right and the
+lower neighbour'' rule, and no entry is ever skipped and then needed again. Indeed when the hole is at $(r,c)$ its two
+candidates are $(r,c+1)$ and $(r+1,c)$, and the scan reaches the smaller of the two first; and after the hole has moved
+to $(r,c+1)$ (resp.\ to $(r+1,c)$) its new candidates are $(r,c+2),(r+1,c+1)$ (resp.\ $(r+1,c+1),(r+2,c)$), each of which
+carries an entry strictly larger than the one just moved, by weak increase along rows and strict increase down columns.
+So every cell that becomes adjacent to the hole does so before the scan reaches its entry. Let $h_i$ denote the hole after the first $i$ entries have been processed; then the shape
+occupied by $\bar\mu$ together with the first $i$ entries of the output is $\alpha^+_i\setminus\{h_i\}$. Thus
+\eqref{eq:onestep} is equivalent to
+\begin{equation}\label{eq:hole}
+h_i=\alpha^+_i/\alpha_i\qquad(0\le i\le N),
+\end{equation}
+since then the output chain is $\alpha^+_i\setminus\{h_i\}=\alpha_i$ and the final hole is
+$h_N=\nu/\bar\nu=f$.
+
+We prove \eqref{eq:hole} by induction on $i$. For $i=0$, $h_0=e=\mu/\bar\mu=\alpha^+_0/\alpha_0$. Let $i\ge1$ and put
+\[\textstyle \alpha=\alpha_{i-1},\quad \beta=\alpha^+_{i-1},\quad \gamma=\alpha_i,\quad\delta=\alpha^+_i .\]
+With $u=x^{(i-1)}\bar y$, $T=P(u)$ of shape $\alpha$, $z=x_{N-i+1}$ the letter prepended at step $i$, and $a$ as above,
+\eqref{eq:classical} gives $\beta=\sh(T\leftarrow a)$, $\gamma=\sh(z\to T)$ and
+$\delta=\sh(z\to(T\leftarrow a))$. By the inductive hypothesis the hole is at $h_{i-1}=\beta/\alpha$, and the $i$-th
+entry of $\Pre(x,y)$ sits in the cell $\alpha^+_i/\alpha^+_{i-1}=\delta/\beta$.
+\begin{itemize}
+\item If $\beta\neq\gamma$, Lemma~\ref{lem:LR1} gives $\delta=\beta\cup\gamma$, so $\delta/\beta=\gamma/\alpha$ and
+$\delta/\gamma=\beta/\alpha=h_{i-1}$. Now $\delta/\beta$ and $h_{i-1}$ are two \emph{distinct addable cells of
+$\alpha$}, hence are not adjacent (\S1); so the $i$-th entry does not move, $h_i=h_{i-1}=\delta/\gamma=
+\alpha^+_i/\alpha_i$, as required.
+\item If $\beta=\gamma$, Lemma~\ref{lem:LR2} gives that $\delta/\beta$ is the right or the lower neighbour of
+$\beta/\alpha=h_{i-1}$; so the $i$-th entry moves into the hole and $h_i=\delta/\beta=\delta/\gamma=
+\alpha^+_i/\alpha_i$, as required.
+\end{itemize}
+This proves \eqref{eq:hole}, hence \eqref{eq:onestep}, hence the theorem.
+\end{proof}
+
+\section{Identifying the four tableaux for $x=\rd(b)$, $y=v$}
+
+\begin{lemma}[the inner tableau on the $\lambda$ side]\label{lem:B}
+For any $b\in SSYT(\lambda)$, $\Pre(\rd(b),\varnothing)=U_\lambda$. Explicitly,
+$\sh P\bigl(\rd(b)^{(i)}\bigr)=(\lambda_1,\dots,\lambda_{k-1},j)$ where $i=\lambda_1+\dots+\lambda_{k-1}+j$,
+$0\le j\le\lambda_k$.
+\end{lemma}
+
+\begin{proof}
+$\rd(b)=\rd(b)_{\text{row }\ell}\cdots\rd(b)_{\text{row }1}$, so the suffix of length $i$ is
+$x^{(i)}=\bigl(\text{last $j$ entries of row }k\bigr)\cdot\rd(b|_{\text{rows}\le k-1})$. Let $\tilde b$ be the filling of
+the shape $(\lambda_1,\dots,\lambda_{k-1},j)$ whose rows $1,\dots,k-1$ are those of $b$ and whose row $k$ is the last $j$
+entries of row $k$ of $b$, left-justified. Then $\tilde b$ is semistandard: its rows are weakly increasing, and for its
+row $k$ we need $b(k-1,\lambda_k-j+s)>b(k-2,s)$ for $0\le s<j$, which holds because
+$b(k-1,\lambda_k-j+s)>b(k-2,\lambda_k-j+s)\ge b(k-2,s)$ (column strictness of $b$, then weak increase along row $k-1$ of
+$b$, using $\lambda_k-j+s\ge s$). Its reading word is exactly $x^{(i)}$, and $P(\rd(\tilde b))=\tilde b$. Hence
+$\sh P(x^{(i)})=(\lambda_1,\dots,\lambda_{k-1},j)$, which is precisely the chain of $U_\lambda$.
+\end{proof}
+
+\begin{lemma}[the prepend recording is the companion tableau]\label{lem:C}
+Let $b\otimes u_\mu$ be highest weight of weight $\nu$ and let $v$ be as in Definition~\ref{def:objects}($\bq$). Then
+$\Pre(\rd(b),v)=\std(\bcm(b))$.
+\end{lemma}
+
+\begin{proof}
+Write $x=\rd(b)$, $N=|\lambda|$. Since $P(v)=u_\mu$ and $v$ is Knuth equivalent to $\rd(u_\mu)$, the word $w:=x\cdot v$ is
+Knuth equivalent to $\rd(b)\rd(u_\mu)$, hence highest weight of weight $\nu$ (being hw is a property of the Knuth class,
+as $P(w)=u_\nu$ iff $w$ is a lattice word). For a hw word every suffix is a lattice word; $x^{(i)}v$ is a suffix of $w$,
+so it is a lattice word and therefore
+\begin{equation}\label{eq:shcontent}
+\sh P\bigl(x^{(i)}v\bigr)=\mathrm{content}\bigl(x^{(i)}v\bigr)=\mu+\mathrm{content}\bigl(x^{(i)}\bigr).
+\end{equation}
+(Using $\mathrm{content}(v)=\mathrm{content}(u_\mu)=\mu$.) In particular each $\rho^i:=\mu+\mathrm{content}(x^{(i)})$ is a
+partition, and $\rho^i/\rho^{i-1}$ is a cell in row $x_{N-i+1}$, the letter prepended at step $i$. So $\Pre(x,v)$ is the
+standard skew tableau on $\nu/\mu$ whose $i$-th cell lies in row $x_{N-i+1}$.
+
+The chain of $\std(\bcm(b))$ is $\mu\cup\{$cells of $\bcm(b)$ of standardisation index $\le s\}$. We show the two chains
+coincide by matching the two orders on the cells of $\nu/\mu$.
+
+The prepend order reads the letters of $\rd(b)$ from the right: row $1$ of $b$ right-to-left, then row $2$
+right-to-left, and so on. The standardisation order of $\bcm(b)$ sorts cells by entry (the row index $k$ of $b$) and then
+by column. Both orders are therefore refinements of the same primary order ``by $k$'', and the $i$-th prepended letter
+$r$ contributes a cell in row $r$ of $\nu/\mu$, exactly as the corresponding entry $k$ of $\bcm(b)$ sits in row $r$ of
+$\bcm(b)$. It remains to check the secondary orders agree, i.e.\ that within one row $k$ of $b$, processing its letters
+right-to-left visits the corresponding cells of $\bcm(b)$ in increasing column order.
+
+Fix $k$ and let $\rho$ be the shape reached after all of rows $1,\dots,k-1$ have been prepended, so
+$\rho_r=\mu_r+\#\{r\text{'s in rows }\le k-1\text{ of }b\}$ is exactly the column index of the leftmost not-yet-used cell
+of row $r$ of $\bcm(b)$. Two equal letters in row $k$ give cells in the same row of $\bcm(b)$, filled left to right by
+both orders. For two distinct letters $r<r'$ in row $k$ we must show that the $r'$ cell has the smaller column, i.e.
+$\rho_{r'}<\rho_r$. By \eqref{eq:shcontent} every intermediate $\rho$ is a partition and $\rho+\mathbf{e}_{r'}$ is again a
+partition (it is the next shape in the chain, $r'$ being prepended before $r$), hence
+$\rho_{r'}<\rho_{r'-1}\le\rho_r$ since $r\le r'-1$. This is the required strict inequality, so the two orders agree and
+the two chains coincide.
+\end{proof}
+
+\begin{lemma}[switching and standardisation]\label{lem:std}
+For $T\in\LR(\nu/\mu;\lambda)$ the slides performed by $\Sigma$ (Definition~\ref{def:objects}($\Sigma$)) are exactly the
+slides performed by switching the standard pair $(U_\mu,\std(T))$, and
+$\Sigma(T)$ is the destandardisation (relabel $t\mapsto$ row of $t$ in $U_\mu$) of the outer tableau produced by that
+switching; likewise the inner tableau produced is $\std$ of a tableau of shape $\lambda$, equal to $\Can(\lambda)$ after
+destandardisation iff it equals $U_\lambda$.
+\end{lemma}
+
+\begin{proof}
+$\Sigma$ processes $\mu$ in decreasing $u_\mu$-entry with equal entries right to left, which is exactly decreasing
+$U_\mu$-order. An inward slide of $T$ and of $\std(T)$ into the same cell move the hole through the same cells: at a hole
+$(r,c)$ the slide compares $T(r,c+1)$ with $T(r+1,c)$ and takes the smaller, ties going to $(r+1,c)$; under
+standardisation a tie is broken in favour of the smaller column, i.e.\ of $(r+1,c)$, so $\std(T)$ makes the same choice.
+The labels attached to vacated cells are the $u_\mu$-entries, i.e.\ the destandardisation of the $U_\mu$-entries.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:target}]
+Let $x=\rd(b)$ and $y=v$. Then $Q(y)=Q(v)=U_\mu$ by the choice of $v$, and
+$\mathrm{App}(x,y)=Q(\rd(b)v)|_{>|\lambda|}=\std(\bq(b))$ by Definition~\ref{def:objects}($\bq$). By
+Lemma~\ref{lem:B}, $\Pre(x,\varnothing)=U_\lambda$, and by Lemma~\ref{lem:C}, $\Pre(x,y)=\std(\bcm(b))$. Theorem
+\ref{thm:general} now says that switching $\bigl(U_\mu,\std(\bcm(b))\bigr)$ returns
+$\bigl(U_\lambda,\std(\bq(b))\bigr)$. By Lemma~\ref{lem:std} this is the computation performed by $\Sigma$, so
+$\Sigma(\bcm(b))$ is the destandardisation of $\std(\bq(b))$ along $U_\mu$, which is $\bq(b)$.
+\end{proof}
+
+\begin{corollary}
+Given the node \texttt{H2-switching-equals-commutor} ($\Sigma\circ\bcm=\bcm\circ C$ on highest-weight elements), one has
+$\bq=\bcm\circ C$ and hence $\Sigma\circ\bq=\bq\circ C$: H2 for $\bq$ follows from H2 for $\bcm$.
+\end{corollary}
+
+\begin{remark}[what the proof says about $\Sigma$'s vacated cells]
+Theorem~\ref{thm:general} gives, as a by-product, the statement verified computationally as
+\texttt{vac\_in\_Uorder}: performing the outward form of $\Sigma$ (van Leeuwen SLC B41b Prop.~3.2.1: outward-slide
+$\Can(\lambda)$ into the cells of $\nu/\lambda$ in increasing $\bq(b)$-order) vacates the cells of $\mu$ in reading
+order, i.e. the cell with $U_\mu$-value $t$ at step $t$. Indeed \eqref{eq:hole} applied at each stage identifies the hole
+at every intermediate moment.
+\end{remark}
+
+\begin{remark}[a one-step description of the outward chain, used to find the proof]
+Let $X_t$ be $\Can(\lambda)$ after outward-sliding into the first $t$ insertion cells. The hole path of one outward slide
+occupies a contiguous range of columns in each of the rows $q,q-1,\dots,p$ it meets ($q$ the row of the cell slid into,
+$p$ the row of the vacated cell), and its only effect on the \emph{row contents} is that for each $i\in[p+1,q]$ the entry
+$x_i$ at the cell where the hole crossed from row $i$ to row $i-1$ moves from row $i-1$ to row $i$; moreover
+$x_{p+1}<x_{p+2}<\dots<x_q$. In companion-tableau language ($X_t=\bcm(b^{(t)})$) this says: $b^{(t)}$ is obtained from
+$b^{(t-1)}$ by raising, for each $i\in[p+1,q]$, the letter $i$ in row $x_i$ to $i+1$. Verified on $1435/1435$ steps with
+$|\nu|\le7$, $n=4$. Combined with the fact that the vacated cells run through $\mu$ in reading order, this shows that the
+letters $\le k$ of $b^{(t)}$ are frozen once $t\ge\mu_1+\dots+\mu_k$, and that
+$\mathrm{content}_{\le k}(b^{(\mu_1+\dots+\mu_k)})=\mathrm{content}_{\le k}(b)$. These facts are not needed for the proof
+above but they are what made the shape of the answer visible.
+\end{remark}
+
+\section{Computation}\label{sec:comp}
+
+All numbers below come from \texttt{proofs/code-1206-Q585-betaQ/} (files \texttt{core.py}, \texttt{test2.py},
+\texttt{general.py}, \texttt{lr2.py}, \texttt{verify\_proof.py}, \texttt{grid.py}, \texttt{onestep.py}), written from
+Definition~\ref{def:objects} and sharing no code with \texttt{code-1112c2-Q585/} or \texttt{code-1205c2-Q585-H2/}.
+
+\subsection*{Theorem~\ref{thm:target}}
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+range & cells & cells $c\ge2$ & elements & $\bq=\Sigma\circ\bcm$\\ \hline
+$|\nu|\le7$, $n=4$ (full) & 455 & 5 & 460 & \textbf{460/460} (and 10/10 at $c\ge2$)\\
+$|\nu|=8$, $n=4$ (full, out of sample) & 465 & 13 & 478 & \textbf{478/478} (26/26 at $c\ge2$)\\
+$|\nu|\le6$, $n=6$ (full) & 235 & 1 & 236 & \textbf{236/236} (2/2 at $c\ge2$)\\ \hline
+\end{tabular}
+\end{center}
+Also on the $|\nu|\le7$, $n=4$ set: $\Sigma$ is an involution 460/460; the outward (B41b) form of $\Sigma$ agrees with
+the inward form 460/460; the vacated cells run through $\mu$ in reading order 460/460;
+$\std(\bq(b))$ is the insertion order of $v$ into $b$ 460/460.
+
+\subsection*{Lesions ($|\nu|\le7$, $n=4$; $N=460$ is the full hypothesis set)}
+\begin{center}
+\begin{tabular}{llr}
+\hline
+lesion & description & passes\\ \hline
+(a) & $\bq$ with no relabelling (the raw standard skew part of $Q(w)$) & 142/460\\
+(b) & $\Sigma$ with the opposite tie rule (the cell to the right moves) & 288/460\\
+(b$_2$) & $\Sigma$ processing $\mu$ in \emph{increasing} $u_\mu$-order & 134/460\\
+(b$_3$) & $\Sigma$ processing $\mu$ by decreasing column then row & 395/460\\
+(c) & $\bq$ with $v=\rd(u_\mu)$, i.e.\ the brief's literal definition (Rem.~\ref{rem:bug}) & 395/460\\
+(d) & factor order swapped: recording $\rd(b)$'s letters in $v\cdot\rd(b)$, compared with $\bcm(b)$ & 106/460\\
+(e) & outward form of $\Sigma$ with ties right-to-left instead of left-to-right & 192/460\\ \hline
+\end{tabular}
+\end{center}
+Two remarks on the brief's prescribed lesion list. ``$\bcm$ untransposed'' is \textbf{void}: the untransposed matrix has
+row lengths $\lambda$, so it fits $\nu/\mu$ only when $\nu=\lambda+\mu$, and there the matrix is diagonal and equals its
+own transpose (150/150 eligible cases coincide). And lesion (b$_3$) is \emph{not} void even though
+Benkart--Sottile--Stroomer switching is independent of the order of slides: their independence is only among cells of
+\emph{equal} inner entry, and (b$_3$) permutes cells of different $u_\mu$-entries.
+
+\subsection*{Theorem~\ref{thm:general}} Checked on all pairs of words $x,y$ with $1\le|x|,|y|\le4$ over alphabets of
+sizes $2,3,4$: \textbf{130\,900/130\,900}; in every case both the inner tableau ($=\Pre(x,\varnothing)$) and the outer
+tableau ($=\mathrm{App}(x,y)$) produced by switching were correct. No highest-weight hypothesis.
+
+\subsection*{The lemmas} Over all $(u,a,z)$ with $|u|\le5$ and alphabet $\le4$ ($25\,368$ triples): row and column
+insertion commute 25\,368/25\,368; Lemma~\ref{lem:LR1} holds on all 16\,066 triples with $r\neq c$; Lemma~\ref{lem:LR2}
+holds on all 9302 triples with $r=c$ (7990 with $h'=(p,q+1)$, 1312 with $h'=(p+1,q)$). The internal claims of the proof
+of Lemma~\ref{lem:LR2} were checked separately on those 9302 triples: route confinement (Lemma~\ref{lem:conf}) 9302/9302
+in each direction; rows $<p$ of $z\to T$ equal to those of $T$ 9302/9302; the row route of $a$ in $z\to T$ agreeing with
+its route in $T$ on rows $<p$ 9302/9302; the dichotomy $y_{p-1}\ge w_{q-1}\iff h'=(p,q+1)$ 9302/9302; and in the 1312
+cases with $y_{p-1}<w_{q-1}$, both $\alpha_{p+1}=q$ and $r_{q-1}\ge p+1$ 1312/1312.
+
+Lemmas \ref{lem:B} and \ref{lem:C} were checked as the ``bottom'' and ``top'' edges of the grid
+$G(i,j)=\sh P(\rd(b)^{(i)}v_{\le j})$ on all 90 elements with $|\nu|\le5$, $n=4$ and all elements with $|\nu|\le7$
+(\texttt{grid.py}).
+
+\begin{remark}[a blind alley worth recording]
+The grid $G(i,j)=\sh P\bigl(\rd(b)^{(i)}\,v_{\le j}\bigr)$ has all four edges equal to the four tableaux of the switching
+square ($U_\lambda$, $U_\mu$, $\std(\bcm b)$, $\std(\bq b)$), which is how Lemma~\ref{lem:C} was found. It is
+nevertheless \emph{not} the switching growth diagram: it fails the Fomin local rule (it satisfies it in only $33$ of
+$90$ cases), because the square $\alpha=\varnothing$, $\beta=\gamma=(1)$ admits both $\delta=(2)$ and $\delta=(1,1)$
+depending on the two letters involved. The interior of $G$ is therefore not determined by its shapes, and no
+growth-diagram argument runs through it; the correct device is the hole-tracking of \eqref{eq:hole}, which uses only the
+2-row sub-grid at each stage and supplies the missing information through Lemmas~\ref{lem:LR1}--\ref{lem:LR2}.
+\end{remark}
+
+\section{What is first-hand, and what is owed}
+Proved here and self-contained: Lemmas~\ref{lem:conf}, \ref{lem:LR1}, \ref{lem:LR2}, \ref{lem:B}, \ref{lem:C},
+\ref{lem:std}, Theorems~\ref{thm:general} and \ref{thm:target}. External inputs, all classical and all used only in the
+form stated in \eqref{eq:classical} and in the definition of switching: $P(wa)=P(w)\leftarrow a$;
+$P(zw)=z\to P(w)$; the commutation of row and column insertion; and the fact that tableau switching of a standard pair
+is the inward-slide procedure of Definition~\ref{def:objects}($\Sigma$) (Benkart--Sottile--Stroomer 1996, \S2). The
+entry-by-entry form of a jeu-de-taquin slide used in the proof of Theorem~\ref{thm:general} is elementary and proved in
+place. Nothing in the argument uses hives, arrays, the Henriques--Kamnitzer commutor, Danilov--Koshevoy Theorem~4, or the
+node \texttt{H2-switching-equals-commutor}; Theorem~\ref{thm:target} is independent of tonight's cold read of H2.
+
+\emph{Owed:} (i) a literature check of Theorem~\ref{thm:general} --- it is a clean statement about RSK and switching with
+no highest-weight hypothesis, and BROWSE 12-06 found no printed form of the special case $\bq=\Sigma\circ\bcm$ in BSS,
+van Leeuwen (math/9908099 and SLC B41b), Pak--Vallejo or Azenhas; Fulton \S5 remains unchecked. (ii) The 12-05 write-up
+and the brief must be corrected per Remark~\ref{rem:bug}.
+
+\end{document}
