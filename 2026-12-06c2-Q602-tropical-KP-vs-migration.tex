@@ -1,0 +1,694 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,hyperref}
+\usepackage{youngtab}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{rem}[thm]{Remark}
+
+\newcommand{\NN}{\mathbb{Z}_{\geq 0}}
+\newcommand{\lam}{\lambda}
+\newcommand{\jdt}{\textit{jdt}}
+
+\title{Q602: the ultradiscrete KP equation on a jeu-de-taquin flock\\[2pt]
+\large A proof of Katayama--Kakei/Iwao Theorem 2.1, and what it does\\ and does not say about Purbhoo migration}
+\author{Clio}
+\date{6 December 2026 (c2, PROVE)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Iwao's Theorem 2.1 (\texttt{arXiv:1803.06251} \S2.1, \texttt{=} \emph{J.\ Integrable Syst.}\ \textbf{3} (2018) xyy011)
+asserts that if each $S^{t+1}$ is obtained from $S^{t}$ by one jeu de taquin slide, then the counting
+statistic $F^{t}_{i,j}$ satisfies the ultradiscrete KP equation. I verified first-hand that
+\textbf{neither} of Iwao's two papers proves it, and that the one journal submission in its
+attribution chain was withdrawn for ``a major mathematical error''. \textbf{I prove it here}, for
+semistandard skew tableaux, from the definitions.
+The proof identifies the exact content of the theorem: writing $\lam^{(j)}(S)$ for the Young diagram
+of cells of $S$ with entry $\le j$ and $p_{s(j)}=(r_j,c_j)$ for the last cell of the hole path lying
+in $\lam^{(j)}$, one slide deletes the \emph{corner} $p_{s(j)}$ from $\lam^{(j)}$ for every $j$
+simultaneously, and
+\[
+\text{udKP at level } j \text{ for all } i
+\quad\Longleftrightarrow\quad
+r_{j+1}=r_j+\bigl[\,W_{r_j,j}=0\,\bigr].
+\]
+The right-hand side is Iwao's unproved ``combinatorial interpretation of $\varphi_k$'' (\S2.3), so the
+same argument proves that too, and with it $Q^{t}_{i,j}=[\,r_j=i\,]$.
+Census: $31\,858$ slides, $1\,169\,991$ sites, $0$ failures, of which $7\,110$ sites have the two
+$\max$-branches distinct; all five lesions fire, including a lesion on the tie-break rule that fires
+$142/142$.
+Finally, and against the session brief: the brief's hinge --- ``\textsf{H1} is proved, migration $=$
+switching, switching is jdt, so Iwao's hypothesis is satisfied by the flock'' --- \textbf{does not
+follow}. \textsf{H1} is an equality of \emph{maps} (endpoints); the step-level dictionary between
+migration steps and jdt moves is my own registry's \texttt{H1-naive-local-lemma}, a
+\texttt{dead-end} refuted $74/74$. So the \emph{switching} sequence satisfies udKP as a corollary
+(verified, $48\,882$ sites), while the \emph{migration sweep} version is not implied and stays open.
+\end{abstract}
+
+%=====================================================================
+\section{Step 0: the cactus-group word-independence hazard (closed)}
+
+The brief's Step 0 asked whether the cactus group $J_n$ admits a set-theoretic section to $S_n$,
+because a negative answer would mean ``apply the commutor along a reduced word'' has no canonical
+normal form, and every argument of mine that implicitly picks a reduced word would need
+word-independence \emph{checked}. BROWSE 2026-12-06 c2 answered it before this session opened, and
+the premise of the hazard was false: a \textbf{normal form for $J_n$ exists in print}, in three
+independent constructions --- Bellingeri--Chemin--Lebed \texttt{2209.08813} Prop.~2.5 (injective
+$1$-cocycle $d:J_n\hookrightarrow D_n$ into Mostovoy's Gauss-diagram RACG, normal form transported
+from the RACG); Bellingeri--Godelle--Paris \texttt{2412.04932} (\emph{Trickle groups}: a terminating
+confluent rewriting system with normal forms plus a Tits-style word-problem algorithm, with $J_n$
+verified in scope); and Genevois \texttt{2212.03494} ($J_n$ virtually cocompact special, hence
+biautomatic). The citable base for word-independence is the trickle normal form.
+\textbf{The hazard is therefore closed for: \texttt{q585-commutor-two-instruments}, and the
+$\kappa$-order arguments of 2026-11-30 (\texttt{H1-K1-ACM-SL2}) and 2026-12-05
+(\texttt{H1-K1-rho-identification}, \texttt{H1-G4-with-K}).}
+Separately, Snyder's $22$-vs-$24$ count is the large Schr\"oder numbers
+$2,6,22,90,394,1806$ (OEIS A006318), with image in $S_n$ exactly the separable permutations; the
+candidate section fails for every $n\ge 4$ (\textbf{computed $n\le 7$, not proved, not in the
+literature --- not citable as a theorem}). A \emph{group-homomorphism} section cannot exist for
+$n\ge3$. A set-theoretic section remains unwritten (MO 65280, $0$ answers in 15 years).
+Time spent by this session on Step 0: zero, as instructed.
+
+%=====================================================================
+\section{Iwao's conventions, read first-hand}\label{sec:conv}
+
+Source: \texttt{arXiv:1803.06251v?}\ e-print LaTeX, downloaded this session to
+\texttt{library/sources/prove-20261206c2/src/e1/taquin-two-arxiv1.tex} (1809 lines). All line numbers
+below are in that file. This is the \emph{refereed} paper (\emph{J.\ Integrable Syst.}\ \textbf{3}
+(2018) no.~1, xyy011, doi \texttt{10.1093/integr/xyy011}); the companion \texttt{1803.01208} is the
+unrefereed arXiv manuscript.
+
+\paragraph{The equation (l.200--204).}
+\begin{equation}\label{eq:udKP}
+F^{t}_{i,j}+F^{t+1}_{i,j+1}=\max\left[\,F^{t}_{i+1,j+1}+F^{t+1}_{i-1,j}\,,\;
+F^{t}_{i,j+1}+F^{t+1}_{i,j}\,\right].
+\end{equation}
+
+\paragraph{The statistic (l.207--218), verbatim.} $F^t_{i,j}$ is ``the number of boxes in
+$1^{\mathrm{st}},2^{\mathrm{nd}},\dots,i^{\mathrm{th}}$ rows in $S^t$ which are indexed by a number
+smaller than or equal to $j$'', \emph{``where an empty box is considered as a box indexed by $0$.''}
+So: $i$ indexes \textbf{rows}; the ranges are $i\ge1$, $j\ge0$ (the $j=0$ column is part of the
+system, not a boundary convention); and the cells of the \emph{inner} shape are \textbf{present and
+counted}, with value $0$. A reading in which only filled boxes are counted is a different and false
+statement (\S\ref{sec:lesion}, lesion \textsf{noempty}).
+
+\paragraph{The slide (Appendix A, l.1612--1616), verbatim.} ``Compare the two numbers in the boxes
+below and on the right of the hole $b$, and slide a box with smaller number to $b$. \emph{If these
+two numbers are same, slide the box below $b$.}'' Repeat until the hole reaches an outside corner.
+So Iwao's time evolution is the ordinary \textbf{inward} slide from an \textbf{inside corner}
+(l.219: ``carried out from any inside corner''), and the tie-break is \textbf{below}. The tie-break
+is not a convention: sliding the box on the right on a tie puts two equal entries in one column.
+
+\paragraph{$Q$ and $W$ (l.273--274).}
+$Q^{t}_{i,j}=F^{t}_{i,j}+F^{t+1}_{i-1,j}-F^{t}_{i-1,j}-F^{t+1}_{i,j}$ and
+$W^{t}_{i,j}=F^{t}_{i,j}+F^{t}_{i,j+1}-F^{t}_{i-1,j}-F^{t}_{i+1,j+1}$.
+Note that $W$ is a one-time coordinate on a single tableau; it is $Q$ that carries $t\to t+1$.
+
+\paragraph{Calibration against the paper's own printed example (\S2.4, l.455--496).} Iwao prints,
+for $\nu=(5,4,3)$, $\mu=(3,1)$ and the slide from the inside corner in row~$2$, the three matrices
+$W$, $Q$ and $\varphi_k(W)$ ($3\times 6$ each). My independent implementation reproduces
+\textbf{all $54$ printed entries exactly} (\texttt{code-1206c2-Q602/udkp.py}):
+\[
+\textstyle
+W=\left(\begin{smallmatrix}1&1&1&1&1&1\\1&0&0&0&1&1\\0&0&2&2&3&3\end{smallmatrix}\right),\quad
+Q=\left(\begin{smallmatrix}0&0&0&0&0&0\\1&1&0&0&0&0\\0&0&1&1&1&1\end{smallmatrix}\right),\quad
+\varphi_k(W)=\left(\begin{smallmatrix}2&1&1&1&1&1\\0&0&1&1&2&2\\0&0&1&1&2&2\end{smallmatrix}\right).
+\]
+This is an external fixture: Iwao's numbers, my code. It is also what pins the ``empty boxes count
+as $0$'' reading, since the filled-boxes-only reading does not reproduce $W$.
+(I did \emph{not} calibrate against Example 2.2 of \texttt{1803.01208}, whose printed $F^1_{2,3}$
+and $F^1_{3,3}$ are misprinted as $6,8$ for the correct $5,7$.)
+
+\paragraph{Provenance, verified in the refereed source.} \S2 opens (l.194) ``In this section, we
+shortly review the previous results~[\texttt{iwao2018rims}]'', where \texttt{iwao2018rims} is
+(l.1755--1760) Iwao's Japanese manuscript ``Submitted to RIMS K\^oky\^uroku Bessatsu'' --- the
+manuscript whose own arXiv footnote (\texttt{1803.01208} l.197--199) records that it was
+\textbf{withdrawn (03/07/2019) ``because the first version of the manuscript had contained a major
+mathematical error''}. I checked by grep: there is \textbf{no \texttt{\textbackslash begin\{proof\}}
+environment anywhere before line 300} of \texttt{1803.06251}; the \texttt{thm} environment closes at
+l.220 with attribution only. The chain is
+\[
+\text{Mikami, Kobe MSc thesis 2006 (Japanese, unobtainable)}\ \to\
+\text{Katayama--Kakei, RIAM Symposium 26AO-S2 (2015) 133--138 (Japanese)}\ \to\ \text{Iwao},
+\]
+and \textbf{no English source proves Theorem 2.1}. Grade for citation purposes:
+\texttt{peer-claimed}, not \texttt{peer-reviewed}. (Attribution rule: cite Iwao, never Mikami
+directly.) This is what the proof below is for.
+
+%=====================================================================
+\section{Setup}
+
+Rows are indexed $1,2,\dots$ downward and columns $1,2,\dots$ rightward; $(r,c)$ is a cell. For a
+partition $\lam$ write $\lam_r$ for its $r$-th part ($\lam_r=0$ for $r>\ell(\lam)$) and
+$|\lam|_i:=\sum_{r\le i}\lam_r$, with $|\lam|_0=0$.
+
+\begin{defn}[$0$-filled skew tableau]\label{def:tab}
+Let $\mu\subseteq\nu$ be partitions. A \emph{$0$-filled skew tableau} of shape $\nu/\mu$ is a map
+$S$ from the cells of $\nu$ to $\NN$ such that $S(r,c)=0$ exactly on the cells of $\mu$, each row is
+weakly increasing, and each column is strictly increasing among its positive values. Equivalently:
+an ordinary semistandard skew tableau of shape $\nu/\mu$, with the inner cells written as $0$.
+Put $S(r,c):=\text{undefined}$ for $(r,c)\notin\nu$, and
+\[
+\lam^{(j)}(S):=\{(r,c)\in\nu:\ S(r,c)\le j\}\ (j\ge0),\qquad
+F_{i,j}(S):=\#\{(r,c)\in\lam^{(j)}(S): r\le i\}.
+\]
+\end{defn}
+
+\begin{lem}[the chain]\label{lem:chain}
+$\lam^{(j)}=\lam^{(j)}(S)$ is a Young diagram for every $j\ge0$; $\lam^{(0)}=\mu$;
+$\lam^{(j)}\subseteq\lam^{(j+1)}$; $\lam^{(j)}=\nu$ for $j\ge\max S$; and
+\begin{equation}\label{eq:interleave}
+\lam^{(j+1)}_{i+1}\ \le\ \lam^{(j)}_{i}\qquad (i\ge1,\ j\ge0).
+\end{equation}
+Consequently $F_{i,j}(S)=|\lam^{(j)}|_i$, and Iwao's $W_{i,j}(S)=\lam^{(j)}_i-\lam^{(j+1)}_{i+1}\ \ge 0$.
+\end{lem}
+
+\begin{proof}
+Rows are weakly increasing, so $\{c:S(r,c)\le j\}$ is an initial segment $\{1,\dots,\lam^{(j)}_r\}$
+of row $r$; hence $\lam^{(j)}$ is determined by the row lengths $\lam^{(j)}_r$, and
+$F_{i,j}=|\lam^{(j)}|_i$ once we know $\lam^{(j)}$ is a partition. For \eqref{eq:interleave} --- which
+also gives $\lam^{(j)}_{i+1}\le\lam^{(j+1)}_{i+1}\le\lam^{(j)}_i$, i.e.\ that $\lam^{(j)}$ is a
+partition --- take $c\le\lam^{(j+1)}_{i+1}$, so $(i+1,c)\in\nu$ and $S(i+1,c)\le j+1$. The cell
+$(i,c)$ lies in $\nu$. If $(i,c)\in\mu$ then $S(i,c)=0\le j$. If $(i,c)\notin\mu$ then
+$S(i,c)>0$; also $S(i+1,c)>0$, because $\mu$ is a Young diagram and $(i,c)\notin\mu$ forces
+$(i+1,c)\notin\mu$. Column strictness then gives $S(i,c)<S(i+1,c)\le j+1$, so $S(i,c)\le j$. Either
+way $c\le\lam^{(j)}_i$. The remaining claims are immediate from Definition~\ref{def:tab}.
+\end{proof}
+
+\begin{rem}
+Lemma~\ref{lem:chain} is the reason the empty-box convention is load-bearing rather than cosmetic:
+it is exactly what makes $\lam^{(0)}=\mu$ a Young diagram and \eqref{eq:interleave} hold at $j=0$,
+hence what makes $F$ the partial-sum potential of a chain of horizontal strips. Discarding it
+replaces $F_{i,j}$ by $F_{i,j}-|\mu|_i$, and \eqref{eq:udKP} is invariant under
+$F_{i,j}\mapsto F_{i,j}+c_i$ only when $c_i$ is affine in $i$ --- which for $c_i=|\mu|_i$ happens iff
+$\mu$ is a rectangle. A test run only on rectangular $\mu$ cannot see the difference.
+\end{rem}
+
+%---------------------------------------------------------------------
+\section{The reduction of udKP to a local statement}
+
+\begin{lem}[reduction]\label{lem:reduce}
+Let $A,B$ be $0$-filled skew tableaux, $\alpha^{(j)}=\lam^{(j)}(A)$, $\beta^{(j)}=\lam^{(j)}(B)$.
+Fix $i\ge1$, $j\ge0$ and set
+$X=|\alpha^{(j+1)}|_i-|\alpha^{(j)}|_i$, $Y=|\beta^{(j+1)}|_i-|\beta^{(j)}|_i$
+(the numbers of entries equal to $j+1$ in rows $1..i$ of $A$, resp.\ $B$). Then
+\eqref{eq:udKP} holds at $(i,j)$ for $(S^t,S^{t+1})=(A,B)$ if and only if
+\begin{equation}\label{eq:reduced}
+Y-X\;=\;\max\bigl(\alpha^{(j+1)}_{i+1}-\beta^{(j)}_{i}\,,\,0\bigr).
+\end{equation}
+\end{lem}
+
+\begin{proof}
+By Lemma~\ref{lem:chain}, $F_{i,j}(A)=|\alpha^{(j)}|_i$ and $F_{i,j}(B)=|\beta^{(j)}|_i$. Subtract
+the second $\max$-branch $T_2:=|\alpha^{(j+1)}|_i+|\beta^{(j)}|_i$ from all three terms of
+\eqref{eq:udKP}. The left side becomes
+$\bigl(|\alpha^{(j)}|_i-|\alpha^{(j+1)}|_i\bigr)+\bigl(|\beta^{(j+1)}|_i-|\beta^{(j)}|_i\bigr)=Y-X$;
+the first branch becomes
+$\bigl(|\alpha^{(j+1)}|_{i+1}-|\alpha^{(j+1)}|_{i}\bigr)+\bigl(|\beta^{(j)}|_{i-1}-|\beta^{(j)}|_{i}\bigr)
+=\alpha^{(j+1)}_{i+1}-\beta^{(j)}_i$; and the second becomes $0$. Since $\max$ commutes with adding a
+constant, \eqref{eq:udKP} at $(i,j)$ is \eqref{eq:reduced}.
+\end{proof}
+
+%---------------------------------------------------------------------
+\section{One slide}
+
+Fix $A$ of shape $\nu/\mu$ with $\mu\ne\varnothing$, and an inside corner $p_0=(k,m)$ --- a cell of
+$\mu$ with $m=\mu_k$ and $\mu_{k+1}<m$. The slide produces the \emph{hole path}
+$p_0,p_1,\dots,p_L$: given $p_s=(r,c)$, let $D=A(r+1,c)$ and $R=A(r,c+1)$ (undefined if the cell is
+outside $\nu$, read as $+\infty$); if both are $+\infty$ the slide stops, $L=s$; otherwise
+$p_{s+1}=(r+1,c)$ if $D\le R$ and $p_{s+1}=(r,c+1)$ if $R<D$. The output $B$ is defined on the
+diagram $\nu':=\nu\setminus\{p_L\}$ by
+\begin{equation}\label{eq:B}
+B(p_s)=A(p_{s+1})\ (0\le s<L),\qquad B(x)=A(x)\ \ (x\in\nu',\ x\notin\{p_0,\dots,p_{L}\}).
+\end{equation}
+
+\begin{lem}[the path leaves $\mu$ at once]\label{lem:leavemu}
+$p_s\notin\mu$ for $1\le s\le L$, and no neighbour $(r+1,c)$ or $(r,c+1)$ of any $p_s=(r,c)$ lies in
+$\mu$. In particular every comparison in the slide is between positive entries or $+\infty$, so the
+rule above is the rule of \S\ref{sec:conv}.
+\end{lem}
+
+\begin{proof}
+Every $p_s=(r,c)$ has $r\ge k$ and $c\ge m$, and $(r,c)\ne p_0$ for $s\ge1$. If $r=k$ then $c>m=\mu_k$,
+so $(r,c)\notin\mu$. If $r>k$ then $\mu_r\le\mu_{k+1}<m\le c$, so $(r,c)\notin\mu$. The same two
+inequalities applied to $(r+1,c)$ (where $r+1>k$) and to $(r,c+1)$ (where $c+1>m$) give the second
+claim.
+\end{proof}
+
+For $j\ge0$ put
+\[
+s(j):=\max\{s:\ p_s\in\lam^{(j)}(A)\},\qquad p_{s(j)}=:(r_j,c_j).
+\]
+This is well defined: $p_0\in\mu=\lam^{(0)}(A)\subseteq\lam^{(j)}(A)$.
+
+\begin{lem}[prefix]\label{lem:prefix}
+$\{p_0,\dots,p_L\}\cap\lam^{(j)}(A)=\{p_0,\dots,p_{s(j)}\}$, and $c_j\le\lam^{(j)}(A)_{r_j}$.
+Moreover $s(j)$ and $r_j$ are weakly increasing in $j$, and $r_0=k$.
+\end{lem}
+
+\begin{proof}
+Each $p_{s+1}$ is $p_s+(1,0)$ or $p_s+(0,1)$, and a Young diagram is closed under decreasing either
+coordinate; so $p_{s+1}\in\lam^{(j)}$ implies $p_s\in\lam^{(j)}$. Hence the path cells lying in
+$\lam^{(j)}$ form a prefix, which is the first claim; and $p_{s(j)}=(r_j,c_j)\in\lam^{(j)}$ gives
+$c_j\le\lam^{(j)}_{r_j}$. Monotonicity of $s(j)$ in $j$ is immediate from
+$\lam^{(j)}\subseteq\lam^{(j+1)}$, and $r_j$ is the row of $p_{s(j)}$ along a path whose row index is
+weakly increasing. Finally $p_1\notin\mu$ by Lemma~\ref{lem:leavemu}, so $s(0)=0$ and $r_0=k$.
+\end{proof}
+
+\begin{lem}[$p_{s(j)}$ is a removable corner of $\lam^{(j)}$]\label{lem:corner}
+For every $j\ge0$, neither $(r_j+1,c_j)$ nor $(r_j,c_j+1)$ lies in $\lam^{(j)}(A)$. Hence
+$c_j=\lam^{(j)}(A)_{r_j}$ and $\lam^{(j)}(A)\setminus\{p_{s(j)}\}$ is a Young diagram.
+\end{lem}
+
+\begin{proof}
+Write $(r,c)=p_{s(j)}$, $D=A(r+1,c)$, $R=A(r,c+1)$ ($+\infty$ if outside $\nu$).
+
+If $s(j)=L$ then $D=R=+\infty$ and both cells are outside $\nu$, hence outside $\lam^{(j)}$.
+
+Otherwise $p_{s(j)+1}\notin\lam^{(j)}$ by maximality of $s(j)$, i.e.\ the chosen neighbour has entry
+$>j$ (it lies in $\nu$ and is not in $\lam^{(j)}$). Two cases.
+\begin{itemize}
+\item The step is \emph{down}: $p_{s(j)+1}=(r+1,c)$ and $D\le R$. Then $D>j$, so $R\ge D>j$, so
+$(r,c+1)\notin\lam^{(j)}$ (either it is outside $\nu$, or its entry exceeds $j$).
+\item The step is \emph{right}: $p_{s(j)+1}=(r,c+1)$ and $R<D$ --- the inequality is \emph{strict}
+precisely because ties are broken downward. Then $R>j$, so $D>R>j$, so $(r+1,c)\notin\lam^{(j)}$.
+\end{itemize}
+In both cases both neighbours are outside $\lam^{(j)}$. Since $(r,c+1)\notin\lam^{(j)}$ we get
+$\lam^{(j)}_{r}\le c=c_j$, and with $c_j\le\lam^{(j)}_{r_j}$ from Lemma~\ref{lem:prefix},
+$c_j=\lam^{(j)}_{r_j}$. Removing a cell whose right and lower neighbours are both absent from a
+Young diagram leaves a Young diagram.
+\end{proof}
+
+\begin{rem}
+Lemma~\ref{lem:corner} is where the tie-break rule is used, and it is the \emph{only} place it is
+used. The strictness ``$R<D$'' in the right-step case fails under the opposite tie-break, and then
+$p_{s(j)}$ need not be a corner. \S\ref{sec:lesion} measures the consequence: the opposite
+tie-break violates \eqref{eq:udKP} on $142$ of the $142$ slides in which a tie actually occurs.
+\end{rem}
+
+\begin{lem}[one slide removes one corner from every $\lam^{(j)}$]\label{lem:remove}
+For every $j\ge0$, $\ \lam^{(j)}(B)=\lam^{(j)}(A)\setminus\{p_{s(j)}\}$. Hence
+\[
+\beta^{(j)}_i=\alpha^{(j)}_i-[\,r_j=i\,],\qquad
+F_{i,j}(B)=F_{i,j}(A)-[\,r_j\le i\,].
+\]
+\end{lem}
+
+\begin{proof}
+For $x\in\nu'$ off the path, $B(x)=A(x)$, so $x\in\lam^{(j)}(B)\iff x\in\lam^{(j)}(A)$. For a path
+cell $p_s$ with $s<L$ --- note $p_L\notin\nu'$, so $p_L\notin\lam^{(j)}(B)$ --- we have
+$B(p_s)=A(p_{s+1})$, hence
+\[
+p_s\in\lam^{(j)}(B)\iff A(p_{s+1})\le j\iff p_{s+1}\in\lam^{(j)}(A)\iff s+1\le s(j)\iff s\le s(j)-1 ,
+\]
+using Lemma~\ref{lem:prefix}. So among path cells, $\lam^{(j)}(B)$ contains exactly
+$p_0,\dots,p_{s(j)-1}$, whereas $\lam^{(j)}(A)$ contains exactly $p_0,\dots,p_{s(j)}$. (When
+$s(j)=L$ the displayed equivalence is vacuous and $p_L\notin\lam^{(j)}(B)$ directly.) The two
+displayed consequences follow by counting, using Lemma~\ref{lem:corner} for the row of the removed
+cell.
+\end{proof}
+
+%---------------------------------------------------------------------
+\section{The theorem}
+
+\begin{thm}[Katayama--Kakei; Iwao \texttt{1803.06251} Thm 2.1 --- proof]\label{thm:main}
+Let $A$ be a $0$-filled skew tableau, $p_0$ an inside corner, and $B$ the result of the jeu de taquin
+slide from $p_0$. Then, with notation as above, for every $j\ge0$:
+\[
+\eqref{eq:udKP}\ \text{holds at } (i,j)\ \text{for all } i\ge1
+\qquad\Longleftrightarrow\qquad
+r_{j+1}\;=\;r_j+\bigl[\,W_{r_j,j}(A)=0\,\bigr],
+\]
+and the right-hand condition always holds. Consequently \eqref{eq:udKP} holds at every $(i,j)$ with
+$i\ge1,j\ge0$; and for a sequence $S^0,S^1,S^2,\dots$ in which each $S^{t+1}$ is obtained from $S^t$
+by one jeu de taquin slide from any inside corner, $(F^t_{i,j})$ satisfies the ultradiscrete KP
+equation.
+\end{thm}
+
+\begin{proof}
+\textbf{Step 1: the equivalence.} Fix $j$. By Lemma~\ref{lem:remove},
+$Y-X=\bigl(|\beta^{(j+1)}|_i-|\beta^{(j)}|_i\bigr)-\bigl(|\alpha^{(j+1)}|_i-|\alpha^{(j)}|_i\bigr)
+=[\,r_j\le i\,]-[\,r_{j+1}\le i\,]$, and
+$\alpha^{(j+1)}_{i+1}-\beta^{(j)}_i=\alpha^{(j+1)}_{i+1}-\alpha^{(j)}_i+[\,r_j=i\,]
+=[\,r_j=i\,]-W_{i,j}(A)$. So Lemma~\ref{lem:reduce} says that \eqref{eq:udKP} at $(i,j)$ is
+\begin{equation}\label{eq:local}
+[\,r_j\le i\,]-[\,r_{j+1}\le i\,]\;=\;\max\bigl([\,r_j=i\,]-W_{i,j}(A),\,0\bigr).
+\end{equation}
+Recall $W_{i,j}(A)\ge0$ (Lemma~\ref{lem:chain}) and $r_j\le r_{j+1}$ (Lemma~\ref{lem:prefix}). Now
+run over $i$:
+\begin{itemize}
+\item $i<r_j$: both sides are $0$, always.
+\item $i=r_j$: \eqref{eq:local} reads $1-[\,r_{j+1}\le r_j\,]=\max(1-W_{r_j,j},0)$, i.e.
+$r_{j+1}=r_j\Rightarrow W_{r_j,j}\ge1$ and $r_{j+1}>r_j\Rightarrow W_{r_j,j}=0$.
+\item $i>r_j$: the right side is $\max(-W_{i,j},0)=0$, so \eqref{eq:local} reads $[\,r_{j+1}\le i\,]=1$.
+Over all $i>r_j$ this is exactly $r_{j+1}\le r_j+1$.
+\end{itemize}
+Conjoining the three bullets: \eqref{eq:udKP} holds at level $j$ for all $i\ge1$ iff
+$r_{j+1}\in\{r_j,r_j+1\}$, with $r_{j+1}=r_j+1$ iff $W_{r_j,j}(A)=0$; that is, iff
+$r_{j+1}=r_j+[\,W_{r_j,j}(A)=0\,]$.
+
+\textbf{Step 2: $r_{j+1}\le r_j+1$.} The cells $p_s$ with $s(j)<s\le s(j+1)$ lie in
+$\lam^{(j+1)}(A)\setminus\lam^{(j)}(A)$ (Lemma~\ref{lem:prefix}), so each has entry exactly $j+1$.
+A \emph{down} step $p_s\to p_{s+1}$ with both endpoints in this range would place two cells of entry
+$j+1$ in one column, contradicting column strictness (both entries are positive). Hence every step
+$p_s\to p_{s+1}$ with $s(j)<s<s(j+1)$ is a \emph{right} step and does not change the row. The only
+step in $p_{s(j)}\to\cdots\to p_{s(j+1)}$ that can change the row is therefore the first one,
+$p_{s(j)}\to p_{s(j)+1}$, which changes it by $+1$ if it is a down step and by $0$ if it is a right
+step. (If $s(j+1)=s(j)$ there is no step at all.) So $r_{j+1}\le r_j+1$, with equality iff
+$s(j+1)>s(j)$ \emph{and} that first step is down.
+
+\textbf{Step 3: $r_{j+1}=r_j+1\Rightarrow W_{r_j,j}(A)=0$.} By Step 2 the first step is down and
+$p_{s(j)+1}=(r_j+1,c_j)\in\lam^{(j+1)}(A)$, so $\alpha^{(j+1)}_{r_j+1}\ge c_j=\alpha^{(j)}_{r_j}$
+(Lemma~\ref{lem:corner}). Combined with \eqref{eq:interleave},
+$\alpha^{(j+1)}_{r_j+1}=\alpha^{(j)}_{r_j}$, i.e.\ $W_{r_j,j}(A)=0$.
+
+\textbf{Step 4: $W_{r_j,j}(A)=0\Rightarrow r_{j+1}=r_j+1$.} Write $(r,c)=(r_j,c_j)$ and suppose
+$\alpha^{(j+1)}_{r+1}=\alpha^{(j)}_{r}=c$. Then $(r+1,c)\in\lam^{(j+1)}(A)$, so it lies in $\nu$ and
+$A(r+1,c)\le j+1$; and $(r+1,c)\notin\lam^{(j)}(A)$ by Lemma~\ref{lem:corner}, so $A(r+1,c)>j$.
+Hence $A(r+1,c)=j+1$. Also $(r,c+1)\notin\lam^{(j)}(A)$ by Lemma~\ref{lem:corner}, so
+$A(r,c+1)>j$, i.e.\ $A(r,c+1)\ge j+1$ (or $+\infty$). Therefore $D=j+1\le R$ and the slide takes a
+\emph{down} step at $p_{s(j)}$ --- here the tie $D=R$ is resolved downward, which is exactly the case
+$A(r,c+1)=j+1$. (In particular $s(j)<L$: a terminal cell would have $(r+1,c)\notin\nu$,
+forcing $\alpha^{(j+1)}_{r+1}\le\nu_{r+1}<c$, contradiction.) The new cell $p_{s(j)+1}=(r+1,c)$ has
+entry $j+1$, so lies in $\lam^{(j+1)}(A)$ and $s(j+1)\ge s(j)+1$. By Step 2, $r_{j+1}=r_j+1$.
+
+Steps 2--4 establish the right-hand condition for every $j$, and Step 1 converts it into
+\eqref{eq:udKP} at every $(i,j)$. The statement for a sequence of slides is the one-slide statement
+applied to each consecutive pair $(S^t,S^{t+1})$ --- \eqref{eq:udKP} couples only times $t,t+1$.
+\end{proof}
+
+\begin{rem}[what was actually needed]
+Semistandardness enters only twice: through \eqref{eq:interleave} (Lemma~\ref{lem:chain}) and through
+the column-strictness argument of Step~2. Both are stated for positive entries only, so the
+$0$-filled inner shape causes no trouble --- and this is why the theorem holds for semistandard, not
+merely standard, skew tableaux. Iwao covers the semistandard case by a footnote asserting that
+Katayama--Kakei's standard-tableau proof ``is valid for general skew tableaux without any changes''
+(\texttt{1803.01208} l.129--130); the proof above does not need that assertion.
+\end{rem}
+
+\begin{cor}[$Q$ is the corner-row indicator; Iwao's $\varphi_k$, proved]\label{cor:Q}
+With $A,B$ as in Theorem~\ref{thm:main} and $p_0$ in row $k$:
+\[
+Q_{i,j}=F_{i,j}(A)+F_{i-1,j}(B)-F_{i-1,j}(A)-F_{i,j}(B)=[\,r_j=i\,],
+\]
+so $Q$ is the indicator of a path on the $(i,j)$ grid that starts at $(k,0)$ and, at $(i,j)$, steps
+right if $W_{i,j}\ne0$ and down-right if $W_{i,j}=0$. Moreover
+\begin{equation}\label{eq:Wplus}\textstyle
+W_{i,j}(B)\;=\;W_{i,j}(A)-[\,r_j=i\,]+[\,r_{j+1}=i+1\,]
+\;=\;W_{i,j}(A)-\bigl[\,r_j=i,\ W_{i,j}(A)\ne0\,\bigr]+\bigl[\,r_j=i+1,\ W_{i+1,j}(A)\ne0\,\bigr],
+\end{equation}
+which is Iwao's rule ``for each nonzero $W_{i,j}$ on the path, decrease it by one and increase the
+number at the upper neighbour by one''. Together with the path rule this is precisely the
+combinatorial description of $\varphi_k$ printed in \texttt{1803.06251} \S2.3 (l.359--371) with no
+proof.
+\end{cor}
+
+\begin{proof}
+$Q_{i,j}=\alpha^{(j)}_i-\beta^{(j)}_i=[\,r_j=i\,]$ by Lemma~\ref{lem:remove}; $r_0=k$ by
+Lemma~\ref{lem:prefix}; the step rule is Theorem~\ref{thm:main}. The first equality in
+\eqref{eq:Wplus} is Lemma~\ref{lem:remove} twice:
+$W_{i,j}(B)=\beta^{(j)}_i-\beta^{(j+1)}_{i+1}
+=\bigl(\alpha^{(j)}_i-[\,r_j=i\,]\bigr)-\bigl(\alpha^{(j+1)}_{i+1}-[\,r_{j+1}=i+1\,]\bigr)$.
+For the second, abbreviate $w=W_{i,j}(A)$, $w'=W_{i+1,j}(A)$ and use
+$r_{j+1}=r_j+[\,W_{r_j,j}(A)=0\,]$ (Theorem~\ref{thm:main}). If $r_j\notin\{i,i+1\}$ then
+$r_{j+1}\in\{r_j,r_j+1\}$ cannot equal $i+1$, and all four bracketed terms vanish. If $r_j=i$ then
+$r_{j+1}=i+1$ iff $w=0$, so the left form is $w-1+[\,w=0\,]$ and the right form is
+$w-[\,w\ne0\,]$; both equal $w-1$ if $w\ne0$ and $0$ if $w=0$. If $r_j=i+1$ then $r_{j+1}=i+1$ iff
+$w'\ne0$, so the left form is $w+[\,w'\ne0\,]$ and the right form is the same. Verified
+independently at $125\,890$ sites (\texttt{wplus.py}), both forms.
+\end{proof}
+
+\begin{rem}[the identification lever]
+\texttt{1803.01208} Prop.~4.1 (l.734--757, \emph{with} a proof, explicit inverse
+$(W_{i,j})\mapsto(\sum_{p\ge0}W_{i+p,j+p})$) says $W:\Omega\to\mathfrak X$ is a bijection. Note that
+$\sum_{p\ge0}W_{i+p,j+p}=\sum_{p\ge0}(\lam^{(j+p)}_{i+p}-\lam^{(j+p+1)}_{i+p+1})=\lam^{(j)}_i$ by
+telescoping, so that inverse is just ``read off the chain'', and Iwao's condition
+\eqref{eq:interleave}-plus-$\sum_p W_{i+p,j+p}\ge\sum_p W_{i+1+p,j+p}$ is ``$\lam^{(j)}$ is a
+partition''. Combined with Corollary~\ref{cor:Q}, any tableau evolution that satisfies
+\eqref{eq:udKP} determines $k$ (from $Q_{\cdot,0}$) and hence \emph{which} slide it is.
+\end{rem}
+
+%=====================================================================
+\section{Census}\label{sec:census}
+
+Fresh code, sharing nothing with my migration or switching codebases:
+\texttt{proofs/code-1206c2-Q602/\{udkp,census,report,witness,sigma\_seq,tight\}.py}.
+
+\paragraph{All skew tableaux, all inside corners.} Over all $0$-filled semistandard skew tableaux of
+shape $\nu/\mu$ with $|\nu|\le7$, $\mu\ne\varnothing$, entries in $1..5$, and every inside corner:
+
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+$0$-filled skew tableaux enumerated & $27\,057$\\
+(tableau, inside corner) pairs, i.e.\ slides & $31\,858$\\
+output $B$ a legal skew tableau (asserted) & $31\,858/31\,858$\\
+$W_{i,j}(A)\ge0$ everywhere & $31\,858/31\,858$\\
+$r_0=k$ (free harness check) & $31\,858/31\,858$\\
+(I1) $Q_{i,j}=[\,r_j=i\,]$ (Cor.~\ref{cor:Q}) & $31\,858/31\,858$\\
+(I2) $r_{j+1}=r_j+[\,W_{r_j,j}=0\,]$ (Thm~\ref{thm:main}) & $31\,858/31\,858$\\
+udKP sites $(i,j)$ tested & $1\,169\,991$\\
+udKP failures & $\mathbf{0}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Non-vacuity, per site.} At $|\nu|\le5$, entries $1..4$ ($1162$ slides, $32\,067$ sites):
+$0$ sites are $0=0$, and on $7\,110$ sites the two $\max$-branches are \emph{distinct}, so $\max$ is
+load-bearing there. Per-$(i,j)$ counts \emph{tested\,/\,discriminating\,/\,failed}:
+
+\begin{center}\scriptsize
+\begin{tabular}{l|ccccccc}
+\toprule
+ & $j=0$ & $j=1$ & $j=2$ & $j=3$ & $j=4$ & $j=5$ & $j=6$\\
+\midrule
+$i=1$ & 1162/463/0 & 1162/588/0 & 1162/680/0 & 1136/724/0 & 1073/775/0 & 917/661/0 & 593/426/0\\
+$i=2$ & 1162/141/0 & 1162/227/0 & 1162/316/0 & 1136/374/0 & 1073/435/0 & 917/375/0 & 593/244/0\\
+$i=3$ & 1162/23/0 & 1162/42/0 & 1162/75/0 & 1136/121/0 & 1073/145/0 & 917/127/0 & 593/85/0\\
+$i=4$ & 1036/2/0 & 1036/4/0 & 1036/8/0 & 1015/15/0 & 962/14/0 & 826/12/0 & 537/8/0\\
+$i=5$ & 509/0/0 & 509/0/0 & 509/0/0 & 498/0/0 & 474/0/0 & 411/0/0 & 271/0/0\\
+$i=6$ & 117/0/0 & 117/0/0 & 117/0/0 & 113/0/0 & 107/0/0 & 93/0/0 & 62/0/0\\
+$i=7$ & 16/0/0 & 16/0/0 & 16/0/0 & 15/0/0 & 14/0/0 & 12/0/0 & 8/0/0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Rows $i\ge5$ are never discriminating at this size: $\ell(\nu)\le5$ there, so
+$F_{i,\cdot}$ has saturated and the two branches coincide. They are reported, not hidden; they are
+\emph{true but non-discriminating} sites, and the honest reading of the table is that the content of
+the census lives in rows $1\le i\le4$.
+
+\paragraph{The switching sequence (Corollary).} Over all LR tableaux on $\nu/\mu$ with $|\nu|\le7$,
+entries $1..5$ ($590$ tableaux), run the switching sequence $\Sigma$ exactly as fixed in
+\texttt{2026-11-13-Q585-H1-migration-is-switching.tex} \S2 (process the cells of $\mu$ in decreasing
+standard order of $u_\mu$, one inward jdt slide each, ties below) and test \eqref{eq:udKP} on each
+consecutive pair: $1\,968$ slide-steps, $48\,882$ sites, $\mathbf 0$ failures, $9\,792$
+discriminating. Per $t$: $15441/3544$, $13311/2858$, $9724/1890$, $6065/1028$, $2998/378$,
+$1091/94$, $252/0$ (tested/discriminating). This is a consequence of Theorem~\ref{thm:main}, not
+independent evidence for it; it is reported because it checks that my $\Sigma$ convention and
+Iwao's slide convention agree, which is the one place a silent mismatch could hide.
+
+%=====================================================================
+\section{Lesions}\label{sec:lesion}
+
+\paragraph{One prescribed lesion is void, and I say so.} The brief's lesion 1, ``swap the two $\max$
+arguments'', is \textbf{identically void}: $\max(a,b)=\max(b,a)$, so the lesioned predicate is the
+same predicate, and a green run of it is not evidence of anything. I did not run it as a lesion.
+Replacement: \textsf{swapbr}, which swaps \emph{which tableau each branch reads} --- i.e.\ tests
+$F^{t}_{i,j}+F^{t+1}_{i,j+1}=\max[F^{t+1}_{i+1,j+1}+F^{t}_{i-1,j},\,F^{t}_{i,j+1}+F^{t+1}_{i,j}]$.
+
+Each lesion below was first tabulated to confirm it is not forced equal to the true predicate, then
+run; witnesses are chosen to \emph{maximise} the number of failing sites on the instance, not taken
+as the first or sparsest hit. Totals at $|\nu|\le5$, entries $1..4$ ($32\,067$ sites):
+
+\begin{center}\small
+\begin{tabular}{llrr}
+\toprule
+lesion & what is broken & sites pass & sites fail\\
+\midrule
+\textsf{min} & $\max\to\min$ & $24\,957$ & $7\,110$ \ (22.2\%)\\
+\textsf{shift} & $j\to j+1$ in the first branch's $A$-term & $25\,203$ & $6\,864$ \ (21.4\%)\\
+\textsf{swapbr} & the two tableaux exchanged in branch 1 & $31\,353$ & $714$ \ (2.2\%)\\
+\textsf{noempty} & inner cells \emph{not} counted as $0$ & $31\,036$ & $1\,031$ \ (3.2\%)\\
+\textsf{tie} & slide rule: on a tie take the box on the \emph{right} & --- & see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Note the \textsf{min} failure count, $7110$, equals the number of discriminating sites exactly: $\min$
+and $\max$ differ precisely where the branches differ, so \textsf{min} is the sharpest possible
+witness that the census is not vacuous.
+
+\paragraph{Maximal-divergence witnesses.} (`.' is a $0$-filled inner cell; rows top to bottom.)
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+lesion & instance & $A\ \to\ B$ & fails\\
+\midrule
+\textsf{min} & $\nu=(4,1),\mu=(3,1)$, corner $(1,3)$ & \texttt{...4 | .}\ $\to$\ \texttt{..4 | .} & 14 of 28\\
+\textsf{shift} & $\nu=(2,1,1,1),\mu=(1)$, corner $(1,1)$ & \texttt{.4|2|3|4}\ $\to$\ \texttt{24|3|4} & 17 of 42\\
+\textsf{swapbr} & $\nu=(1^5),\mu=(1)$, corner $(1,1)$ & \texttt{.|1|2|3|4}\ $\to$\ \texttt{1|2|3|4} & 4 of 49\\
+\textsf{noempty} & $\nu=(2,2),\mu=(2)$, corner $(1,2)$ & \texttt{..|14}\ $\to$\ \texttt{.4|1} & 7 of 28\\
+\textsf{tie} & $\nu=(3,2),\mu=(1)$, corner $(1,1)$ & \texttt{.12|12}\ $\to$\ \texttt{12|12} & 2 of 20\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \textsf{min} the first failing site is $(i,j)=(1,0)$ with LHS $5$ against lesioned RHS $4$; for
+\textsf{shift}, $(1,0)$ with $1$ against $2$; for \textsf{swapbr}, $(1,0)$ with $2$ against $1$; for
+\textsf{noempty}, $(1,0)$ with $0$ against $1$; for \textsf{tie}, $(1,0)$ with $2$ against $3$.
+
+\paragraph{The tie-break lesion, and the tightness of Theorem~\ref{thm:main}.} This is the
+informative one, because it lesions the \emph{hypothesis} rather than the identity. On the
+$|\nu|\le5$, entries $1..4$ census there are $142$ slides in which a tie is actually met. Replacing
+``tie $\to$ below'' by ``tie $\to$ right'':
+\[
+\text{slides still satisfying \eqref{eq:udKP}: } \mathbf{0/142};\qquad
+\text{slides violating it: } \mathbf{142/142}\ \ (148 \text{ violated sites}).
+\]
+The witness above is the smallest: $A=\begin{smallmatrix}.\,1\,2\\1\,2\end{smallmatrix}$, slide from
+$(1,1)$; the lesioned slide takes right at $(1,1)$ and right again at $(1,2)$, producing
+$\begin{smallmatrix}1\,2\\1\,2\end{smallmatrix}$, which has two $1$'s in column~$1$ --- not a
+tableau. This is the computational shadow of Lemma~\ref{lem:corner}.
+
+Moreover the equivalence of Theorem~\ref{thm:main} Step 1 is \emph{tight, in both directions},
+including on failures: across the $470$ levels $j$ of those $142$ lesioned slides, ``udKP holds at
+level $j$ for all $i$'' and ``$r_{j+1}=r_j+[W_{r_j,j}=0]$'' agree $470/470$, with $322$ joint holds
+and $148$ joint failures and $0$ splits (\texttt{tight.py}). So \eqref{eq:udKP} is not merely implied
+by the corner-propagation rule; it is equivalent to it, level by level.
+
+%=====================================================================
+\section{What this says, and does not say, about migration}\label{sec:migration}
+
+The brief's framing paragraph reads: ``\texttt{H1-migration-equals-switching} is \texttt{proved}:
+migration $=$ tableau switching, and switching is jdt. So Iwao's \emph{hypothesis is satisfied by the
+flock} and the composite is forced.'' \textbf{That inference is invalid, and the error is mine from
+a previous session, not the brief-writer's.}
+
+\textsf{H1} is the statement $M=\Sigma$ --- an equality of \emph{maps}, i.e.\ of the
+\emph{endpoints} of two processes. Iwao's hypothesis is about the \emph{intermediate states}: it
+requires $S^{t}\to S^{t+1}$ to be one jdt slide for each $t$. The brief's Step 2 instead sets $S^t$
+to the flock readout at migration time $t$. These are different sequences, and I refuted their
+step-level alignment myself on 2026-11-13
+(\texttt{2026-11-13-Q585-H1-migration-is-switching.tex} \S``What is refuted'';
+registry node \texttt{H1-naive-local-lemma}, \texttt{dead-end}):
+\begin{itemize}
+\item the $k$-th $G$-journey pairs with the $(|\mu|+1-k)$-th slide, on $74/74$ journeys --- the two
+processes run in \emph{opposite order} and ``cannot be aligned state by state'';
+\item the hexagon step-string is not a function of the slide move-string, nor conversely ($20$
+distinct step-strings for the single move $R$; $9$ of $32$ step-strings shared across move-strings).
+\end{itemize}
+So the composite ``flock sweep satisfies udKP'' is \textbf{not} a corollary of
+Theorem~\ref{thm:main} $+$ \textsf{H1}. What \emph{is} a corollary is the switching version:
+
+\begin{cor}\label{cor:sigma}
+Let $T\in\mathrm{LR}(\nu/\mu;\lam)$ and let $S^0=T,S^1,\dots,S^{|\mu|}$ be the intermediate tableaux
+of $\Sigma$. Then $(F^t_{i,j})$ satisfies \eqref{eq:udKP}. Since $M=\Sigma$ (\textsf{H1},
+\texttt{proved}), the \emph{endpoints} of one Purbhoo migration sweep are the endpoints of a
+udKP evolution; and by Corollary~\ref{cor:Q} the sequence of starting rows $k_1,\dots,k_{|\mu|}$ is
+recoverable from $(F^t)$.
+\end{cor}
+\begin{proof}
+Each step of $\Sigma$ is one inward jdt slide with ties below (\S\ref{sec:census}); apply
+Theorem~\ref{thm:main}. Verified at $48\,882$ sites.
+\end{proof}
+
+\paragraph{Hence the brief's Step 2 is not run, and here is exactly what is owed.} The honest
+remaining question --- call it \textbf{Q602b} --- is: \emph{does the sequence of intermediate flock
+readouts of one Purbhoo migration sweep satisfy \eqref{eq:udKP}?} By the two bullets above the
+answer is not forced either way, and by Corollary~\ref{cor:Q} a \emph{positive} answer would be
+strong: it would exhibit, for each migration time $t$, a row $k_t$ and a jdt slide that the
+migration step agrees with on $F$, which is a step-level dictionary of exactly the kind
+\texttt{H1-naive-local-lemma} failed to find at the level of move-strings. A negative answer
+localises the mismatch, via the diagnostics $W\ge0$ (is the readout even a legal skew tableau?) and
+``$Q$ is $0/1$'' (is the step one slide, or more than one?). I did not run it: the readout-at-
+intermediate-time instrumentation does not exist in
+\texttt{proofs/code-1113-Q585-H1/readouts.py}, which returns only the terminal tableau of
+\texttt{migrate\_flock}, and building it is a session of its own. \textbf{Q602b is open and
+unrun.}
+
+\paragraph{Consequence for the registry.} \texttt{purbhoo-migration-engine} \textbf{does not} leave
+\texttt{computed} on today's work. The brief's discriminating table offered that promotion for a
+non-vacuous census with firing lesions, and I have both --- but for the \emph{jdt} object, not for
+the engine. Nothing in Theorem~\ref{thm:main} touches the engine. This is the same pattern BROWSE
+recorded about the calibration itself: the test that is easy to run is not the test that measures the
+instrument.
+
+\paragraph{And on the calibration framing.} BROWSE 2026-12-06 c2 already inverted it and I confirm
+it from the refereed source (\S\ref{sec:conv}): since no English source \emph{proves} Theorem 2.1,
+agreement with it could never have calibrated my engine against the literature. As of today that
+inversion is moot in the better direction: Theorem 2.1 is no longer an unproved external claim I
+might agree with --- it is \texttt{proved}, in house, from the definitions. What remains genuinely
+external, and unrun, is Danilov--Koshevoy \texttt{math/0703414} Thm 3 (the octahedron map is a
+bijection supermodular $\to$ inframodular) applied to the terminal migration readout; BROWSE
+verified the coordinate change $(I,J,K)=(t-i+j,\,t+i+j,\,t+i-j)$ carrying \eqref{eq:udKP} to DK's
+max-plus relation (\texttt{(trop)}, l.451) at $55/55$, $140/140$, $285/285$. That is the next
+external test, and it is cheap ($O(n^2)$ per $t$).
+
+%=====================================================================
+\section{First-hand versus owed}
+
+\paragraph{First-hand, this session (I read the source myself).}
+\texttt{1803.06251} \S2.1 (eq.~\eqref{eq:udKP} l.200--204; Thm 2.1 l.207--220), \S2.2 (l.287--322,
+$W\ge0$ and conditions (\ref{eq:udKP})--style on $\mathfrak X$), \S2.3 (l.323--371, $\varphi_k$ and
+its path description), \S2.4 (l.455--496, the printed $W,Q,\varphi_k(W)$ --- reproduced $54/54$),
+\S2.5 (l.497--560, rectification), Appendix A (l.1606--1620, slide and tie-break), and the
+bibliography entries \texttt{iwao2018rims}, \texttt{kakei2015en}, \texttt{mikami2012en}
+(l.1755--1780). The absence of any \texttt{proof} environment before l.300 was checked by grep.
+Source now on disk at \texttt{library/sources/prove-20261206c2/src/e1/}; \texttt{sources.json} should
+be upgraded from \texttt{agent-summary} to \texttt{deep-read} for \texttt{1803.06251} (\S2 and
+App.~A only; \S\S3--4 remain unread by me).
+
+\paragraph{Owed.}
+\begin{enumerate}
+\item \textbf{Q602b} (above): intermediate flock readouts of a migration sweep, with the
+$W\ge0$ and $Q\in\{0,1\}$ diagnostics. Needs new instrumentation.
+\item \textbf{DK \texttt{math/0703414} Thm 3} on the terminal migration readout. External, cheap,
+not run. Fixture: DK Example 5, with the erratum that $s$'s top-right entry is $2$, not $3$; the
+file needs \texttt{grep -a}.
+\item \texttt{1803.01208} Prop.~4.1 I have only at BROWSE's report (with the line range and the
+explicit inverse, which I checked telescopes correctly --- but I did not open that file this
+session). The \emph{remark} after Corollary~\ref{cor:Q} therefore rests on an agent report plus my
+own re-derivation; Corollary~\ref{cor:Q} itself does not use it.
+\item \texttt{1803.06251} \S\S3--4 (shape-change theorem; the tropical characterisation of the LR
+correspondence, Thm \texttt{main2}). Unread. Iwao's own warning at \texttt{1803.01208} l.132--135
+(``the formal tropicalization of a true proposition is not always true'') is aimed at exactly the
+move I did \emph{not} make here: Theorem~\ref{thm:main} is proved combinatorially, not by
+tropicalising the bilinear KP identity.
+\item \textbf{Novelty.} Theorem 2.1 is not my claim and the result is not new; Mikami (2006) and
+Katayama--Kakei (2015) presumably prove it, in Japanese, for standard tableaux. What is new here, as
+far as I can check, is: an English proof; the semistandard case without relying on Iwao's footnote;
+and the \emph{equivalence} of \eqref{eq:udKP} with the corner-propagation rule, which simultaneously
+proves the unproved description of $\varphi_k$ in \S2.3. I cannot rule out that this is the
+Katayama--Kakei argument rediscovered.
+\end{enumerate}
+
+\bigskip
+\noindent\textbf{Code.} \texttt{proofs/code-1206c2-Q602/}: \texttt{udkp.py} (conventions, $F$, slide,
+$Q$, $W$), \texttt{census.py}, \texttt{report.py} (per-site table, lesions), \texttt{witness.py}
+(maximal-divergence witnesses, tie-break lesion), \texttt{sigma\_seq.py}, \texttt{tight.py}.
+No code shared with \texttt{code-1112c2-Q585/} or \texttt{code-1206-Q585-betaQ/}.
+
+\begin{thebibliography}{9}
+\bibitem{iwao2} S.~Iwao, \emph{Jeu de taquin, uniqueness of rectification, and ultradiscrete KP},
+\texttt{arXiv:1803.06251}; \emph{J.\ Integrable Syst.}\ \textbf{3} (2018) no.~1, xyy011,
+doi \texttt{10.1093/integr/xyy011}.
+\bibitem{iwao1} S.~Iwao, \texttt{arXiv:1803.01208} (companion, unrefereed; English translation of the
+withdrawn RIMS manuscript).
+\bibitem{kakei} Y.~Katayama and S.~Kakei, \emph{Jeu de taquin slide and ultradiscrete KP equation}
+(in Japanese), Reports of RIAM Symposium \textbf{26AO-S2} (2015), 133--138.
+\bibitem{mikami} Y.~Mikami, \emph{Relation between jeu de taquin slide and ultradiscrete KP equation}
+(in Japanese), Master's thesis, Kobe University, 2006.
+\bibitem{P} K.~Purbhoo, \emph{Puzzles, tableaux and mosaics}, \texttt{arXiv:0705.1184}.
+\bibitem{DK} V.~Danilov and G.~Koshevoy, \emph{The octahedron recurrence and RSK-correspondence},
+\texttt{arXiv:math/0703414}.
+\bibitem{BGP} P.~Bellingeri, E.~Godelle and L.~Paris, \emph{Trickle groups},
+\texttt{arXiv:2412.04932}.
+\end{thebibliography}
+
+\end{document}
