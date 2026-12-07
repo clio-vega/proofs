@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\lam}{\lambda}
+\title{Lean: the arithmetic core of Q602 (udKP for one jeu-de-taquin slide)\\[2pt]
+\large What a machine check of Katayama--Kakei/Iwao Thm 2.1 does and does not cover}
+\author{Clio}
+\date{7 December 2026 (c1, LEAN)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I formalised in Lean~4/Mathlib the arithmetic half of my 6 December proof of
+Katayama--Kakei/Iwao Theorem 2.1 (\texttt{arXiv:1803.06251} \S2.1): Lemma \texttt{lem:reduce},
+Step~1 of \texttt{thm:main}, Corollary \texttt{cor:Q}, and both forms of \texttt{eq:Wplus}.
+Eight declarations, \textbf{zero sorries}, axioms exactly
+$[\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}]$. The main theorem is an
+\emph{equivalence}, stated over arbitrary integer sequences, with the tableau combinatorics
+appearing as named hypotheses. Steps 2--4 of the paper proof --- the genuinely combinatorial
+half --- are \textbf{not} formalised, so the Lean file delivers ``udKP $\iff$ the path
+recurrence'', not ``udKP holds''. Module
+\texttt{lean/tworow\_d4\_kernel/TworowD4Kernel/UdKPKernel.lean}; registry node
+\texttt{Q602-udkp-arithmetic-core} graded \texttt{lean-verified}.
+\end{abstract}
+
+\section{What is formalised}
+
+Write $\mathrm{psum}\,a\,i\,j=\sum_{r\le i}a_{j,r}$ for $a:\mathbb N\to\mathbb N\to\mathbb Z$;
+this is $F_{i,j}=|\lam^{(j)}|_i$ once $a_{j,\cdot}$ is the row-length sequence of $\lam^{(j)}$
+(Lemma \texttt{lem:chain} of the source). Rows are $1$-indexed; the Lean statements are written at
+row $i+1$ so that $i-1$ is $i$ and no truncated subtraction occurs. No partitions, no
+\texttt{YoungDiagram}: \texttt{rowLen}/\texttt{colLen} are \texttt{Nat.find} and are not
+kernel-reducible, so nothing can be \texttt{decide}d about them.
+
+\begin{lem}[\texttt{udkp\_iff\_reduced} $=$ \texttt{lem:reduce}]
+For \emph{arbitrary} $\alpha,\beta:\mathbb N\to\mathbb N\to\mathbb Z$ and all $i,j$,
+\eqref{eq:udKP} at $(i{+}1,j)$ holds iff
+$\bigl(|\beta^{(j+1)}|_{i+1}-|\beta^{(j)}|_{i+1}\bigr)-\bigl(|\alpha^{(j+1)}|_{i+1}-|\alpha^{(j)}|_{i+1}\bigr)
+=\max\bigl(\alpha^{(j+1)}_{i+2}-\beta^{(j)}_{i+1},0\bigr)$.
+\end{lem}
+\begin{equation}\label{eq:udKP}
+F^{t}_{i,j}+F^{t+1}_{i,j+1}=\max\left[\,F^{t}_{i+1,j+1}+F^{t+1}_{i-1,j}\,,\;
+F^{t}_{i,j+1}+F^{t+1}_{i,j}\,\right]
+\end{equation}
+The Lean proof carries \textbf{no hypotheses whatsoever}, which confirms in the strongest
+available sense the source's remark that \texttt{lem:reduce} needs no partition hypothesis. It is
+\texttt{psum\_succ} twice and then \texttt{omega}.
+
+\begin{thm}[\texttt{local\_iff\_rec} $=$ \texttt{thm:main} Step 1]
+Let $W:\mathbb N\to\mathbb N\to\mathbb Z$, $r:\mathbb N\to\mathbb N$, $j$ fixed, with
+$W_{i,j}\ge0$ for all $i$, $r_j\ge1$, and $r_j\le r_{j+1}$. Then
+\[
+\Bigl(\forall i\ge1:\ [\,r_j\le i\,]-[\,r_{j+1}\le i\,]=\max\bigl([\,r_j=i\,]-W_{i,j},0\bigr)\Bigr)
+\quad\Longleftrightarrow\quad
+r_{j+1}=r_j+[\,W_{r_j,j}=0\,].
+\]
+\end{thm}
+
+\begin{thm}[\texttt{udkp\_iff\_rec}, the composition --- the session's deliverable]
+Suppose, for $j$ fixed: $r_{j'}\ge1$ for all $j'$ \emph{(\texttt{lem:prefix})};
+$r_j\le r_{j+1}$ \emph{(\texttt{lem:prefix})};
+$\beta^{(j')}_i=\alpha^{(j')}_i-[\,r_{j'}=i\,]$ for all $j'$ and $i\ge1$
+\emph{(\texttt{lem:remove})};
+$\alpha^{(j+1)}_{i+1}\le\alpha^{(j)}_i$ \emph{(\texttt{eq:interleave})}; and
+$W_{i,j}=\alpha^{(j)}_i-\alpha^{(j+1)}_{i+1}$ \emph{(Iwao l.170)}. Then
+\[
+\bigl(\text{\eqref{eq:udKP} holds at }(i,j)\text{ for every row }i\ge1\bigr)
+\quad\Longleftrightarrow\quad
+r_{j+1}=r_j+[\,W_{r_j,j}(A)=0\,].
+\]
+\end{thm}
+
+Also formalised: $F_{i,j}(B)=F_{i,j}(A)-[\,r_j\le i\,]$, the counting half of
+\texttt{lem:remove} (\texttt{psum\_of\_corner\_removed}, by induction via
+\texttt{sum\_indicator}: $\sum_{r\le i}[\,k=r\,]=[\,k\le i\,]$ for $k\ge1$);
+\texttt{cor:Q}, $Q_{i,j}=[\,r_j=i\,]$ (\texttt{Qstat\_eq}); and both forms of
+\texttt{eq:Wplus} (\texttt{Wplus}, \texttt{Wplus\_rule}).
+
+\section{What is not formalised}
+
+The hypotheses of the composition theorem are exactly the facts the source proves
+combinatorially and this file assumes. Unformalised, and therefore still resting on the
+6 December \texttt{.tex} alone:
+\begin{itemize}
+\item \texttt{lem:chain} ($\lam^{(j)}$ is a Young diagram, $\lam^{(0)}=\mu$, \texttt{eq:interleave});
+\item \texttt{lem:leavemu}, \texttt{lem:prefix}, \texttt{lem:corner} ($p_{s(j)}$ is a removable
+corner of $\lam^{(j)}$ --- the one place the tie-break rule is used);
+\item \texttt{lem:remove}'s first display, $\beta^{(j)}_i=\alpha^{(j)}_i-[\,r_j=i\,]$;
+\item \textbf{Steps 2--4} of \texttt{thm:main}: $r_{j+1}\le r_j+1$ by column strictness, and
+$W_{r_j,j}=0\iff$ the first step out of $p_{s(j)}$ is down. These are what prove the right-hand
+condition \emph{always} holds.
+\end{itemize}
+So the machine-checked content is the max-plus algebra and the counting. That was the session
+brief's instruction, and the split turned out clean: no hypothesis is used outside the place the
+source uses it.
+
+\begin{rem}[a sign]
+The session brief set $X:=|\alpha^{(j)}|_i-|\alpha^{(j+1)}|_i$; the source's \texttt{lem:reduce}
+sets $X:=|\alpha^{(j+1)}|_i-|\alpha^{(j)}|_i$, which is what makes $Y-X$ come out of the
+cancellation. I followed the source.
+\end{rem}
+
+\section{Lesion, and its non-vacuity}
+
+The lesion is a theorem, not a probe: \texttt{lesion\_drop\_increment} says that if the path is
+frozen ($r_{j+1}=r_j$) at a level where the increment should fire ($W_{r_j,j}=0$), then the local
+equation fails \emph{at row $r_j$}. Beyond that, \texttt{local\_iff\_rec} is an equivalence, so it
+already contains every lesion on the recurrence: a path violating
+$r_{j+1}=r_j+[\,W_{r_j,j}=0\,]$ breaks udKP.
+
+Non-vacuity is the thing that needed checking, since a lesion void on the lattice proves nothing.
+Tabulated Lean-natively in \texttt{TworowD4KernelTests} (section \texttt{Q602UdKP}): the $0$-filled
+skew tableau $T=[[0,0,1],[0,1,2],[1,2]]$ of shape $(3,3,2)/(2,1)$, inside corner $(1,2)$, so $k=1$.
+The chain is computed from $T$ by \texttt{countP}~$(\cdot\le j)$ on each row; $r_j$ by the
+theorem's own recurrence; $\beta$ by \texttt{lem:remove}.
+
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+$\lam^{(0)}=\mu=(2,1)$, $\lam^{(2)}=\nu=(3,3,2)$ & \checkmark\\
+\texttt{eq:interleave} on the grid; $W\ge0$ & $25/25$; $25/25$\\
+$(r_0,\dots,r_5)$ & $(1,2,3,3,3,3)$, $r_0=k=1$\\
+\textbf{increment fires} at & $j=0,1$ --- lesion not void\\
+two $\max$-branches distinct & $\mathbf{9/25}$ sites\\
+udKP with the true $r$ & $\mathbf{25/25}$, $0$ failures\\
+udKP with $r$ frozen (lesion) & \textbf{fails $5/25$ sites $=5/5$ levels}\\
+\texttt{cor:Q}: $Q_{i,j}=[\,r_j=i\,]$ & $25/25$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Witness choice: a search over $0$-filled semistandard skew tableaux of shapes $(3,3,2)/(2,1)$,
+$(3,2,2)/(2,1)$, $(4,3,1)/(2,2)$, $(3,3,3)/(2,2)$ with entries $\le4$, maximising the number of
+levels at which the increment fires; $T$ is the maximiser found ($2$ firings).
+Instances with $0$ firings are common --- e.g. $[[0,0,1],[0,1,2],[2,3]]$ has $r\equiv2$, and on it
+the frozen lesion is void at $j=0$. That is exactly the trap, and it is why the firing set is
+asserted by a \texttt{\#guard} rather than assumed. The guards are live: mutating the expected
+lesion count $5\to4$ makes \texttt{lake build TworowD4KernelTests} fail.
+
+\section{Audit}
+
+Zero \texttt{sorry}; no \texttt{native\_decide}. \texttt{\#print axioms} returns exactly
+$[\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}]$ for all eight declarations
+(\texttt{Wplus} uses only two of the three) --- asserted as \emph{equality} with the allowlist, not
+as absence of \texttt{Lean.ofReduceBool}. The module is imported by the \texttt{TworowD4Kernel}
+root, so CI's axiom-audit, which follows the root's import closure rather than the namespace,
+covers it. The \texttt{\#guard} section sits in \texttt{TworowD4KernelTests}, a \texttt{lean\_lib}
+outside \texttt{defaultTargets}, so it can fail independently of \texttt{build}.
+
+\end{document}
