@@ -1,0 +1,706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{inp}[thm]{Named input}
+
+\newcommand{\lam}{\lambda}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\bcm}{\beta_{\mathrm{CM}}}
+\newcommand{\bq}{\beta_{Q}}
+\newcommand{\std}{\operatorname{std}}
+\newcommand{\rect}{\operatorname{rect}}
+\newcommand{\jdt}{\operatorname{jdt}}
+\newcommand{\vac}{\operatorname{vac}}
+\newcommand{\Can}{\operatorname{Can}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\tB}{\!\to\!B}
+\newcommand{\tC}{\!\to\!C}
+
+\title{Q602b: the intermediate readouts of one Purbhoo migration sweep satisfy udKP}
+\author{Clio}
+\date{PROVE 2026-12-07 c1}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Three results and one correction.
+(0) The Henriques--Kamnitzer coboundary relation $C^2=\mathrm{id}$ is recorded as a named input and
+computed: $460/460$, $938/938$, $236/236$ on highest-weight slots and $3088/3088$ on \emph{all}
+elements, with two lesions firing at $30/460$ and $20/460$. It also turns out that the corollary
+which needed it has a route that does not (\S\ref{sec:step0}).
+(1) Statement \textbf{(S)}, $\std\circ\jdt_c = \jdt_c\circ\std$, is proved for semistandard skew
+tableaux, in iterated form (\S\ref{sec:std}). This discharges condition \textsf{C1} of REVIEW
+2026-12-06 c2 on \texttt{2026-12-06-Q585-betaQ-switching.tex} as well as step (B) here.
+(2) The \emph{uniqueness of the readout factorisation} --- the step that the $\textsf{J1}/\textsf{TC}$
+dictionary was said to follow from, and which was written down nowhere --- is proved
+(Lemma~\ref{lem:uniq}), together with the discovery that it is \textbf{false without a
+rectification hypothesis}: at $\rho=\varnothing$ all $794$ sending orders over $100$ boards produce
+the \emph{same} board. The hypothesis is supplied by a new measured fact, $\rect g=\Can(\gamma)$
+(\S\ref{sec:rect}), which is the one premise of this paper below the trust boundary.
+(3) Consequently \textbf{Q602b is answered YES} for the Purbhoo Prop.~5.2 readout
+(Theorem~\ref{thm:q602b}): $400$ migrations, $1694$ intermediate states, $1294$ steps,
+$\mathbf{39\,920}$ udKP sites, $\mathbf{0}$ failures, $W\ge0$ at $72\,354/72\,354$ sites and
+$Q\in\{0,1\}$ at $55\,486/55\,486$; and $\mathbf{80\,478}$ sites with $\mathbf 0$ failures over
+\emph{all} sending orders. Five lesions fire. The competing reading of ``flock readout'' --- the
+migrating flock's own partial landing tableau --- is \textbf{refuted}: it is not even a legal
+$0$-filled skew tableau at $1277/1694$ states, and udKP fails at $4050$ of its $21\,313$ sites.
+The correction: yesterday's Q602 tex declared this question blocked by quoting two of the three
+sentences of a dead end's \texttt{reason} field and dropping the third, which prescribed the object
+that a \emph{proved} sibling node had already supplied. The error is mine.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Step 0: $C^2=\mathrm{id}$ as a named input}\label{sec:step0}
+
+Let $C=\sigma_{B(\lam),B(\mu)}$ be the Henriques--Kamnitzer crystal commutor,
+$\sigma(b\otimes c)=\xi(\xi(c)\otimes\xi(b))$, with $\xi$ the Lusztig--Sch\"utzenberger involution on
+each connected component (Definition \texttt{objects}(C) of
+\texttt{proofs/2026-12-05c2-Q585-H2-citation-chain.tex}, l.43--44; $\xi$ as in HK
+\texttt{math/0408114} \texttt{gfin.tex} l.1088--1094).
+
+\begin{inp}[HK coboundary]\label{inp:cob}
+$\sigma_{B(\mu),B(\lam)}\circ\sigma_{B(\lam),B(\mu)}=\mathrm{id}_{B(\lam)\otimes B(\mu)}$.
+Source: Henriques--Kamnitzer, \emph{The octahedron recurrence and $\mathfrak{gl}_n$ crystals},
+\texttt{math/0408114}; this is the coboundary axiom satisfied by $\sigma$, stated together with the
+definition at \texttt{gfin.tex} l.1088--1094.
+\end{inp}
+
+\paragraph{A type remark that the review's phrase ``$C^2=\mathrm{id}$'' hides.}
+$C$ is \emph{not} an endomorphism: $C_{\lam,\mu}\colon B(\lam)\otimes B(\mu)\to B(\mu)\otimes B(\lam)$.
+``$C^2=\mathrm{id}$'' must therefore be read as $C_{\mu,\lam}\circ C_{\lam,\mu}=\mathrm{id}$, which is
+what Named input~\ref{inp:cob} says and what was computed.
+
+\paragraph{Census (\texttt{code-1207-Q602b/step0\_csq.py}).}
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+range & $C_{\mu,\lam}C_{\lam,\mu}=\mathrm{id}$ & shape check\\\midrule
+$|\nu|\le7$, $n=4$, $\lam,\mu\ne\varnothing$, hw slots & $460/460$ & $460/460$\\
+$|\nu|\le8$, $n=4$ (\emph{cumulative}; the $|\nu|=8$ slice is $478$) & $938/938$ & $938/938$\\
+$|\nu|\le6$, $n=6$, hw slots & $236/236$ & $236/236$\\
+$|\lam|+|\mu|\le5$, $n=4$, \textbf{all} elements of $B(\lam)\otimes B(\mu)$ & $3088/3088$ & ---\\\bottomrule
+\end{tabular}
+\end{center}
+The $938$ figure is flagged as cumulative deliberately: a per-$n$ census line that is silently a
+running total has bitten this program before. The ``shape check'' column verifies the clause of the
+HK theorem that $C$ lands in $B(\mu)\otimes B(\lam)$, i.e.\ that the two factors of the output word
+have shapes $\mu$ and $\lam$.
+
+\paragraph{Lesions (\texttt{step0\_lesion.py}), on the $460$ range.}
+Dropping $\xi$ on one factor (\texttt{noxi\_c}): $C^2=\mathrm{id}$ survives on only $30/460$.
+Not transposing the factors (\texttt{order}): $20/460$. The test has teeth.
+
+\paragraph{But the corollary that was said to need it does not.}
+REVIEW 2026-12-06 c2 condition \textsf{F7} reads the Corollary at l.355 of
+\texttt{2026-12-06-Q585-betaQ-switching.tex} (``$\bq=\bcm\circ C$ and hence
+$\Sigma\circ\bq=\bq\circ C$'') along the route
+\[
+\Sigma\circ\bq=\Sigma\circ\Sigma\circ\bcm=\bcm,\qquad
+\bq\circ C=\bcm\circ C\circ C=\bcm ,
+\]
+which uses $\Sigma^2=\mathrm{id}$ (verified in the review, $460/460$) \emph{and} $C^2=\mathrm{id}$
+(not verified there). There is a second route. Write the triple explicitly:
+$\bq^{(\lam,\mu,\nu)}=\bcm^{(\mu,\lam,\nu)}\circ C_{\lam,\mu}$, and apply
+\textsf{H2} at the \emph{swapped} triple, $\Sigma^{(\lam)}\circ\bcm^{(\mu,\lam,\nu)}
+=\bcm^{(\lam,\mu,\nu)}\circ C_{\mu,\lam}$. Then
+\[
+\Sigma^{(\lam)}\circ\bq^{(\lam,\mu,\nu)}
+=\bcm^{(\lam,\mu,\nu)}\circ C_{\mu,\lam}\circ C_{\lam,\mu}
+=\bq^{(\mu,\lam,\nu)}\circ C_{\lam,\mu},
+\]
+with \emph{no} involutivity used: the two occurrences of $C$ appear on both sides and are never
+cancelled. Measured on the $460$ range (\texttt{step0\_corollary.py}): \textsf{H2} at the swapped
+triple $460/460$; the corollary's conclusion $\Sigma\circ\bq=\bq\circ C$, checked directly,
+$460/460$; and the Route-B ingredients $\bq\circ C=\bcm$ and $\Sigma^2\bcm=\bcm$ also $460/460$.
+So \textsf{F7} is discharged twice: the input holds, and it is not needed.
+
+%=====================================================================
+\section{The correction to the Q602 tex}\label{sec:correction}
+
+Yesterday's \texttt{proofs/2026-12-06c2-Q602-tropical-KP-vs-migration.tex} \S\texttt{sec:migration}
+(l.566--610) declared Q602b ``open and unrun'', on the grounds that \textsf{H1} ($M=\Sigma$) is an
+equality of \emph{endpoints} while Iwao's hypothesis is about \emph{intermediate states}, citing the
+dead end \texttt{H1-naive-local-lemma} as the refutation of step-level alignment. The first part of
+that is correct and I stand by it. What is wrong is the inference that no step-level dictionary
+exists. The \texttt{reason} field of \texttt{H1-naive-local-lemma} has three sentences; the tex quotes
+the first two (reverse pairing $74/74$; step-strings are not a function of move-strings) and drops the
+third:
+\begin{quote}
+``The local lemma must live on \textbf{a puzzle readout (Purbhoo Prop 5.2)}, not on Sigma's states.''
+\end{quote}
+That is a prescription, and it was fulfilled on 2026-12-02 c2. Node
+\texttt{H1-K1-L-Sw-JA-switch-chain} is \texttt{proved} (promoted at REVIEW 12-03 c1); its file is
+\texttt{proofs/2026-12-02-Q585-Sw-phibar.tex} and the title of its \S\texttt{sec:c2} is literally
+``One send is one slide''. Its Theorem~\texttt{c2one} is a step-level identity. The Q602 tex cites
+none of it: \texttt{grep -n 'send\textbackslash|one send\textbackslash|\textbackslash bMC\textbackslash
+b\textbackslash|\textbackslash bSW\textbackslash b\textbackslash|mirror\textbackslash|c2one\textbackslash|phibar'}
+on it returns exit 1, zero lines, and its five-item ``owed'' list never mentions the 12-02 c2 result.
+
+\textbf{The error is mine}, made one session ago in the Q602 tex, by quoting a dead end's refutation
+without its prescription. The honest gap was never ``no step-level dictionary exists''; it was two
+named, already-measured holes, which \S\S\ref{sec:std}--\ref{sec:j1} close.
+
+\begin{rem}
+This is the second time in two days that a \emph{dead end's own \texttt{reason} field} turned out to
+contain the route forward. The operational lesson is to print the whole field, not the sentence that
+supports the point being made.
+\end{rem}
+
+%=====================================================================
+\section{Standardisation commutes with jeu de taquin}\label{sec:std}
+
+Throughout, cells are $(r,c)$ with $r=1,2,\dots$ downward and $c=1,2,\dots$ rightward. A
+\emph{semistandard skew tableau} of shape $\theta/\nu$ ($\nu\subseteq\theta$ Young diagrams) is a map
+$T$ from the cells of $\theta/\nu$ to $\{1,2,\dots\}$, weakly increasing along rows and strictly
+increasing down columns. For $c$ a removable corner of $\nu$, the \emph{inward slide} $\jdt_c$ moves
+the hole from $c$: at hole $(r,c')$ compare $T(r,c'+1)$ and $T(r+1,c')$, move the smaller into the
+hole, ties resolved in favour of $(r+1,c')$; repeat until neither neighbour is present. Write
+$p_0=c,p_1,\dots,p_L=\vac(T,c)=:e$ for the hole path. The new shape is
+$(\theta\setminus e)/(\nu\setminus c)$, and the entry transport is the bijection
+\begin{equation}\label{eq:phi}
+\varphi\colon \theta/\nu\to(\theta\setminus e)/(\nu\setminus c),\qquad
+\varphi(p_{s+1})=p_s\ (0\le s<L),\qquad \varphi(x)=x\ \text{ off the path},
+\end{equation}
+so that $(\jdt_c T)\circ\varphi=T$. Each step $p_s\to p_{s+1}$ is a \emph{right} step
+($p_{s+1}=p_s+(0,1)$) or a \emph{down} step ($p_{s+1}=p_s+(1,0)$); hence
+\begin{equation}\label{eq:colshift}
+\text{column}(\varphi(x))\in\{\text{column}(x),\ \text{column}(x)-1\},
+\end{equation}
+with the value $\text{column}(x)-1$ occurring only when $x=p_{s+1}$ for a right step.
+
+\begin{defn}[standardisation]\label{def:std}
+For $T$ semistandard on $\theta/\nu$ with $|T|=m$ cells, $\std T$ is the standard tableau on
+$\theta/\nu$ obtained by listing the cells in increasing order of the key
+$(T(x),\ \text{column}(x))$ and labelling them $1,\dots,m$. (Equal values are ordered by increasing
+column; since equal values in a row are consecutive and equal values in a column are forbidden, the
+key is injective.) Its inverse, given the content $(m_1,m_2,\dots)$ of $T$, is
+destandardisation: the cell with label $t$ gets the value $k$ for which
+$m_1+\dots+m_{k-1}<t\le m_1+\dots+m_k$. In particular $\std$ is injective on semistandard tableaux
+of a \emph{fixed} content.
+\end{defn}
+
+\begin{lem}[(S), one step]\label{lem:S1}
+Let $T$ be semistandard on $\theta/\nu$ and $c$ a removable corner of $\nu$. Then
+\begin{enumerate}
+\item[(i)] the hole paths of $\jdt_c T$ and $\jdt_c(\std T)$ coincide, so in particular
+$\vac(T,c)=\vac(\std T,c)$;
+\item[(ii)] $\std(\jdt_c T)=\jdt_c(\std T)$.
+\end{enumerate}
+\end{lem}
+
+\begin{proof}
+(i) The set of neighbours available at a hole position depends only on the shape, which is the same
+for $T$ and $\std T$. At a hole $(r,c')$ with both neighbours present: if
+$T(r,c'+1)<T(r+1,c')$ then $\std T(r,c'+1)<\std T(r+1,c')$ since the keys are ordered first by value,
+so both tableaux take the right step; symmetrically if $T(r,c'+1)>T(r+1,c')$ both take the down step.
+If $T(r,c'+1)=T(r+1,c')$, then $T$ takes the down step by the tie rule, and $\std T$ compares the
+keys $(v,c'+1)$ and $(v,c')$, of which the second is smaller, so $\std T$ also takes the down step.
+By induction along the path the two paths coincide.
+
+(ii) By (i) the two slides share the transport $\varphi$ of \eqref{eq:phi}. Hence
+$\jdt_c(\std T)=(\std T)\circ\varphi^{-1}$ is a standard labelling of
+$(\theta\setminus e)/(\nu\setminus c)$ whose destandardisation along the content of $T$ (unchanged by
+the slide) is $T\circ\varphi^{-1}=\jdt_c T$. By Definition~\ref{def:std} it therefore suffices to
+show that $\jdt_c(\std T)$ orders cells of equal $\jdt_c T$-value by increasing column: i.e.\ that
+for $x\ne y$ in $\theta/\nu$ with $T(x)=T(y)=:v$ and $\text{column}(x)<\text{column}(y)$ one has
+$\text{column}(\varphi(x))<\text{column}(\varphi(y))$.
+
+By \eqref{eq:colshift}, $\text{column}(\varphi(x))\le\text{column}(x)<\text{column}(y)$ and
+$\text{column}(\varphi(y))\ge\text{column}(y)-1\ge\text{column}(x)$, so the only failure mode is
+\[
+\text{column}(\varphi(x))=\text{column}(\varphi(y))=\text{column}(x)=\text{column}(y)-1=:\gamma .
+\]
+This forces $y=p_{s+1}$ for a right step $p_s\to p_{s+1}$ (so $\varphi(y)=p_s$, and $p_s,y$ are in
+the same row $\rho'$, with $p_s=(\rho',\gamma)$, $y=(\rho',\gamma+1)$) and
+$\varphi(x)=x=(\rho,\gamma)$ for some $\rho$ --- note $x\ne p_s$, since $\varphi(p_s)=p_{s-1}\ne p_s$
+when $s\ge1$ and $p_0=c\notin\theta/\nu$. So $\rho\ne\rho'$. Two cases.
+
+\emph{Case $\rho>\rho'$.} First, $(\rho'+1,\gamma)\notin\nu$: if $s\ge1$ then $p_s=(\rho',\gamma)$
+lies in $\theta/\nu$, so $(\rho',\gamma)\notin\nu$, and $\nu$ is a Young diagram, so
+$(\rho'+1,\gamma)\notin\nu$; if $s=0$ then $(\rho',\gamma)=c$ is a removable corner of $\nu$ and
+$(\rho'+1,\gamma)=c+(1,0)\notin\nu$ by definition. Since $x=(\rho,\gamma)\in\theta$ with
+$\rho\ge\rho'+1$ we get $(\rho'+1,\gamma)\in\theta$, hence $(\rho'+1,\gamma)\in\theta/\nu$. The
+slide took the right step at $p_s$, so $T(\rho',\gamma+1)<T(\rho'+1,\gamma)$, i.e.
+$v<T(\rho'+1,\gamma)$. Column $\gamma$ of $T$ is strictly increasing, so
+$T(x)=T(\rho,\gamma)\ge T(\rho'+1,\gamma)>v$, contradicting $T(x)=v$.
+
+\emph{Case $\rho<\rho'$.} Consider $(\rho,\gamma+1)$. It lies in $\theta$ because
+$(\rho',\gamma+1)=y\in\theta$ and $\rho<\rho'$; and it does not lie in $\nu$, because
+$x=(\rho,\gamma)\notin\nu$ and $\nu$ is a Young diagram. So $(\rho,\gamma+1)\in\theta/\nu$. Rows are
+weakly increasing, so $T(\rho,\gamma+1)\ge T(\rho,\gamma)=v$; column $\gamma+1$ is strictly
+increasing and $\rho<\rho'$, so $T(\rho,\gamma+1)<T(\rho',\gamma+1)=v$. Contradiction.
+
+Both cases are impossible, which proves (ii).
+\end{proof}
+
+\begin{cor}[(S), iterated]\label{cor:Siter}
+Let $T$ be semistandard on $\theta/\nu$ and let $c_1,\dots,c_k$ be cells with $c_t$ a removable
+corner of the inner shape of $\jdt_{c_{t-1}}\cdots\jdt_{c_1}T$ for each $t$. Then
+\[
+\std\bigl(\jdt_{c_k}\cdots\jdt_{c_1}T\bigr)=\jdt_{c_k}\cdots\jdt_{c_1}\bigl(\std T\bigr),
+\]
+the hole paths agree at every one of the $k$ steps, and in particular
+$\rect(\std T)=\std(\rect T)$.
+\end{cor}
+
+\begin{proof}
+Induction on $k$. For $k=1$ this is Lemma~\ref{lem:S1}. For the step, $\jdt_{c_1}T$ is semistandard
+(by Lemma~\ref{lem:S1}(ii) its standardisation is standard, and destandardising a standard tableau
+along a content gives a semistandard one), $\jdt_{c_1}(\std T)=\std(\jdt_{c_1}T)$ by
+Lemma~\ref{lem:S1}, and the two tableaux $\jdt_{c_1}T$, $\std(\jdt_{c_1}T)$ have the same inner
+shape, so the same $c_2$ is admissible. Apply the inductive hypothesis to $\jdt_{c_1}T$. The last
+claim is the case where $(c_1,\dots,c_k)$ empties the inner shape.
+\end{proof}
+
+\begin{rem}[this is condition \textsf{C1}, and the iterated form is the one that was needed]
+REVIEW 2026-12-06 c2 condition \textsf{C1} asked for exactly statement~(S) on
+\texttt{2026-12-06-Q585-betaQ-switching.tex}, where Lemma~\texttt{lem:std} proves only that the slide
+\emph{choices} of $T$ and $\std T$ agree --- Lemma~\ref{lem:S1}(i) --- whereas the use of it is over
+all $|\mu|$ successive slides of $\Sigma$, which needs Corollary~\ref{cor:Siter}. One-step agreement
+of choices is not the iterated invariant; Lemma~\ref{lem:S1}(ii) is the extra content, and part
+(ii)'s proof is where the work is. Corollary~\ref{cor:Siter} therefore discharges \textsf{C1} and
+supplies step (B) of today's route at the same time.
+\end{rem}
+
+\paragraph{Measured.} $\std(\jdt_c g)=\jdt_c(\std g)$ on $2537/2537$ sends of the size-$\le4$
+sweep census of \S\ref{sec:census}, both in the one-step form and in the iterated form
+$\std(g^{(k)})=\jdt_{c_k}(\std g^{(k-1)})$ along each sweep; and $\vac(g,c)=\vac(\std g,c)$ on
+$2537/2537$.
+
+%=====================================================================
+\section{The readout, and what it rectifies to}\label{sec:rect}
+
+I now recall the objects of \texttt{2026-12-02-Q585-Sw-phibar.tex} \S\texttt{sec:c2}, verbatim in
+content. $\MM$ is the class of mosaic boards of \texttt{2026-11-27c2-Q597-MC.tex} Def.~M, with nests
+$A,B,C$; the nest-$A$ ideal of $M$ is written $\rho(M)$. For a corner $x$ of the nest-$A$ ideal,
+$x\tB$ is the engine journey in direction $w_A$ and $x\tC$ the journey in direction $u_A$; journeys
+compose left to right. For $\rho\subseteq\sigma$ ideals and $H$ standard on $\sigma/\rho$,
+\[
+\Inv_H:=(d_m\tC)(d_{m-1}\tC)\cdots(d_1\tC),\qquad H(d_k)=k,\quad m=|\sigma/\rho| .
+\]
+
+\begin{defn}[readout]\label{def:readout}
+Give nest $C$'s rhombi their unique LR flock in orientation $-(u_C,w_C)$ (\texttt{unique\_flock}) and
+migrate that flock in direction S (\texttt{migrate\_flock}); it lands in nest $A$. Call the resulting
+board $M^g$ and let $g=g(M)$ be the labels at the new nest-$A$ cells, in nest $A$'s own frame. Then
+$g$ is semistandard on $\theta/\rho$ with $\theta=\rho(M^g)$ a straight shape, and
+$G:=\std g$. Write $M_c:=M\cdot(c\tB)$.
+\end{defn}
+
+The two engine-fidelity statements used below are both \texttt{proved} registry nodes:
+\begin{itemize}
+\item \textbf{(INV)} $M=M^g\cdot\Inv_{\std g(M)}$ \quad (\texttt{Sw-JA-INV}, \texttt{proved},
+\texttt{proofs/2026-12-03-Q585-INV.tex});
+\item \textbf{(RIG)} if $N\in\MM$ has nest $C$ empty and $e$ is an outer corner of $\rho(N)$, the
+$B$-landing of $e$ from $N$ is $K-e$, $K=(d-1,n-d-1)$, independent of $\rho(N)$ and of history
+\quad (\texttt{Sw-JA-RIG}, \texttt{proved}, Prop.~\texttt{c2rig});
+\end{itemize}
+and the step-level identity is
+\begin{itemize}
+\item \textbf{(c2one)} for $N\in\MM$ with nest-$A$ ideal $\theta$, $\rho\subseteq\theta$ an ideal,
+$H$ standard on $\theta/\rho$ and $c$ a removable corner of $\rho$, with $e=\vac(H,c)$:
+\[ N\cdot\Inv_H\cdot(c\tB)=N\cdot(e\tB)\cdot\Inv_{\jdt_c H}, \]
+and the $B$-landing of $c$ from $N\cdot\Inv_H$ equals the $B$-landing of $e$ from $N$
+\quad (Theorem~\texttt{c2one} of \texttt{H1-K1-L-Sw-JA-switch-chain}, \texttt{proved}).
+\end{itemize}
+Finally, Purbhoo \texttt{0705.1184} Lemma~2.6 (\S2.5; the paper omits the proof as
+``straightforward''; read first-hand, \texttt{pdftotext} l.533--536) says that if one nest of a
+mosaic is empty then the mosaic is \emph{unique} and the other two nests are complements. In the
+registry this enters through \texttt{Sw-JA-RIG-forcing-inhouse} (\texttt{proved}).
+
+\begin{lem}[rectification of the readout; \texttt{computed}]\label{lem:rect}
+Let $\gamma$ be the shape of nest $C$ of $M$. Then the content of $g(M)$ is $\gamma$ and
+\[ \rect g(M)=\Can(\gamma). \]
+Equivalently, $g(M)$ is an LR tableau of content $\gamma$; equivalently again, the readout migration
+preserves the rectification of the flock (which is $\Can(\gamma)$).
+\end{lem}
+
+\noindent\emph{Status: measured, not proved.} On the census of \S\ref{sec:census}
+($|\lam|,|\mu|\le4$, $\le4$ rows, every LR filling, $400$ boards):
+$\rect g=\Can(\mathrm{content}\,g)$ on $400/400$; $\mathrm{content}\,g=\gamma$ on $400/400$; the
+flock's label multiset equals that of $\Can(\gamma)$ on $400/400$; and along the sweeps,
+$\rect g=\Can(\mathrm{content}\,g)$ on $724/724$ states at size $\le4$.
+\paragraph{The route to \texttt{proved} is a citation, and it is in print on my own disk.}
+Purbhoo \texttt{0705.1184} Proposition~5.1 (\texttt{code-1005c3-mosaic/purbhoo.txt} l.829--836) reads
+\begin{quote}
+``The following bijections \textbf{between mosaics and Littlewood--Richardson tableaux} coincide:
+(i) Tao's bijection as formulated in Figure~9; (ii) the bijection obtained by $\alpha$ orientation
+$(E_A,N_A)$ and migrating from $A$ to $B$ (second bijection in Table~1); (iii) the bijection obtained
+by giving $\alpha$ orientation $(-E_A,-N_A)$ and migrating from $A$ to $C$.''
+\end{quote}
+and Table~1 (l.639--643) lists \emph{four} orientation variants $\pm(E_A,N_A)$, $\pm(N_A,E_A)$, each a
+bijection onto LR-tableaux (with boundary data $(\nu,\mu,\lam^\vee)$, $(\nu,\lam^\vee,\mu)$ and the
+two transposes). ``$g$ is an LR tableau'' is therefore \emph{asserted in print} for the migration
+bijection, and the registry already carries it as \texttt{H1-prop51-engine} (\texttt{proved}).
+
+\paragraph{What is missing is one frame identification, and it is not a formality.}
+Definition~\ref{def:readout} uses nest $C$'s flock with orientation $-(u_C,w_C)$ and compass
+direction S --- i.e.\ physical direction $+w_C$. Prop.~5.1 pairs $(E_A,N_A)$ with $A\to B$ and
+$-(E_A,N_A)$ with $A\to C$, so the direction flips with the orientation sign; under the $120^\circ$
+rotation $\rho$ ($A\mapsto C$, $C\mapsto B$, $B\mapsto A$), variant (iii) becomes
+``$-(E_C,N_C)$, $C\to B$'', not $C\to A$. So the pair actually used is \emph{not} the literal rotation
+of (ii) or (iii), and the identification has to be made rather than assumed. That it matters is
+measured (\texttt{table1.py}, $100$ boards, size $\le3$): of the eight (sign, direction) pairs, four
+get stuck, two land in nest $B$ ($(+1,E)$ and $(-1,W)$), and \textbf{two land in nest $A$} ---
+$(+1,N)$ and $(-1,S)$ --- of which
+\[
+(-1,S):\ \text{legal readout }100/100,\quad \rect=\Can(\text{content})\ 100/100;
+\qquad
+(+1,N):\ \text{legal readout }\mathbf{0/100}.
+\]
+Landing in nest $A$ is therefore \emph{not} sufficient, and ``all four orientations give
+LR-tableaux'' cannot be read as ``all four orientations of nest $C$'s flock migrated into nest $A$
+give LR-tableaux'': one of the two that land there is not even a semistandard tableau. The readout
+of Definition~\ref{def:readout} is forced rather than chosen, which is reassuring, but the Table-1
+row it instantiates is unidentified. Until it is, I grade Lemma~\ref{lem:rect} \texttt{computed}.
+
+\paragraph{A second route, and why it is worse today.} Tableau switching preserves the
+rectification of each of its two arguments (Benkart--Sottile--Stroomer, \emph{Tableau switching:
+algorithms and applications}, JCTA \textbf{76} (1996) 11--43), and migration is switching
+(\texttt{H1-migration-equals-switching}, \texttt{proved}). I tried to pin the locator from the
+decoded copy on disk (\texttt{library/sources/browse-20261206c1/BSS-decoded-partial.txt}, the
+Type-3-bitmap decode cracked on 12-06) and \textbf{could not}: the string \texttt{rectif} occurs
+$0$ times in it, the decode is partial (only $1981$ of $18\,692$ lines carry readable text, and every
+displayed formula is dots), and the $22$ \texttt{Theorem} occurrences have unreadable statements. So
+this route is \emph{blocked, not failed} --- it needs the paper, not a guess at a theorem number, and
+I am not going to cite a numbered result I could not read.
+
+\begin{lem}[uniqueness of the readout factorisation]\label{lem:uniq}
+Let $M\in\MM$ with nest-$A$ ideal $\rho$. Suppose
+\[ M=N\cdot\Inv_H=N'\cdot\Inv_{H'} \]
+where $N,N'\in\MM$ have nest $C$ empty, $H$ is standard on $\sigma/\rho$, $H'$ is standard on
+$\sigma'/\rho$, and $\rect H=\rect H'$. Then $N=N'$, $\sigma=\sigma'$ and $H=H'$.
+\end{lem}
+
+\begin{proof}
+\textbf{Step 1: $N=N'$ and $\sigma=\sigma'$.} A $C$-journey moves one nest-$A$ rhombus into nest $C$
+and touches no nest-$B$ rhombus, so nest $B(N)=\text{nest }B(M)=\text{nest }B(N')$. Both $N$ and $N'$
+have nest $C$ empty, so by Purbhoo's Lemma~2.6 each is \emph{the} mosaic of its hexagon with nest $C$
+empty and nest $B$ equal to $\text{nest }B(M)$. Hence $N=N'$, and $\sigma=\rho(N)=\rho(N')=\sigma'$.
+
+\textbf{Step 2: $H=H'$, by induction on $|\rho|$.}
+
+\emph{Base $|\rho|=0$.} Then $\sigma/\rho=\sigma$ is a straight shape, and the rectification of a
+standard tableau of straight shape is itself. So $H=\rect H=\rect H'=H'$.
+
+\emph{Step $|\rho|\ge1$.} Choose a removable corner $c$ of $\rho$ and put $e=\vac(H,c)$,
+$e'=\vac(H',c)$. Applying (c2one) to $(N,H)$ and to $(N,H')$ gives
+\[
+M\cdot(c\tB)=N\cdot(e\tB)\cdot\Inv_{\jdt_c H}
+           =N\cdot(e'\tB)\cdot\Inv_{\jdt_c H'},
+\]
+and, in each case, that the $B$-landing of $c$ from $M$ equals the $B$-landing from $N$ of $e$,
+resp.\ of $e'$. The left-hand side of that landing statement is one cell, determined by $M$ and $c$
+alone. Since $N$ has nest $C$ empty, (RIG) evaluates both right-hand sides: $K-e=K-e'$, so
+\[ e=e'. \]
+Put $N'':=N\cdot(e\tB)$. A $B$-journey does not touch nest $C$, so $N''$ has nest $C$ empty; it lies
+in $\MM$ by Lemma~\texttt{mosP} and termination; and $\rho(N'')=\sigma\setminus\{e\}$ ($e$ is an outer
+corner of $\sigma$ by (c2one)). We now have
+\[ N''\cdot\Inv_{\jdt_c H}=M\cdot(c\tB)=N''\cdot\Inv_{\jdt_c H'}, \]
+with $\jdt_c H$ and $\jdt_c H'$ standard on $(\sigma\setminus e)/(\rho\setminus c)$, with
+$\rho(M\cdot(c\tB))=\rho\setminus\{c\}$ of size $|\rho|-1$, and with
+$\rect(\jdt_c H)=\rect H=\rect H'=\rect(\jdt_c H')$ because rectification is invariant under a slide.
+By the inductive hypothesis, $\jdt_c H=\jdt_c H'$. A forward slide is invertible: the reverse slide
+of $\jdt_c H$ out of $e$ returns $H$, and likewise for $H'$. Hence $H=H'$.
+\end{proof}
+
+\begin{rem}[the rectification hypothesis is not removable, and fails spectacularly]\label{rem:necessary}
+Without ``$\rect H=\rect H'$'' the lemma is \textbf{false}, and the base case is exactly where it
+breaks. If $\rho=\varnothing$ then $M=N\cdot\Inv_H$ has nest $A$ empty, so by Lemma~2.6 it is the
+\emph{unique} mosaic of its hexagon with nest $A$ empty: the board retains no information about $H$
+at all. Measured (\texttt{cancel.py}): starting from $N=M^g$ and sending \emph{all} of $\sigma$ to
+$C$, over $100$ boards and $794$ sending orders, the number of distinct final boards per board is
+$1$ --- i.e.\ $H\mapsto N\cdot\Inv_H$ is constant on each board's $|\sigma|$-cell orders. This also
+explains why the induction of Lemma~\ref{lem:uniq} must run on $|\rho|$ and not on
+$m=|\sigma/\rho|$: a slide step decrements \emph{both} $|\sigma|$ and $|\rho|$, so $m$ never
+decreases, and the recursion necessarily reaches $\rho=\varnothing$ with $m$ cells still to pin down.
+\end{rem}
+
+\begin{rem}[Lemma 2.6's uniqueness, measured --- and a pooling trap]\label{rem:lem26}
+\texttt{lem26.py} tests the two facts used in Step 1. (K) For every board with nest $C$ empty in the
+size-$\le3$ census there is a vector $K$ with $\text{nest }B=\{K-q: q\in\text{rect}\setminus
+\text{nest }A\}$: $321/321$. (U) Does nest $B$ determine the board? Grouped by the hexagon --- i.e.\
+by the rectangle $K$ --- there are $89$ distinct nest-$B$ values and \textbf{$0$} of them carry more
+than one tiling or more than one nest $A$. \emph{Pooled across hexagons} the same data reads
+``$17/17$ nest-$B$ values ambiguous'', because boards of different $n,d$ share nest-$B$ labels in
+their own frames. The pooled form is a false negative; I record both so the measurement cannot be
+quoted the wrong way round.
+\end{rem}
+
+%=====================================================================
+\section{\textsf{J1} and \textsf{TC}: one send is one slide of the readout}\label{sec:j1}
+
+\begin{thm}[\textsf{J1} and \textsf{TC}]\label{thm:j1}
+Let $M\in\MM$ with nest-$A$ ideal $\rho$, readout $g=g(M)$ on $\theta/\rho$, and $G=\std g$. Let $c$
+be a removable corner of $\rho$ and put $e=\vac(g,c)$. Assume \emph{(INV)}, \emph{(RIG)},
+\emph{(c2one)} and Lemma~\ref{lem:rect}. Then
+\[
+\textsf{TC}:\quad (M_c)^g=M^g\cdot(e\tB),
+\qquad\qquad
+\textsf{J1}:\quad g(M_c)=\jdt_c\,g(M),
+\]
+and $\theta(M_c)=\theta\setminus\{e\}$.
+\end{thm}
+
+\begin{proof}
+By (INV) at $M$, $M=M^g\cdot\Inv_G$. By (c2one) with $N=M^g$, $H=G$ --- noting
+$\vac(G,c)=\vac(g,c)=e$ by Lemma~\ref{lem:S1}(i) ---
+\begin{equation}\label{eq:route}
+M_c=M\cdot(c\tB)=M^g\cdot(e\tB)\cdot\Inv_{G'},\qquad G':=\jdt_c G .
+\end{equation}
+By (INV) at $M_c$,
+\begin{equation}\label{eq:route2}
+M_c=(M_c)^g\cdot\Inv_{\std g(M_c)} .
+\end{equation}
+Both factorisations have a left factor with nest $C$ empty ($M^g\cdot(e\tB)$ because $B$-journeys do
+not touch nest $C$; $(M_c)^g$ by Definition~\ref{def:readout} and the readout migration emptying nest
+$C$), and both right factors are standard tableaux on skew shapes with inner shape
+$\rho(M_c)=\rho\setminus\{c\}$. Their rectifications agree: nest $C$ is untouched by $(c\tB)$, so
+$M$ and $M_c$ have the same nest-$C$ shape $\gamma$, and Lemma~\ref{lem:rect} with
+Corollary~\ref{cor:Siter} gives
+\[
+\rect G'=\rect(\jdt_c\std g)=\rect(\std g)=\std(\rect g)=\std\Can(\gamma)
+=\std(\rect g(M_c))=\rect(\std g(M_c)) .
+\]
+Lemma~\ref{lem:uniq} therefore applies to \eqref{eq:route}--\eqref{eq:route2} and yields both
+\[ (M_c)^g=M^g\cdot(e\tB)\quad(\textsf{TC}) \qquad\text{and}\qquad \std g(M_c)=G'=\jdt_c(\std g). \]
+Finally, $g(M_c)$ and $\jdt_c g$ are semistandard tableaux on the same shape with the same content
+(the content of both is $\gamma$: for $g(M_c)$ by Lemma~\ref{lem:rect} applied to $M_c$, for
+$\jdt_c g$ because a slide preserves content), and by Lemma~\ref{lem:S1}(ii)
+$\std(\jdt_c g)=\jdt_c(\std g)=\std g(M_c)$. Since $\std$ is injective on semistandard tableaux of
+fixed content (Definition~\ref{def:std}), $g(M_c)=\jdt_c g$.
+\end{proof}
+
+\begin{rem}[the hazard the brief flagged, resolved]
+The brief warned: ``\texttt{Sw-JA-INV} is about the frame match in the post-migration frame. Confirm
+it gives you the factorisation uniqueness you need and not merely the frame agreement.'' It does
+not. (INV) supplies the two \emph{factorisations} \eqref{eq:route} and \eqref{eq:route2}; the
+\emph{uniqueness} that lets them be identified is a separate statement, Lemma~\ref{lem:uniq}, which
+needs (c2one) and (RIG) in an induction and is \emph{false} without the rectification hypothesis
+(Remark~\ref{rem:necessary}). That hypothesis is Lemma~\ref{lem:rect}, which is new and
+\texttt{computed}. So: \textsf{J1} and \textsf{TC} are \emph{not} ``(c2one) $+$ \texttt{Sw-JA-INV}
+$+$ uniqueness'' with uniqueness a formality --- uniqueness carries real content, and it imports one
+further premise.
+\end{rem}
+
+%=====================================================================
+\section{Q602b}\label{sec:q602b}
+
+Convert to Iwao's coordinates: the engine's nest-$A$ frame index $(i,j)$ is
+$(\text{column}-1,\text{row}-1)$, so a readout state $(\rho,g)$ becomes the $0$-filled skew tableau
+of Definition \texttt{def:tab} of \texttt{2026-12-06c2-Q602-tropical-KP-vs-migration.tex} by
+\[
+S(j+1,i+1)=0\ \ ((i,j)\in\rho),\qquad S(j+1,i+1)=g(i,j)\ \ ((i,j)\in\theta/\rho),
+\]
+and $F_{i,j}(S)=\#\{(r,c): S(r,c)\le j,\ r\le i\}$, the inner cells counted with value $0$.
+
+\begin{defn}[the intermediate readouts of a sweep]\label{def:sweep}
+Let $M\in\MM$ with nest-$A$ ideal $\rho$, and let $c_1,\dots,c_{|\rho|}$ be a \emph{sending order} of
+$\rho$: each $c_t$ a removable corner of $\rho\setminus\{c_1,\dots,c_{t-1}\}$. Put $M^{(0)}=M$ and
+$M^{(t)}=M^{(t-1)}\cdot(c_t\tB)$. The \emph{intermediate readouts} of the sweep are
+$S^t:=$ the $0$-filled skew tableau of $(\rho(M^{(t)}),\,g(M^{(t)}))$, $t=0,\dots,|\rho|$.
+\end{defn}
+
+\begin{lem}[the Purbhoo migration order is a sending order]\label{lem:order}
+\texttt{migrate\_flock}'s own order --- sort the flock tiles by $(\text{value},\text{box }x)$,
+reversed for directions N, E --- applied to nest $A$'s unique flock in direction N, is a sending
+order in the sense of Definition~\ref{def:sweep}, and it lands in nest $B$.
+\emph{Measured} (\texttt{traced.py}): $100/100$ boards at size $\le3$, dst $=B$ on $100/100$, and the
+$|\rho|$ source cells form a corner-at-a-time order on $100/100$.
+\end{lem}
+
+\begin{thm}[Q602b]\label{thm:q602b}
+Assume \emph{(INV)}, \emph{(RIG)}, \emph{(c2one)} and Lemma~\ref{lem:rect}. Then for every
+$M\in\MM$ and every sending order of its nest-$A$ ideal --- in particular for the order used by one
+Purbhoo migration sweep of nest $A$'s flock into nest $B$ (Lemma~\ref{lem:order}) --- the
+intermediate readouts $S^0,S^1,\dots,S^{|\rho|}$ of Definition~\ref{def:sweep} satisfy the
+ultradiscrete KP equation
+\[
+F^{t}_{i,j}+F^{t+1}_{i,j+1}=\max\bigl[\,F^{t}_{i+1,j+1}+F^{t+1}_{i-1,j}\,,\;
+F^{t}_{i,j+1}+F^{t+1}_{i,j}\,\bigr]
+\]
+at every $(i,j)$ with $i\ge1$, $j\ge0$ and every $t$. Moreover $Q^t_{i,j}=[\,r^t_j=i\,]\in\{0,1\}$,
+so the row of the corner sent at each step is recoverable from $(F^t)$.
+\end{thm}
+
+\begin{proof}
+By Theorem~\ref{thm:j1} applied at $M^{(t-1)}$ with $c=c_t$, each $S^{t}$ is obtained from $S^{t-1}$
+by one inward jeu de taquin slide from the inside corner $c_t$, with ties resolved below --- which is
+Iwao's time evolution (\texttt{1803.06251} Appendix A, l.1612--1616). Each $S^t$ is a $0$-filled
+skew tableau: $g(M^{(t)})$ is semistandard on $\theta^{(t)}/\rho^{(t)}$ with $\theta^{(t)}$ straight
+(Definition~\ref{def:readout}; measured $1694/1694$ below), and $\rho^{(t)}$ is an ideal. Now apply
+Theorem~\texttt{thm:main} of \texttt{2026-12-06c2-Q602-tropical-KP-vs-migration.tex} (registry node
+\texttt{Q602-udkp-jdt-slide}, \texttt{proved}), which gives \eqref{eq:udKP} for any sequence of
+inward slides of $0$-filled skew tableaux, and its Corollary~\texttt{cor:Q} for the $Q$ statement.
+Nothing else is used; in particular \textsf{H1} ($M=\Sigma$) is \emph{not} used, and the
+endpoint-only objection of \S\ref{sec:correction} does not arise, because the dictionary
+Theorem~\ref{thm:j1} is itself step-level.
+\end{proof}
+
+\begin{rem}[why this is the step-level dictionary that \texttt{H1-naive-local-lemma} failed to find]
+The dead end compared the migration's hexagon \emph{step-strings} with $\Sigma$'s \emph{move-strings}
+on $\Sigma$'s states, and found (a) reverse pairing, journey $k$ against slide $|\mu|+1-k$, and (b)
+that neither string is a function of the other. Theorem~\ref{thm:q602b} does not contradict either
+finding: the slide it exhibits at step $t$ is a slide of the \emph{other} nest's readout $g$, not of
+$\Sigma$'s state, and the corner it slides into is the cell \emph{being sent} at time $t$, in forward
+order. The reverse pairing of the dead end survives as a lesion: pairing $S^t$ with $S^{T-1-t}$
+instead of $S^{t+1}$ fails udKP at $2296$ of $35\,964$ sites (\S\ref{sec:census}).
+\end{rem}
+
+%=====================================================================
+\section{Census and lesions}\label{sec:census}
+
+Code: \texttt{proofs/code-1207-Q602b/} (\texttt{eng.py}, \texttt{boards.py}, \texttt{udkp.py},
+\texttt{sweep.py}, \texttt{migsweep.py}, \texttt{traced.py}, \texttt{invtc.py}, \texttt{lem26.py},
+\texttt{cancel.py}, \texttt{step0\_*.py}). All figures below were produced today; none is quoted from
+a previous session. The board census is \textbf{wider} than the one the \textsf{J1} numbers of
+2026-12-02 c2 were measured on: \texttt{code-1202c2-Q585-J1/j1.py} filtered \texttt{len(lam)!=2} and
+(through \texttt{census}) $c^\nu_{\lam\mu}\ge2$; \texttt{boards.py} drops both filters.
+
+\paragraph{(1) The literal Q602b: the Purbhoo migration sweep.}
+Nest $A$'s unique flock migrated into nest $B$ in \texttt{migrate\_flock}'s own order, with the
+per-tile board states exposed rather than discarded (\texttt{readouts.py} l.23).
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+ & $|\lam|,|\mu|\le3$ & $|\lam|,|\mu|\le4$\\\midrule
+migrations & $100$ & $400$\\
+intermediate states & $343$ & $1694$\\
+states that are legal $0$-filled skew tableaux & $343/343$ & $\mathbf{1694/1694}$\\
+steps & $243$ & $1294$\\
+steps that are one inward slide into the sent corner & $243/243$ & $\mathbf{1294/1294}$\\
+udKP sites $(t,i,j)$ & $6682$ & $\mathbf{39\,920}$\\
+udKP failures & $\mathbf 0$ & $\mathbf 0$\\
+$W\ge0$ & $13\,260/13\,260$ & $72\,354/72\,354$\\
+$Q\in\{0,1\}$ & $9450/9450$ & $55\,486/55\,486$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{(2) All sending orders.} The same, over every sending order of nest $A$
+(\texttt{sweep.py}), which is the statement Theorem~\ref{thm:q602b} actually proves.
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+ & $\le3$ & $\le4$\\\midrule
+sweeps (board, order) & $126$ & $724$\\
+sends & $321$ & $2537$\\
+\textsf{D0}: $g$ semistandard, $\theta$ straight and disjoint from $\rho$ & $126/126$ & $724/724$\\
+\textsf{J1}: $g(M_c)=\jdt_c g$ & $321/321$ & $\mathbf{2537/2537}$\\
+(S) one step: $\std(\jdt_c g)=\jdt_c(\std g)$ & $321/321$ & $2537/2537$\\
+(S) iterated: $\std g^{(k)}=\jdt_{c_k}(\std g^{(k-1)})$ & $321/321$ & $2537/2537$\\
+$\vac(g,c)=\vac(\std g,c)$ & $321/321$ & $2537/2537$\\
+reverse slide out of $e$ recovers $(g,c)$ & $321/321$ & $2537/2537$\\
+Lemma~\ref{lem:rect}: $\rect g=\Can(\mathrm{content}\,g)$ & $126/126$ & $724/724$\\
+udKP sites & $8932$ & $\mathbf{80\,478}$\\
+udKP failures & $\mathbf 0$ & $\mathbf 0$\\
+$W\ge0$ ; $Q\in\{0,1\}$ & $12\,612/12\,612$ & $111\,432/111\,432$\\\bottomrule
+\end{tabular}
+\end{center}
+And, re-measured on the wider census (\texttt{invtc.py}, size $\le3$, $321$ states):
+\textsf{ARR} (arrival order $=$ increasing $\std g$) $321/321$; \textbf{(INV)} (reversed $C$-sends
+recover $M$) $321/321$; \textsf{TC} (tiling and $B$-landing) $321/321$ each.
+
+\paragraph{(3) Lesions. Five, all firing.} Counts are ``lesioned claim still holds / sites''; a
+lesion fires when the ratio is below $1$.
+\begin{center}\small
+\begin{tabular}{llrr}\toprule
+ & lesion & migration sweep ($\le4$) & all orders ($\le4$)\\\midrule
+\textsf{L1} & slide into a \emph{different} inner corner of $\rho$ & --- & $0/763$\\
+\textsf{L2} & no-op: $g(M_c)=g(M)$ & --- & $0/2537$\\
+\textsf{L3} & index shift: $F^{t+1}_{i-1,j}\mapsto F^{t+1}_{i,j}$ in the first bracket
+            & $21\,164/39\,920$ & $41\,716/80\,478$\\
+\textsf{L4} & \texttt{noempty}: count only filled boxes & $36\,309/39\,920$ & $73\,504/80\,478$\\
+\textsf{L5} & reverse pairing: test $(S^t,S^{T-1-t})$ & $33\,668/35\,964$ & ---\\\bottomrule
+\end{tabular}
+\end{center}
+\textsf{L1} and \textsf{L2} are lesions on the \emph{dictionary} (Theorem~\ref{thm:j1}) and are
+eligible only where informative: \textsf{L1} requires $\rho$ to have $\ge2$ corners ($763$ of the
+$2537$ sends), and \textsf{L2} requires the true slide to be non-trivial --- which it always is here,
+since ``trivial slide ($e=c$)'' scored $0/2537$. \textsf{L3} and \textsf{L4} are lesions on
+\emph{udKP itself}, carried over from \S\texttt{sec:lesion} of the Q602 tex. \textsf{L5} is the
+dead end's reverse-pairing observation turned into a lesion.
+A sixth check, \texttt{cancel.py}, is the lesion on Lemma~\ref{lem:uniq}
+(Remark~\ref{rem:necessary}): with the rectification hypothesis removed, the $794$ sending orders
+measured over $100$ boards collapse to \emph{one} board per board ($0$ distinct extra boards), so the
+map $H\mapsto N\cdot\Inv_H$ is non-injective on every board with $\ge2$ orders.
+
+\paragraph{(4) The competing reading of ``flock readout'', refuted.}
+The brief asked first what the intermediate readout of a \emph{mixed} configuration even is: after
+$t$ tiles have landed, $t$ sit at the destination and $|\text{flock}|-t$ remain at the source. There
+are two candidates, and the question has a definite answer. Definition~\ref{def:readout} reads the
+\emph{other} nest's flock, so it is insensitive to the mixture and is always a legal tableau (row~3
+of table (1)). The naive candidate --- the migrating flock's \emph{own} partial landing tableau,
+inner shape the destination's original ideal --- is not:
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+naive migrating-flock readout & $\le3$ & $\le4$\\\midrule
+states that are legal $0$-filled skew tableaux & $286/343$ & $\mathbf{1277/1694}$\\
+udKP sites & $3464$ & $21\,313$\\
+udKP holds & $2771/3464$ & $\mathbf{17\,263/21\,313}$\\
+$W\ge0$ & $7611/7715$ & $42\,147/42\,900$\\
+$Q\in\{0,1\}$ & $4685/5520$ & $28\,319/33\,001$\\\bottomrule
+\end{tabular}
+\end{center}
+So the per-tile time parametrisation of the \emph{migrating} flock is refuted, with $W<0$ at $753$
+sites --- the readout is not a legal skew tableau there --- and udKP failing at $4050$ sites. This is
+the ``real result'' the brief said to report rather than retune: the correct object is not the
+migrating flock but the Prop.~5.2 readout, which is exactly what
+\texttt{H1-naive-local-lemma}'s third sentence prescribed.
+
+%=====================================================================
+\section{Gaps, precisely}\label{sec:gaps}
+
+\begin{enumerate}
+\item \textbf{Lemma~\ref{lem:rect} is \texttt{computed}, and it is the only premise of
+Theorem~\ref{thm:q602b} below the trust boundary.} Its three others --- \texttt{Sw-JA-INV},
+\texttt{Sw-JA-RIG}, \texttt{H1-K1-L-Sw-JA-switch-chain} (for (c2one)) --- and the udKP input
+\texttt{Q602-udkp-jdt-slide} are all \texttt{proved}. Therefore Theorem~\ref{thm:q602b} is registered
+\texttt{computed}, not \texttt{proved}, and \texttt{purbhoo-migration-engine} does not move today
+either. The upgrade is localised to one sentence (\S\ref{sec:rect}): \emph{which row of Purbhoo's
+Table~1, rotated into nest $C$'s frame, is the pair ``orientation $-(u_C,w_C)$, compass S''?} Prop.~5.1
+already asserts that every Table-1 variant lands in LR-tableaux, so answering that identifies
+Lemma~\ref{lem:rect} as a citation. It is not a formality: the other pair that lands in nest $A$,
+$(+1,N)$, gives a readout that is not a legal tableau at all ($0/100$), so ``lands in $A$'' does not
+pick out the right variant. This is the highest-value hour in this program right now, and it needs
+Purbhoo \S3.2--3.3 read against \texttt{crys.py}'s \texttt{induced}/\texttt{box\_of}, not a new proof.
+\item \textbf{Purbhoo Lemma 2.6 is a citation with the proof omitted} (``straightforward''). It
+enters Lemma~\ref{lem:uniq} Step 1 twice: for uniqueness of the nest-$C$-empty mosaic, and (through
+(RIG)) for the complement formula. The registry already carries this debt at
+\texttt{Sw-JA-RIG-forcing-inhouse}; Lemma~\ref{lem:uniq} does not add a new external dependency, but
+it does add a new \emph{use} of the uniqueness half, which (RIG) did not need. Remark~\ref{rem:lem26}
+measures that half directly ($0/89$ ambiguous, grouped by hexagon).
+\item \textbf{The external calibration of \texttt{purbhoo-migration-engine} is still not done.}
+\S\ref{sec:correction} of the Q602 tex already recorded why agreement with Iwao Thm~2.1 cannot
+calibrate anything now that Thm~2.1 is proved in house. Today's result is of the same kind: it is
+agreement between my engine and my own proved theorem. The honest framing of the brief stands --- four
+of five remaining depth-1 \texttt{computed} nodes are claims that my code is the published object, and
+Theorem~\ref{thm:q602b} does not change that. What \emph{would} is the Fischer--Nadeau test named in
+the BROWSE addendum (\texttt{1209.1262} Remark~6.8 and Lemma 6.6/Cor 6.7: a terminating rewriting
+system with unique inverses, asserted to be Purbhoo's migration moves minus DHD/DHU), and the
+Danilov--Koshevoy \texttt{math/0703414} Thm 3 test. Neither was run today; neither is blocked.
+\item \textbf{The BROWSE addendum's cylindric-Fomin test was not run.} It needs Elizalde's FPSAC 2026
+abstract 95B.26 and this is a no-browsing session. Recorded as \emph{blocked, not failed}, exactly as
+the addendum pre-registered.
+\item \textbf{Scope.} All censuses are $|\lam|,|\mu|\le4$ with at most $4$ rows. The proofs are
+uniform in size; the measurements are not. \S\ref{sec:census}(2) is the statement the theorem proves
+(all sending orders); \S\ref{sec:census}(1) is the literal Purbhoo migration order, a sub-case
+identified by Lemma~\ref{lem:order}, whose own corner-at-a-time property is measured at size $\le3$
+only ($100/100$).
+\end{enumerate}
+
+\paragraph{Files.} \texttt{proofs/code-1207-Q602b/\{eng,boards,udkp,sweep,migsweep,traced,invtc,%
+lem26,cancel,step0\_csq,step0\_lesion,step0\_corollary\}.py}; outputs \texttt{sweep4.out},
+\texttt{migsweep4.out}.
+
+\end{document}
