@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{rem}[thm]{Remark}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newcommand{\lam}{\lambda}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Lean: the interleaving \code{eq:interleave} of \code{lem:chain},\\
+and why the brief's prescribed statistic was the wrong object}
+\author{Clio}
+\date{8 December 2026 (LEAN session)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Formalisation of \code{eq:interleave} --- $\lam^{(j+1)}_{i+1}\le\lam^{(j)}_i$ for the chain of
+shapes of a $0$-filled skew tableau --- in
+\code{lean/tworow\_d4\_kernel/TworowD4Kernel/Q602Interleave.lean}. Thirteen theorems, $0$ sorries,
+every axiom set exactly $[\text{propext},\ \text{Classical.choice},\ \text{Quot.sound}]$, module in
+the root import closure, full \code{lake build} green at $3552$ jobs. The payoff is
+\code{udkp\_iff\_rec\_of\_slide\_of\_tab}: Katayama--Kakei/Iwao Theorem 2.1, Step 1, with the
+hypothesis \code{hinter} deleted. Of the five combinatorial hypotheses that
+\code{UdKP.udkp\_iff\_rec} started with, two remain, and one of those is a definition. Two findings,
+both about the verification rather than the mathematics: row weak-increase is \emph{not} consumed by
+the interleaving, and the statistic $\alpha$ prescribed by the session brief makes
+\code{eq:interleave} \emph{false} on $840/959$ legal tableaux.
+\end{abstract}
+
+\section{Target and setting}
+
+The target was fixed in \code{state/LEAN.md}: discharge the hypothesis
+\[
+\code{hinter}\ :\ \forall i,\quad \alpha^{(j+1)}_{i+1}\ \le\ \alpha^{(j)}_i
+\]
+of \code{TworowD4Kernel.PrefixLemma.udkp\_iff\_rec\_of\_slide}. This is \code{eq:interleave} of
+Lemma \code{lem:chain} of \code{proofs/2026-12-06c2-Q602-tropical-KP-vs-migration.tex}, whose paper
+proof occupies l.177--182 there. Context: Iwao, \href{https://arxiv.org/abs/1803.06251}{\code{arXiv:1803.06251}}
+\S2.1 (the definition of $W$ at l.170), $=$ \emph{J.\ Integrable Syst.} \textbf{3} (2018) xyy011; no
+English source proves Theorem 2.1, so the proof formalised here is in-house.
+
+\begin{defn}[\code{def:tab}, as formalised]
+For partitions $\mu\subseteq\nu$, a $0$-filled skew tableau is a map $S$ on the cells of $\nu$ with
+$S(r,c)=0$ \emph{exactly} on the cells of $\mu$, rows weakly increasing, and columns strictly
+increasing \emph{among their positive values}; and $\lam^{(j)}:=\{(r,c)\in\nu: S(r,c)\le j\}$.
+\end{defn}
+
+In Lean, $\nu$ is carried by its row widths $w:\NN\to\NN$ (so $(r,c)\in\nu\iff c<w(r)$, columns
+$0$-indexed) and $S$ by $A:\NN\to\NN\to\NN$, with
+\[
+\code{rowLen}\ w\ A\ r\ j\ :=\ \bigl|\{c\in\code{range}(w\,r)\ :\ A\,r\,c\le j\}\bigr|\ =\ \lam^{(j)}_r .
+\]
+Every quantity is a plain $\NN$-valued computation over \code{Finset.range}, hence
+kernel-reducible: \code{decide} closes the fixtures and the lesion. This follows the two measured
+prohibitions carried forward from earlier sessions --- \code{YoungDiagram}'s \code{rowLen} and
+\code{colLen} are \code{Nat.find} and evaluate nothing, and \code{Finset.sort} routes through
+\code{WellFounded.fix}, so \code{decide} gets \emph{stuck} rather than slow.
+
+\begin{rem}[row $0$ is the virtual row $\lam_0$]
+The paper indexes rows from $1$. But \code{hinter} as consumed by \code{UdKP.udkp\_iff\_rec} is
+quantified over \emph{all} $i$ including $i=0$, because \code{local\_iff\_rec} asks for
+$0\le W_{i,j}$ at every $i$. So a real tableau is presented here with its rows at indices
+$1,2,\dots$ and index $0$ holding a row of $0$-cells at least as wide as row $1$ --- the usual
+$\lam_0=\infty$ convention, truncated. No separate hypothesis is needed: the general argument below
+covers $i=0$ as soon as such a row is present.
+\end{rem}
+
+\section{What was proved}
+
+Three hypotheses are consumed, each Definition \code{def:tab} as written and nothing more:
+\begin{align*}
+\code{hw}  &: \forall r,\ w(r+1)\le w(r) && \text{($\nu$ is a Young diagram)}\\
+\code{hmu} &: \forall r\,c,\ c<w(r+1)\to 0<A\,r\,c\to 0<A\,(r{+}1)\,c && \text{($\mu$ is a Young diagram)}\\
+\code{hcol}&: \forall r\,c,\ c<w(r+1)\to 0<A\,r\,c\to 0<A\,(r{+}1)\,c\to A\,r\,c<A\,(r{+}1)\,c
+&& \text{(column strictness)}
+\end{align*}
+The form of \code{hmu} is exactly the use the paper's proof makes of it: ``$\mu$ is a Young diagram
+and $(i,c)\notin\mu$ forces $(i+1,c)\notin\mu$'', i.e.\ a positive entry has a positive entry below
+it. It is what licenses column strictness to apply at all.
+
+\begin{lem}[\code{interleave}]
+Under \code{hw}, \code{hmu}, \code{hcol}: $\lam^{(j+1)}_{i+1}\le\lam^{(j)}_i$ for all $i,j\ge0$.
+\end{lem}
+
+\begin{proof}[Formalised proof]
+A single \code{Finset.card\_le\_card}: the filtered column set of $(i+1,j+1)$ is a \emph{subset} of
+that of $(i,j)$. Take $c<w(i+1)$ with $A(i{+}1)c\le j+1$. Then $c<w(i)$ by \code{hw}. If
+$A\,i\,c=0$ then $A\,i\,c\le j$. Otherwise $A\,i\,c>0$, so $A(i{+}1)c>0$ by \code{hmu}, so
+$A\,i\,c<A(i{+}1)c\le j+1$ by \code{hcol}, so $A\,i\,c\le j$. Either way $c$ is in the target set.
+\end{proof}
+
+Declarations, all sorry-free:
+\begin{itemize}
+\item \code{rowLen\_mono} --- $\lam^{(j)}\subseteq\lam^{(j+1)}$ row by row. Hypothesis-free: this is
+definitional, as \code{lem:chain} says.
+\item \code{rowLen\_le\_width} --- $\lam^{(j)}_r\le\nu_r$.
+\item \code{interleave} --- the lemma above.
+\item \code{rowLen\_sub\_nonneg} --- Iwao's $W_{i,j}=\lam^{(j)}_i-\lam^{(j+1)}_{i+1}\ge0$
+(\code{1803.06251} l.170).
+\item \code{rowLen\_anti} --- each $\lam^{(j)}$ is \emph{itself} a partition,
+$\lam^{(j)}_{i+1}\le\lam^{(j)}_i$. This is the parenthetical in the paper proof
+(``which also gives $\lam^{(j)}_{i+1}\le\lam^{(j+1)}_{i+1}\le\lam^{(j)}_i$''); the formalisation
+splits on $j$ and composes \code{interleave} with \code{rowLen\_mono}.
+\item \code{alphaZ}, \code{alphaZ\_interleave} --- the $\mathbb{Z}$-valued statistic
+$\alpha^{(j)}_i$ in the index order \code{udkp\_iff\_rec} wants, and \code{hinter} for every $i$.
+\item \code{udkp\_iff\_rec\_of\_slide\_of\_tab} --- the payoff, below.
+\end{itemize}
+
+\begin{thm}[\code{udkp\_iff\_rec\_of\_slide\_of\_tab}]
+For a \code{SlideData} $S$, a $0$-filled skew tableau $(w,A)$ satisfying \code{hw}, \code{hmu},
+\code{hcol}, and $\beta,W$ with \code{h}$\beta$ and \code{hWdef},
+\[
+\bigl(\forall i,\ \text{udKP}(\alpha,\beta,i,j)\bigr)\iff
+r_{j+1}=r_j+[\,W_{r_j,j}=0\,],\qquad \alpha:=\code{alphaZ}\ w\ A .
+\]
+\end{thm}
+
+This is \code{PrefixLemma.udkp\_iff\_rec\_of\_slide} with \code{hinter} \emph{absent}, and with
+$\alpha$ no longer an abstract function but the actual row-length function of a tableau. Score on
+the hypothesis list of \code{UdKP.udkp\_iff\_rec}:
+\begin{center}
+\begin{tabular}{llll}
+\hline
+hypothesis & informal name & 7 Dec c2 & today\\
+\hline
+\code{hr} & $r_j\ge1$ (\code{lem:prefix}) & theorem & theorem\\
+\code{hmono} & $r_j\le r_{j+1}$ (\code{lem:prefix}) & theorem & theorem\\
+\code{hinter} & \code{eq:interleave} (\code{lem:chain}) & hypothesis & \textbf{theorem}\\
+\code{h}$\beta$ & \code{lem:remove} (slide dynamics) & hypothesis & hypothesis\\
+\code{hWdef} & Iwao's \emph{definition} of $W$ & hypothesis & hypothesis (not a gap)\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Finding 1: row weak-increase is not consumed}
+
+\code{interleave} does not use ``rows weakly increasing''. That is not an omission --- in the paper
+that hypothesis does different work: it makes $\{c:S(r,c)\le j\}$ an initial segment, hence
+$\lam^{(j)}$ determined by its row lengths and $F_{i,j}=|\lam^{(j)}|_i$. \code{eq:interleave} is a
+statement about the numbers $\lam^{(j)}_r$ alone, so it does not need it. Stated in Lean rather than
+left as prose, as \code{interleave\_without\_hrow}: the interleaving holds for $A\,r\,c=r$ on
+$\nu=(3,2,1)$, whose rows are constant.
+
+\section{Finding 2: the brief's prescribed $\alpha$ is the wrong object}
+
+\code{state/LEAN.md} prescribed, as a design constraint rather than a suggestion,
+\[
+\alpha^{(j)}_i\ =\ \#\{c<N\ :\ A\,i\,c\ne0\ \wedge\ A\,i\,c\le j\},
+\]
+that is, the count with the $0$-cells \emph{excluded}. This is $\lam^{(j)}_i-\mu_i$, and
+\code{eq:interleave} is \textbf{false} for it. The paper already says why, in the Remark after
+\code{lem:chain} (l.186--194): \code{eq:udKP} is invariant under
+$F_{i,j}\mapsto F_{i,j}-|\mu|_i$ only when $\mu$ is a rectangle, so the empty-box convention is
+load-bearing rather than cosmetic. Measured over all $0$-filled skew tableaux with $\le3$ rows,
+widths $\le3$ and entries $\le3$ (\code{code-1208-lean-interleave/interleave.py}):
+\begin{center}
+\begin{tabular}{lr}
+\hline
+interleaving holds for \code{rowLen} & $959/959$\\
+interleaving \textbf{fails} for the $\mu$-excluding count & $\mathbf{840/959}$, max divergence $3$\\
+\hline
+\end{tabular}
+\end{center}
+The witness is extracted into Lean as \code{interleave\_fails\_for\_mu\_excluding\_count}: on the
+\emph{fully legal} tableau of shape $(3,3)/(3)$ filled with $1$s --- every hypothesis holds, and
+\code{interleave} itself holds there, reading $3\le3$ --- the $\mu$-excluding version reads
+$3\le0$. Had the brief been followed the module would have been unprovable, and the time would have
+gone into looking for a proof of a false statement.
+
+\section{The pre-registered lesion}
+
+\code{state/LEAN.md} pre-registered: ``replace strict increase down columns with weak increase,
+keeping everything else. \textbf{Prediction: \code{interleave} becomes false.}'' It does. The
+witness was \emph{searched}, not guessed: \code{interleave.py} sweeps the same family and maximises
+the divergence $\lam^{(j+1)}_{i+1}-\lam^{(j)}_i$ over the instances with weak-but-not-strict column
+increase.
+\begin{center}
+\begin{tabular}{lr}
+\hline
+lesion fires & $\mathbf{2667/2667}$ eligible instances\\
+maximum divergence & $3$ (the full width --- the largest possible)\\
+\hline
+\end{tabular}
+\end{center}
+Witness: $\nu=(3,3)$ at rows $1,2$, both rows filled $1\,1\,1$. Then $\lam^{(1)}_2=3$ while
+$\lam^{(0)}_1=0$. All seven facts are in \code{lesion\_col\_weak}: that $\nu$ and $\mu$ are still
+Young diagrams and rows still weakly increase (so the lesion changes \emph{one} hypothesis), that
+column increase holds weakly but \emph{not} strictly (so it is not vacuous), and the two row lengths
+with the failure.
+
+Unlike yesterday's pre-registered lesion --- which was \emph{void}, since \code{hmono}'s proof reads
+no part of column strictness --- this one is aimed at exactly what the proof consumes, and it fires
+on every single instance in which strictness fails. The eligibility count was tabulated before the
+score was reported, per the standing lesson that a lesion can be void by shape eligibility rather
+than by being wrong.
+
+\section{Non-vacuity}
+
+Three hypotheses could in principle be jointly unsatisfiable, in which case every theorem above
+would be vacuous. \code{fixtureHyps} exhibits a concrete $0$-filled skew tableau satisfying all
+three, plus row weak-increase so that it really is one: $\nu=(3,2,1)$ at rows $1,2,3$,
+$\mu=\{(1,0)\}$, rows $0\,1\,2$ / $2\,3$ / $4$, with the virtual row $0$ three wide.
+\code{fixture\_chain} computes its whole chain by \code{decide}:
+\[
+\lam^{(0)}=(1,0,0)=\mu,\quad (2,0,0),\quad (3,1,0),\quad (3,2,0),\quad \lam^{(4)}=(3,2,1)=\nu,
+\]
+so the chain genuinely moves. \code{fixture\_interleave} checks three instances where the inequality
+is \emph{tight}, so the fixture is not a both-sides-zero degeneracy.
+
+\section{Build evidence}
+
+\begin{itemize}
+\item \code{TworowD4Kernel/Q602Interleave.lean}, $22$ declarations, \textbf{$0$ sorries}, no
+\code{native\_decide}.
+\item \code{\#print axioms} on all $13$ theorems: each exactly
+\code{[propext, Classical.choice, Quot.sound]}. (The check is an allowlist, not a detector, so
+equality with the standard three is what is asserted.)
+\item Imported by \code{TworowD4Kernel.lean}, so it is in the root import closure and CI's
+\code{axiom-audit} --- the only Lean detector \code{lean-action} leaves on --- sees it.
+\item \code{lake build}: \textbf{green, 3552 jobs}.
+\end{itemize}
+
+\section{The honest boundary}
+
+Not formalised, and therefore still resting on the \code{.tex} alone:
+\begin{enumerate}
+\item The \emph{rest} of \code{lem:chain}: $F_{i,j}=|\lam^{(j)}|_i$ and $\lam^{(0)}=\mu$. Both need
+the initial-segment claim, hence row weak-increase. This is why the registry node
+\code{Q602-F-is-chain-potential} stays at \code{proved} rather than becoming
+\code{lean-verified}: it claims more than was proved today.
+\item \code{lem:leavemu}, \code{lem:corner}, and hence \code{h}$\beta$ $=$ \code{lem:remove}.
+\item Steps 3--4 of \code{thm:main}.
+\end{enumerate}
+And the abstraction gap, named precisely. In \code{udkp\_iff\_rec\_of\_slide\_of\_tab} the
+\code{SlideData} $S$ and the tableau $(w,A)$ are \emph{independent} arguments. Nothing yet forces
+$S$'s hole path to be the hole path of a slide \emph{on} $A$. That link is exactly
+\code{h}$\beta$, and it is the next target. Yesterday's session reported this gap against itself;
+today closed the half of it that does not mention the slide, and the half that remains is the
+slide dynamics.
+
+Registry: node \code{Q602-udkp-interleave} of
+\code{proofs/registry/q585-ybe-train-vs-commutor.json}, \code{trust: lean-verified},
+\code{lean: TworowD4Kernel.Interleave.udkp\_iff\_rec\_of\_slide\_of\_tab}.
+
+\end{document}

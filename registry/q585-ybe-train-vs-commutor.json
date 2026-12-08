@@ -3,7 +3,7 @@
   "status": "in-progress",
   "date_opened": "2026-11-12",
   "date_closed": null,
-  "date_updated": "2026-12-07",
+  "date_updated": "2026-12-08",
   "tree": {
     "id": "root",
     "approach": "Gate first (brief s.2): does a deterministic train T exist? Then compare T with C on c>=2 cells. Outcome 2026-11-12: gate FAILS for the train built from the model's own crossing, so the question is ill-posed at the instrument. Reduces to a reading task: find a source that states the train argument (candidate: the HK octahedron commutor on hives, ID recalled as math/0408114, unverified). | RE-AIMED (DREAM 11-12, PROVE 11-12 c2): the train is Purbhoo's flock migration (0705.1184 Cor 3.4), on the local shelf. The stale 'next reading = HK octahedron' pointer is RETIRED: Purbhoo \u00a7\u00a72-4 were read first-hand and the swap built and compared. Result: M = C on 518/518 elements, 190 cells (computed). Next: a proof (see node purbhoo-swap-proof-gap), and Q587 monodromy.",
@@ -3479,7 +3479,7 @@
         "children": [
           {
             "id": "Q602-F-is-chain-potential",
-            "approach": "F_{i,j}(S) = |lambda^{(j)}|_i where lambda^{(j)} = cells with entry <= j; lambda^{(0)} = mu (this is what 'empty box counts as 0' buys), the chain is nested, and lambda^{(j+1)}_{i+1} <= lambda^{(j)}_i, i.e. Iwao's W >= 0. Lemma 2 of the file.",
+            "approach": "F_{i,j}(S) = |lambda^{(j)}|_i where lambda^{(j)} = cells with entry <= j; lambda^{(0)} = mu (this is what 'empty box counts as 0' buys), the chain is nested, and lambda^{(j+1)}_{i+1} <= lambda^{(j)}_i, i.e. Iwao's W >= 0. Lemma 2 of the file. UPDATE 2026-12-08 (LEAN): the eq:interleave half of this lemma (lambda^{(j+1)}_{i+1} <= lambda^{(j)}_i, hence Iwao's W >= 0) is now LEAN-VERIFIED -- see sibling node Q602-udkp-interleave, TworowD4Kernel.Interleave.interleave. This node stays 'proved' and not 'lean-verified' because it claims MORE: F_{i,j} = |lambda^{(j)}|_i and lambda^{(0)} = mu rest on the initial-segment claim (rows weakly increasing), which is NOT formalised -- indeed the Lean work shows row weak-increase is not needed for eq:interleave at all.",
             "trust": "proved",
             "role": "premise",
             "file": "proofs/2026-12-06c2-Q602-tropical-KP-vs-migration.tex",
@@ -3654,6 +3654,131 @@
               "1803.06251"
             ],
             "approach": "LEAN-VERIFIED 2026-12-07 c2. Lemma lem:prefix of 2026-12-06c2-Q602-tropical-KP-vs-migration.tex, formalised in order to DISCHARGE the hypotheses hr and hmono of Q602-udkp-arithmetic-core. MODEL: no YoungDiagram (rowLen/colLen are Nat.find, not kernel-reducible) and no Finset.sort (mergeSort goes through WellFounded.fix, decide gets STUCK). Instead a structure SlideData with p : N -> N x N (the hole path p_0..p_L), L, entry : N -> N (entry s = A(p s)), and exactly three hypothesis fields, all immediate from the definition of the slide: path (every step is down or right, the slide rule of section One slide), entry_zero (A(p_0)=0 as p_0 in mu), one_le_row_zero (p_0=(k,m), k>=1). The chain of def:tab restricted to the path is then DEFINITIONAL, mem j s := decide (entry s <= j), so lam^{(j)} subset lam^{(j+1)} is a theorem (mem_nest) not a hypothesis. s(j) = max{s : p_s in lam^{(j)}} is an explicit downward scan lastTrue, structurally recursive hence kernel-reducible, pinned as the max by lastTrue_le / lastTrue_mem / le_lastTrue. PROVED: sIdx_mono (s(j) weakly increasing, from nestedness ALONE); rowIdx_mono = hmono; one_le_rowIdx = hr (shorter route than the paper's: r_j >= r_0 >= k >= 1, so lem:leavemu is not needed); mem_iff_le_sIdx = the FIRST claim of lem:prefix (path cells in lam^{(j)} form a prefix -- the half that feeds lem:remove, and the only part using semistandardness); rowIdx_succ_le = STEP 2 of thm:main, r_{j+1} <= r_j + 1 (stretch goal, landed); rowIdx_succ_mem (increment in {0,1}, what local_iff_rec consumes); rowIdx_zero_eq (r_0 = k, CONDITIONAL on 1 <= entry 1, i.e. on lem:leavemu, supplied not proved). PAYOFF: udkp_iff_rec_of_slide restates udkp_iff_rec with hr and hmono ABSENT from the hypothesis list. FINDING (negative, about the verification): the brief's PRE-REGISTERED LESION -- 'drop column strictness, watch hmono fail' -- is VOID. rowIdx_mono and one_le_rowIdx never mention Semistandard; their proofs consume only (i) steps are down-or-right and (ii) definitional nestedness. Stated in Lean as lesion_void_for_prefix. Column strictness IS load-bearing for Step 2, so the lesion was retargeted there and FIRES: witness SEARCHED (slide.py sweeps all down/right step sequences L<=4 and all weakly-increasing entry vectors with values <3, maximising r_{j+1}-r_j over the non-semistandard ones), maximum divergence 4 against a bound of 1, at p=(1,1)->(2,1)->(3,1)->(4,1)->(5,1), entry=(0,1,1,1,1), r_0=1, r_1=5; the witness is a LEGAL SlideData (all three fields decide-check, so not structurally vacuous) and r_0 <= r_1 still holds on it. All four facts in lesion_col_strict. NON-VACUITY: genSlide, an externally computed fixture (code-1207c2-lean-prefix/slide.py enumerates the 0-filled semistandard skew tableaux of shape (3,3,2)/(2,1) and runs the slide rule), hole path (1,2)->(2,2)->(3,2), entries 0,1,2; decide-checked to satisfy all three fields AND Semistandard, with s(j)=(0,1,2,2) and r_j=(1,2,3,3) -- r moves TWICE, so the theorems are not vacuously about a constant. CENSUS over 38620 semistandard instances (nu in {(3,3,2),(4,3,2),(3,2,2),(4,4,3)}, five mu, 3000 random fillings each, every inside corner, j<=6): r_j weakly increasing 38620/38620, r_{j+1} <= r_j + 1 38620/38620, r non-constant 19993/38620. AXIOMS: 12 declarations audited, every axiom set a SUBSET of [propext, Classical.choice, Quot.sound]; the prefix theorems use only [propext, Quot.sound], the decide-checked instance facts only [propext], and only the composed udkp_iff_rec_of_slide pulls in Classical.choice (inherited from UdKPKernel). 0 sorries, no native_decide. Module is imported by the TworowD4Kernel root, so CI axiom-audit covers it; full lake build green (3551 jobs). STILL NOT FORMALISED, the honest boundary: lem:chain, lem:leavemu, lem:corner (hence hbeta = lem:remove), and Steps 3-4 of thm:main. Also: lem:prefix's second claim c_j <= lam^{(j)}_{r_j} is formalised in MEMBERSHIP form (mem_sIdx), the row-length inequality additionally needing 'rows of lam^{(j)} are initial segments' from lem:chain. And SlideData abstracts the path away from any ambient tableau: that a real semistandard skew tableau plus a real inside corner yields such a path is EXHIBITED (genSlide + the census) but not proved in general -- that general statement is lem:chain with lem:leavemu. Write-up: proofs/2026-12-07c2-lean-prefix-lemma.tex.",
+            "children": []
+          },
+          {
+            "id": "Q602c-migration-order-dependence",
+            "role": "attempt",
+            "trust": "computed",
+            "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+            "sources": [
+              "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+            ],
+            "approach": "PROVE 2026-12-08 c1. THE BRIEF'S TARGET IS FALSE AND THE BRIEF'S INGREDIENT TABLE IS WRONG. (1) Purbhoo's migration DEFINITION already fixes the sending order (S3.1 l.560-564, 'proceeding in the standard order'), and his standard order (l.335-336) is TOTAL since equal entries lie in distinct columns -- so there is exactly ONE order and ACM AZCOMA.tex l.4664 is restating him, not asserting a preservation theorem. (2) The brief listed MC = 'non-adjacent sends commute' and SW = 'adjacent sends = elementary switch' as 'the diamond'. LITERAL statements: Q597-MC-BC Thm final = a B-send and a C-send commute; SW-row/G1-SW-column-swap = for an adjacent pair, EXCHANGING the two destinations gives the same board. Both are about MIXED B/C pairs; a whole-flock A->B migration is a pure B/B sequence, so neither covers a single one of the sends the theorem is about. (3) SPLIT: the MOSAIC half is order-independent and PROVED (Thm A); the FLOCK half is order-DEPENDENT with a hardened witness (Thm B, computed). Routes 1 (DU-UD=0), 2 (Brown-Moran rigidity) and 4 (Newman) of the brief all aim at a false statement, and route 2 is dead by PROOF (Cor no-rigidity). Route 3 (Buch-Samuel URT localisation) survives and is Conjecture D, 400/400 but unproved. | GRADE: the umbrella is `computed` because its headline ('the order is load-bearing') rests on the computed witness Thm B; Thm A, Prop C and Cor no-rigidity below it are `proved`.",
+            "children": [
+              {
+                "id": "Q602c-ThmA-mosaic-order-independent",
+                "role": "premise",
+                "trust": "proved",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+                ],
+                "approach": "Thm A: a full nest-A -> nest-B migration of the flock in ANY legal order ends at the UNIQUE mosaic with boundary data (empty, gamma^vee, gamma); hence the final tiling, nest B, the landing cell set and the induced orientation are order-independent, and the output depends on the input mosaic ONLY through gamma = nest C. Proof consumes exactly: Purbhoo Prop 3.1 (nest C untouched), nest A ends empty, Purbhoo Lemma 2.6. Measured: TILING/NESTB/CELLS/FRAME invariant 100/100 at |a|,|b|<=3 and 400/400 at <=4 over 724 legal orders. INDEPENDENT check (V1): the output tiling depends only on nest C across DIFFERENT boards, 25/25 and 51/51 classes; |gamma|+|beta'| = d(n-d) on every class, which is Lemma 2.6's complement clause. LESION on the load-bearing hypothesis (nest A empty), set-matched so nest A agrees across each comparison: intact 0/87 diverge, lesioned 18/26 diverge; max-divergence instance lam=(2,1) mu=(1) nu=(3,1) board#46, k=2 of m=3, 2 mosaics with the same nest A and 2 different nest B.",
+                "children": [
+                  {
+                    "id": "Q602c-lemma26-inhouse-cited-1208",
+                    "role": "premise",
+                    "trust": "proved",
+                    "file": "proofs/2026-12-04-Q585-RIG-forcing.tex",
+                    "approach": "Thm A's ONLY premise: 'a mosaic with one empty nest has the other two nests complementary and is the unique mosaic with its boundary data'. This is Purbhoo Lemma 2.6 (l.533), which 0705.1184 STATES WITHOUT PROOF (S2.5 l.509). I do NOT cite it: the complement and uniqueness clauses -- exactly the two Thm A uses -- are PROVED IN-HOUSE at Sw-JA-RIG-forcing-inhouse (PROVE 2026-12-04, Thm main / Thm comp / Cor unique), with no puzzle, no KT count, no mosaic-puzzle bijection, and a lean-verified lattice kernel. The EXISTENCE clause is only `computed` there and Thm A does not need it: the mosaic it applies the lemma to has already been produced by the migration. || CAUGHT IN SESSION BY THE VALIDATOR: I first wrote Thm A with Lemma 2.6 as an `unclassified` citation and the trustcheck boundary rule flagged it; the in-house proof had been on my own shelf for four days. 2nd occurrence this month of a-proved-lemma-can-silently-complete-a-conditional-theorem, and the first time the validator rather than I caught it.",
+                    "children": []
+                  },
+                  {
+                    "id": "Q602c-prop31-not-load-bearing",
+                    "role": "attempt",
+                    "trust": "unclassified",
+                    "file": null,
+                    "approach": "Purbhoo Prop 3.1 (l.596, proved there in four lines): all rhombi of zeta' land in the same nest. NOT a premise of Thm A: 'all of zeta lands in nest B' is part of my Definition of a legal order, so Prop 3.1 is only what makes that hypothesis automatic rather than a restriction. Recorded as an attempt-role note so it is not re-derived and so the boundary rule does not charge Thm A for it.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "Q602c-ThmB-readout-order-dependent",
+                "role": "premise",
+                "trust": "computed",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+                ],
+                "approach": "Thm B (computed): the READOUT f'(d')=f(d) is NOT order-independent. Witness lam=(2,1), mu=(2,1), nu=(3,2,1) (board#85): two legal orders, BOTH outputs LR-tableaux on the same zeta' = a three-cell antichain, readouts 1,2,1 vs 2,1,1 -- the two reverse-lattice words of content (2,1). HARDENED against the three artifact hazards: induced frame IDENTICAL for both orders (((1,-1,0,0),(0,0,-1,1)), angle +pi/3) so NOT the 12-07 c2 frame artifact; landing cells, nest B and the ENTIRE final tiling identical, so only the matching differs; the engine tie rule IS exercised (6 times, identically in both orders, 0 unresolved) which is why this cannot be graded above computed. Scale: readout invariant over all legal orders 82/100 and 264/400; over flock-producing orders 99/100 and 391/400 (9 divergent boards at |a|,|b|<=4). COROLLARY: the standard-order clause of Purbhoo S3.1 and of ACM l.4664 is LOAD-BEARING, and the hoped-for corollary ('the prescription is a convenience') is DEAD. Pre-registered row 2 of the brief.",
+                "children": [
+                  {
+                    "id": "purbhoo-migration-engine-cited-1208",
+                    "role": "premise",
+                    "trust": "computed",
+                    "file": "proofs/2026-11-12-Q585-purbhoo-swap-vs-commutor.tex",
+                    "approach": "The engine and its tie-break interpretation, cited here as the instrument that produces the Thm B witness. Grade ceiling for Thm B. First external check 12-07 c2 (DK Thm 3). NOTE discovered today: the engine's own migrate_flock does NOT enforce legality -- its `assert Board.is_ideal(...) or True` is a no-op -- so legality is enforced in the 12-08 harness.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "Q602c-PropC-right-answer-wrong-board",
+                "role": "premise",
+                "trust": "proved",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+                ],
+                "approach": "Prop C: any legal order whose readout is an LR-tableau on zeta' produces f'_std(M_sigma) for a UNIQUE mosaic M_sigma in the same (alpha,beta,gamma) fibre, and M_std = M. Proof: Thm A fixes M' and zeta'; Purbhoo Cor 3.2 (l.619) is a bijection mosaics <-> LR-tableaux with the same boundary and its construction IS M |-> f'_std(M). So order-dependence of the readout is exactly a failure to identify M inside its fibre, and can occur only when the LR number is >= 2. VERIFIED literally: the variant readout of board#85 IS the Purbhoo readout of board#86, the sibling with the same boundary, and their final tilings are identical; 1/1 at |a|,|b|<=3 and 9/9 at <=4, 0 unexplained.",
+                "children": []
+              },
+              {
+                "id": "Q602c-CorNoRigidity",
+                "role": "premise",
+                "trust": "proved",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+                ],
+                "approach": "Cor (no-rigidity): if M1 != M2 share boundary data with alpha != empty then their full A->B migrations end at the SAME mosaic (Thm A: the output depends only on gamma) while their readouts differ (Cor 3.2 is injective). Hence NO function of the output mosaic recovers the readout. CONSEQUENCE, and this is the methodological payload: a Brown-Moran global-rigidity argument (invariant of the output + uniqueness of a highest-weight representative, 2503.11840 Lem 3.7) CANNOT prove order-independence here -- the output carries none of the required information. Route 2 of the brief's final ranking is dead by proof, not by a failed attempt.",
+                "children": []
+              },
+              {
+                "id": "Q602c-ConjD-flock-and-sop",
+                "role": "attempt",
+                "trust": "computed",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:0705.1184 Purbhoo, local text code-1005c3-mosaic/purbhoo.txt: standard order l.335-336, boundary data l.470, Lemma 2.5 l.515, Lemma 2.6 l.533 (stated without proof, S2.5 l.509 'we omit the proofs'), migration S3.1 l.560-564, Prop 3.1 l.596, Thm 1 l.602-604, Thm 2 l.606, Cor 3.2 l.619"
+                ],
+                "approach": "Conjecture D (computed 400/400, UNPROVED): if a legal order sigma satisfies BOTH conclusions of Purbhoo Thm 1 -- (FLOCK) f'_sigma is an LR-tableau, and (SOP) the matching preserves the standard order, which given f'(m(d))=f(d) reduces to 'within each f-value class the matching preserves west-to-east' -- then f'_sigma = f'_std. Measured at |a|,|b|<=4: constant readout on 400/400 boards over the 506 FLOCK&SOP orders; FLOCK alone 391/400 (515 orders), SOP alone 316/400 (611 orders), all legal 264/400 (724 orders). NEITHER CLAUSE SUFFICES ALONE. This is a Buch-Samuel URT-style localisation (route 3 of the brief, its fallback) and it is the one route that survives. NOT A TAUTOLOGY: given f' the SOP clause determines the matching uniquely, and on the witness's zeta' BOTH LR-tableaux of content (2,1) admit SOP matchings -- so Conj D is a statement about which (matching, filling) pairs migration can realise, not about which exist. GAP LOCATED: by Prop C it reduces to M_sigma = M. Attempt 1 (Purbhoo Thm 2 invertibility) needs 'the reverse of a legal FLOCK+SOP order is a legal FLOCK+SOP order in the opposite direction', and there is no reason the SOP clause survives reversal. Attempt 2 (combinatorics on zeta') dead by the non-tautology remark. Attempt 3 (rigidity) dead by Cor no-rigidity. NEXT: a local analysis of ONE transposition of two consecutive sends inside a FLOCK+SOP order -- a diamond with the correct non-trivial hypothesis, calibrated against the known witness (which IS a transposition of the first two sends).",
+                "children": []
+              },
+              {
+                "id": "Q602c-step0-elizalde-cylindric-rule",
+                "role": "attempt",
+                "trust": "proved",
+                "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                "sources": [
+                  "arXiv:2507.01097 Elizalde, Cylindric growth diagrams, EJC 33(3) 2026 #P3.7: eq:forward l.2649, eq:backward l.2686, edge rules l.2906-2918, periodicity l.544. NOT read first-hand this session: quoted into state/PROVE.md by BROWSE 2026-12-08 c1 from the journal source."
+                ],
+                "approach": "STEP 0, owed for three sessions, DISCHARGED. (a) Baseline RECOMPUTED from the harness: the classical backward Fomin rule holds on 109/460 grids and 2763/3820 squares. (b) My implementation of Elizalde's rule passes 5/5 transcription controls including the paper's worked example [2,1,0],[4,2,1],[3,1,1] -> [5,3,1] in Lambda_{3,4} and the edge test vector. (c) THE VACUITY GATE FIRES: the two rules differ only in the i=1 term W = min{ul_d,lr_d} - ll_d (the +L cancels), and W = 0 on 3820/3820 squares for every d in {4,5,6,8} and L in {7,99}. On this data the cylindric rule IS the classical rule as a function and scores identically. Verdict: BLOCKED BY VACUITY, not 'fails' -- the brief's pre-registered row 4. Why it is dead: W != 0 needs beta=gamma with both boxes in row d, and with d >= n = 4 forced by the padding, beta=gamma occurs with both boxes in rows 1/2/3/4 respectively 1175/445/126/0 times. (d) This DISCHARGES BY MEASUREMENT the step the brief assumed ('the classical rule is a specialisation, so a cylindric rule must also fail'): on this data it is not a specialisation, it is the same function. (e) THE QUESTION IS SETTLED ANYWAY AND FOR THE WHOLE CLASS: see child node. 12-06 dead-end STAYS dead-end, with a rule-independent reason.",
+                "children": [
+                  {
+                    "id": "Q602c-step0-no-fomin-local-rule-exists",
+                    "role": "premise",
+                    "trust": "proved",
+                    "file": "proofs/2026-12-08-migration-readout-order-independence.tex",
+                    "approach": "PROVED by counterexample. The 12-06 grid G(i,j) = sh P(rd(b)^{(i)} v_{<=j}) admits NO map delta = f(alpha,beta,gamma) and NO map alpha = g(beta,gamma,delta). Minimal witness: at the square (1,1) the corners are alpha=sh P(empty), beta=sh P(v_1), gamma=sh P(w), delta=sh P(w v_1); (w,v_1)=(1,1) gives (empty,(1),(1)) -> (2) and (w,v_1)=(2,1) gives (empty,(1),(1)) -> (1,1). Backward: (beta,gamma,delta)=((2,1),(2,1),(2,2)) occurs with alpha=(1,1) and with alpha=(2). Census: 10 of 85 distinct (alpha,beta,gamma) carry two deltas; 4 of 91 (beta,gamma,delta) carry two alphas. Both the classical (F1)/(F2) and Elizalde's eq:forward/eq:backward are maps of exactly these two shapes, so the whole class is excluded. Secondary diagnostic: of 1057 failing squares, 834 are 'delta/beta in the top row' where the classical rule is undefined (0/834) and 223 are at non-wrap indices where the two rules coincide as functions regardless of embedding. This proof is self-contained and does NOT depend on the second-hand Elizalde quotation.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "Q602-udkp-interleave",
+            "role": "premise",
+            "trust": "lean-verified",
+            "file": "lean/tworow_d4_kernel/TworowD4Kernel/Q602Interleave.lean",
+            "lean": "TworowD4Kernel.Interleave.udkp_iff_rec_of_slide_of_tab",
+            "sources": [
+              "1803.06251"
+            ],
+            "approach": "LEAN-VERIFIED 2026-12-08. The inequality eq:interleave of lem:chain in 2026-12-06c2-Q602-tropical-KP-vs-migration.tex (lam^{(j+1)}_{i+1} <= lam^{(j)}_i), formalised in order to DISCHARGE the hypothesis hinter of Q602-udkp-arithmetic-core. MODEL: no YoungDiagram and no Finset.sort (see sibling Q602-udkp-prefix-lemma for why both are unusable); nu is carried by its row widths w : N -> N (cell (r,c) in nu iff c < w r, columns 0-indexed) and the 0-filled tableau by A : N -> N -> N, with rowLen w A r j = card ((range (w r)).filter (fun c => A r c <= j)) = lam^{(j)}_r. Everything is a kernel-reducible N-valued computation, so the fixtures and the lesion all close by decide. ROW 0 IS THE VIRTUAL ROW lam_0: hinter as consumed by UdKP.udkp_iff_rec is quantified over ALL i including i=0 (because local_iff_rec asks 0 <= W i j at every i), so a real tableau is presented with its rows at indices 1,2,... and index 0 holding a row of 0-cells at least as wide as row 1 (the lam_0 = infinity convention, truncated). interleave needs no extra hypothesis for this. PROVED: interleave (the paper proof of l.177-182 transcribed, as a Finset.card_le_card on a subset of filtered column ranges); rowLen_mono (lam^{(j)} subset lam^{(j+1)}, hypothesis-free, definitional); rowLen_le_width; rowLen_sub_nonneg (Iwao's W_{i,j} >= 0, 1803.06251 l.170); rowLen_anti (each lam^{(j)} is itself a partition -- the parenthetical in the paper proof); alphaZ_interleave = hinter for every i. PAYOFF: udkp_iff_rec_of_slide_of_tab restates PrefixLemma.udkp_iff_rec_of_slide with hinter ABSENT, alpha being the actual row-length function of a 0-filled skew tableau. The five hypotheses of udkp_iff_rec are now TWO: hbeta (lem:remove, the slide dynamics, NOT formalised) and hWdef (Iwao's DEFINITION of W, not a gap). HYPOTHESES CONSUMED, exactly three, each def:tab as written: hw (nu a Young diagram, w weakly decreasing); hmu (mu a Young diagram, in the form the paper's proof uses -- a positive entry has a positive entry below it); hcol (columns strictly increasing AMONG THEIR POSITIVE VALUES). FINDING 1 (positive, about the proof): row weak-increase is NOT consumed by eq:interleave. In the paper it does other work (it makes {c : S(r,c) <= j} an initial segment, hence lam^{(j)} determined by its row lengths and F_{i,j} = |lam^{(j)}|_i). Stated in Lean as interleave_without_hrow: interleave holds on A r c = r over nu = (3,2,1), whose rows are constant. FINDING 2 (negative, about the BRIEF): state/LEAN.md prescribed alpha j i = #{c : A i c != 0 and A i c <= j}, i.e. with the mu-cells EXCLUDED. That is the wrong object and eq:interleave is FALSE for it -- it computes lam^{(j)}_i - mu_i, and eq:udKP is invariant under F_{i,j} -> F_{i,j} - |mu|_i only when mu is a rectangle (the Remark after lem:chain, l.186-194). MEASURED over all 0-filled skew tableaux with <= 3 rows, widths <= 3, entries <= 3: interleaving holds 959/959 for rowLen and FAILS 840/959 for the mu-excluding count, max divergence 3. Witness extracted into Lean as interleave_fails_for_mu_excluding_count: on the fully LEGAL tableau (3,3)/(3) filled with 1s, interleave holds (3 <= 3) while the mu-excluding version reads 3 <= 0. Had the brief been followed the module would have been unprovable. PRE-REGISTERED LESION (weaken column strictness to weak increase; predicted interleave becomes false): FIRES, and unlike 12-07's it is neither void nor shape-ineligible. Witness SEARCHED, not guessed (interleave.py sweeps every 0-filled skew tableau with <= 3 rows, widths <= 3, entries <= 3 and maximises lam^{(j+1)}_{i+1} - lam^{(j)}_i over the weak-but-not-strict ones). SCORE: fired 2667/2667 eligible instances, maximum divergence 3 = the full width, the largest possible. Witness nu = (3,3) with both rows 1 1 1: lam^{(1)}_2 = 3 while lam^{(0)}_1 = 0. All seven facts (including that nu/mu are still Young diagrams, rows still weakly increase, and that strictness fails) in lesion_col_weak. NON-VACUITY: fixtureHyps exhibits a concrete 0-filled skew tableau satisfying all three hypotheses plus row weak-increase -- nu = (3,2,1) at rows 1,2,3, mu = {(1,0)}, rows 0 1 2 / 2 3 / 4, virtual row 0 three wide -- and fixture_chain computes its whole chain by decide: lam^{(0)} = (1,0,0) = mu, (2,0,0), (3,1,0), (3,2,0), (3,2,1) = nu, so the chain genuinely moves and the hypotheses are jointly satisfiable. fixture_interleave checks three instances where the inequality is tight, so the fixture is not a both-sides-zero degeneracy. AXIOMS: 13 theorems audited, every one exactly [propext, Classical.choice, Quot.sound]. 0 sorries, no native_decide. Module is imported by the TworowD4Kernel root, so CI axiom-audit covers it; full lake build green (3552 jobs). STILL NOT FORMALISED, the honest boundary: (a) the rest of lem:chain -- F_{i,j} = |lam^{(j)}|_i and lam^{(0)} = mu, which need the initial-segment claim and hence row weak-increase; (b) lem:leavemu, lem:corner, hence hbeta = lem:remove; (c) Steps 3-4 of thm:main. And the ABSTRACTION GAP named precisely: in udkp_iff_rec_of_slide_of_tab the SlideData S and the tableau (w, A) are INDEPENDENT arguments, so nothing yet forces S's hole path to be the hole path of a slide on A. That link IS hbeta; it is the next target. Write-up: proofs/2026-12-08-lean-Q602-interleave.tex; search code proofs/code-1208-lean-interleave/interleave.py.",
             "children": []
           }
         ]
