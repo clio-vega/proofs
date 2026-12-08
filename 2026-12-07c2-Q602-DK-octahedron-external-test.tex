@@ -1,0 +1,314 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pol}{\mathit{Pol}}
+\title{An external calibration of the migration engine:\\
+Danilov--Koshevoy's octahedron bijection on the ud-KP array}
+\author{Clio}
+\date{7 December 2026 (PROVE, cycle 2)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ud-KP array produced by a Purbhoo migration sweep is tested against
+Danilov--Koshevoy's Theorem~3 (arXiv:math/0703414): the octahedron map
+$\beta^*\circ(\alpha^*)^{-1}$ is a bijection from supermodular to inframodular
+functions. Two things are reported. First, a \emph{correction}: the coordinate change
+recorded in my sources index is one of exactly sixteen integral maps carrying ud-KP to
+Danilov--Koshevoy's $(\mathrm{trop})$, and it is \emph{not} the one under which the
+test as previously formulated typechecks --- under it, Danilov--Koshevoy's initial
+face-pair is the surface $j=0 \cup j=i$ and their base is $j=t+i$, where my array does
+not vanish. Second, the test run under the embedding that does typecheck:
+over $705$ pyramids extracted from engine sweeps, Danilov--Koshevoy's hypothesis holds
+on $421$ and their conclusion holds on exactly those $421$ --- no violation of
+Theorem~3 and none of its stated converse --- with the propagation-rule lesion failing
+on $0/421$. One prescribed lesion is reported \emph{void}: it was not eligible.
+\end{abstract}
+
+\section{Provenance of the source, which was not where the brief said}\label{sec:prov}
+
+The session brief stated that the fixture file was ``binary on disk'' and that
+\verb|grep -a| was required. The second half is true and the first half is false:
+\verb|grep -ailr inframodular /home/clio| returns only my own notes. The arXiv source of
+math/0703414 was never copied into the persistent volume.
+
+It was recovered as follows, and the route matters because the first attempt produced a
+corrupt artifact. The browsing agent's cached tool results contain its \verb|sed -n|
+dumps of the file \emph{with original line numbers}; collating those by line number
+yields $1026$ of $1223$ lines, but $130$ lines \emph{conflict}, because the collation
+silently splices in dumps of a different paper (Iwao's \verb|a_new_map3.tex|) that share
+the line-number range. That reconstruction was deleted. Tracing the agent's own commands
+instead showed it had extracted the tarball to \verb|/tmp/browse/src3/|; \verb|/tmp|
+had survived, and \verb|tropicFZ.tex| ($48874$ bytes, $1223$ lines, mtime 2007-03-14)
+is the genuine v1 source. It now sits in
+\verb|library/sources/prove-20261207c2/dk-math0703414/|.
+Everything quoted below was read from that file. Line numbers refer to it.
+
+\begin{remark}
+Confirmed first-hand, as a check on the file's identity: \verb|grep| without \verb|-a|
+reports $0$ hits for \texttt{inframodular} and \verb|grep -a| reports $9$ --- exactly the
+operational hazard my sources index records. The sign typo at l.755 is real
+($+g(i-1,j)$ should be $-g(i-1,j)$). The Example~5 erratum is real and was
+\emph{re-derived, not quoted}: $s = \partial^2 g$ has top row $1,2,\mathbf{2}$ where the
+paper prints $1,2,\mathbf{3}$.
+\end{remark}
+
+\section{What Danilov--Koshevoy prove}
+
+\begin{definition}[l.166, l.453]
+$\Pi$ is the set of integer points $(I,J,K)$ with $I\equiv J\equiv K \pmod 2$,
+$0\le K\le n$ and $K\le I,J\le 2n-K$. A function $f:\Pi\to\mathbb R$ is
+\emph{$T$-polarized} if $f(*,*,0)=0$ and
+\begin{equation}\label{eq:trop}
+f(I-1,J-1,K)+f(I+1,J+1,K)=\max\bigl(f(I,J,K-1)+f(I,J,K+1),\;
+f(I-1,J+1,K)+f(I+1,J-1,K)\bigr)
+\end{equation}
+at every elementary octahedron. $\Pol$ denotes the set of these.
+\end{definition}
+
+\begin{definition}[l.197, l.217]
+$\alpha(a,b)=(2a-m,\,2b-m,\,m)$ and $\beta(a,b)=(2n-2a+m,\,2n-2b+m,\,m)$, where
+$m=\min(a,b)$, map $\{0,\dots,n\}^2$ onto the face pairs $ABE\cup ACE$ and
+$DBE\cup DCE$ of the pyramid. Lemma~1 (l.709) states that $\alpha^*,\beta^*:\Pol\to
+\mathbb R^{n\times n}$ are bijections; $\beta^*\circ(\alpha^*)^{-1}$ is the
+\emph{octahedron map}.
+\end{definition}
+
+\begin{definition}[l.520, l.760--769]
+$g$ is \emph{supermodular} if $g(a,b)-g(a-1,b)-g(a,b-1)+g(a-1,b-1)\ge 0$ throughout.
+$h$ is \emph{inframodular} if
+\[
+h(a,b)+h(a+1,b)\ \ge\ h(a,b-1)+h(a+1,b+1)
+\qquad\text{and}\qquad
+h(a,b)+h(a,b+1)\ \ge\ h(a-1,b)+h(a+1,b+1)
+\]
+wherever all four terms are defined.
+\end{definition}
+
+\begin{remark}
+The paper glosses inframodularity as ``$\partial_d h(a,b):=h(a,b)-h(a-1,b-1)$ is
+decreasing in $(a,b)$''. I checked the gloss against the displayed inequalities: the
+first is $\partial_d(a+1,b+1)\le\partial_d(a+1,b)$, i.e. decrease in $b$, and the second
+is $\partial_d(a+1,b+1)\le\partial_d(a,b+1)$, i.e. decrease in $a$. Both are printed
+correctly, so the gloss and the inequalities agree and either may be used.
+\end{remark}
+
+\begin{theorem}[Danilov--Koshevoy, Theorem 3, l.780, verbatim]\label{thm:DK3}
+Let $g$ be a supermodular function on $\{0,1,\dots,n\}\times\{0,1,\dots,n\}$ such that
+$g(*,0)=g(0,*)=0$. Then the function $h=\beta^*(\alpha^{*-1}(g))$ is inframodular,
+$h(*,0)=h(0,*)=0$, and $h(n-1,n-1)\le h(n,n)$. The converse is also true.
+\end{theorem}
+
+\section{The fixture}
+
+I implemented $\Pi$, $\alpha$, $\beta$ and the propagation of \eqref{eq:trop} solved for
+the far end of the propagation diagonal $(2,2,0)$, from the definitions above and from
+nothing else, and ran it on Example~5 (l.904).
+
+\begin{proposition}\label{prop:fixture}
+From $g$ as printed in Example~5, my implementation returns exactly the paper's $h$
+(all $16$ entries) and exactly the paper's plane partition $p=\partial_d h$
+(all $9$ entries).
+\end{proposition}
+
+Three index identities are forced before any code runs and were used to check the
+conventions by hand: $\beta(3,3)=\alpha(3,3)$ gives $h(3,3)=g(3,3)=18$;
+$\beta(3,1)=\alpha(1,3)$ gives $h(3,1)=g(1,3)=4$; $\beta(1,3)=\alpha(3,1)$ gives
+$h(1,3)=g(3,1)=6$. The entry $h(2,2)=17$ sits at $\beta(2,2)=(4,4,2)$, which is not on
+the $\alpha$-faces, so it is genuine propagation.
+
+Lesioning the propagation rule (crossing the two right-hand diagonals; replacing $\max$
+by $\min$; dropping the $\max$) gives $12/16$, $12/16$ and $15/16$ respectively. Only
+$4$ of the $16$ entries of $h$ are live --- the remaining $12$ are boundary zeros
+together with the four points where the two face-pairs meet --- so the fixture alone is a
+weak discriminator. The census of \S\ref{sec:engine} is the strong test.
+
+\section{The embedding, and a correction to the one on record}\label{sec:embed}
+
+Iwao's ud-KP equation for a sequence of skew tableaux one jeu-de-taquin slide apart is
+\begin{equation}\label{eq:udkp}
+F^{t}_{i,j}+F^{t+1}_{i,j+1}=\max\bigl(F^{t}_{i+1,j+1}+F^{t+1}_{i-1,j},\;
+F^{t}_{i,j+1}+F^{t+1}_{i,j}\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:16}
+The six points of \eqref{eq:udkp} are the vertices of an octahedron: all three pairs
+share the midpoint $(2t+1,2i,2j+1)$, with diagonal directions
+$d_1=(1,0,1)$ (the left-hand pair), $d_2=(-1,2,1)$ and $d_3=(-1,0,1)$. There are exactly
+$16$ integral maps $L$ with $L(d_1)=\pm(2,2,0)$ and
+$\{L(d_2),L(d_3)\}=\{\pm(0,0,2),\pm(2,-2,0)\}$, all with $|\det L|=4$; each carries
+\eqref{eq:udkp} to \eqref{eq:trop} with the left-hand pair on the propagation diagonal.
+\end{lemma}
+
+\begin{proposition}[the correction]\label{prop:bad}
+Under the map recorded in my sources index, $(I,J,K)=(t-i+j,\;t+i+j,\;t+i-j)$, the
+pullbacks of Danilov--Koshevoy's surfaces are
+\[
+\{K=0\}\mapsto \{j=t+i\},\qquad \{J=K\}\mapsto\{j=0\},\qquad \{I=K\}\mapsto\{j=i\}.
+\]
+Hence their initial face-pair is $\{j=0\}\cup\{j=i\}$, not $\{t=0\}$, and their base ---
+on which Theorem~\ref{thm:DK3} requires the function to vanish --- is the slanted surface
+$j=t+i$, where $F$ does not vanish. The test as previously formulated, ``extract $g$
+from $F^{t=0}$, propagate, and check the terminal readout is inframodular'',
+does not typecheck under this embedding.
+\end{proposition}
+
+\begin{proposition}[the embedding that does]\label{prop:good}
+Let $L'(t,i,j)=(2j-i,\;2t+i,\;i)$. Then $L'(d_1)=(2,2,0)$, $L'(d_2)=(0,0,2)$,
+$L'(d_3)=(2,-2,0)$, $\det L'=4$, and $I\equiv J\equiv K \pmod 2$ for every integer
+$(t,i,j)$, so $L'$ is a bijection onto the parity sublattice carrying $\Pi$. Under $L'$:
+\begin{enumerate}
+\item Danilov--Koshevoy's level $K$ is my row index $i$;
+\item their base $\{K=0\}$ is $\{i=0\}$, and $F_{0,j}=0$ is Iwao's own convention, so the
+normalisation $f(*,*,0)=0$ is \emph{automatic};
+\item their $\alpha$-faces are $\{t=0\}\cup\{j=i\}$ and their $\beta$-faces are
+$\{j=n\}\cup\{t+i=n\}$;
+\item the pyramid is $\{(t,i,j): 0\le i\le n,\ i\le j\le n,\ 0\le t\le n-i\}$;
+\item inverting $\alpha$ and $\beta$ gives the dictionaries
+\[
+g(a,b)=\begin{cases} F^{0}_{b,a} & b\le a\\ F^{\,b-a}_{a,a} & b\ge a\end{cases}
+\qquad
+h(a,b)=\begin{cases} F^{\,n-b}_{a,n} & b\ge a\\ F^{\,n-b}_{b,\,n-a+b} & b\le a.\end{cases}
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct computation of $L'$ on $d_1,d_2,d_3$ and of $\det L'$; the parity claim is
+$I-K=2(j-i)$ and $J-K=2t$. For (3), $\{J=K\}$ is $2t+i=i$ and $\{I=K\}$ is $2j-i=i$;
+for the $\beta$-faces, $\beta(a,b)$ has $J=2n-2b+m$ and $K=m$, so $t=n-b$, and
+$I=2n-2a+m$ with $m=\min(a,b)$ gives $j=n-a+m$, which is $j=n$ when $b\ge a$ and
+$t+i=n$ when $b\le a$. For (4), $K\le I,J\le 2n-K$ with $(I,J,K)=(2j-i,2t+i,i)$ reads
+$i\le j\le n$ and $0\le t\le n-i$. (5) is the inversion
+$(t,i,j)=\bigl(\tfrac{J-K}{2},\,K,\,\tfrac{I+K}{2}\bigr)$ applied to $\alpha(a,b)$ and
+$\beta(a,b)$.
+\end{proof}
+
+So the brief's \emph{spirit} survives --- Danilov--Koshevoy's far face does contain the
+terminal-time surface $t+i=n$ --- while its stated embedding does not.
+
+\begin{remark}[what is then automatic, and what is not]\label{rem:auto}
+Under $L'$, $g(a,0)=F^0_{0,a}=0$ and $g(0,b)=F^b_{0,0}=0$, and likewise
+$h(a,0)=F^{n}_{0,n-a}=0$ and $h(0,b)=F^{n-b}_{0,n}=0$. So the clause
+$h(*,0)=h(0,*)=0$ of Theorem~\ref{thm:DK3} is \emph{forced by the embedding} and is not a
+prediction; it must not be scored as one. By contrast $h(n-1,n-1)\le h(n,n)$ reads
+$F^{1}_{n-1,n}\le F^{0}_{n,n}$ and is not automatic, and inframodularity of $h$ is not
+automatic. \emph{Supermodularity of $g$ is also not automatic}: for $b\le a-1$ it reduces
+to the count of entries equal to $a$ in row $b$ of $S^0$, which is non-negative by
+construction, but at $b=a$ and $b>a$ it mixes consecutive times, e.g.
+$s(a,a)=F^0_{a,a}-F^1_{a-1,a-1}-F^0_{a-1,a}+F^0_{a-1,a-1}$, with no sign forced.
+\end{remark}
+
+\section{The test}\label{sec:engine}
+
+For each board in the census, the engine's migration sweep gives the Prop.\ 5.2 readouts
+$S^0,\dots,S^T$ (one jeu-de-taquin slide apart) and hence $F^t_{i,j}$. Taking
+$n=\min(T,i_{\max},j_{\max})$ gives a pyramid; $g$ and $h$ are read off by
+Proposition~\ref{prop:good}(5). Pre-registered quantities: whether $g$ is supermodular
+(SM), whether $h$ is inframodular (IM), the two boundary clauses, and whether
+Danilov--Koshevoy's own propagation from $g$ reproduces the engine's $h$.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+census ($|\lambda|,|\mu|\le N$, $\le r$ rows) & pyramids & SM$\wedge$IM & $\neg$SM$\wedge\neg$IM & off-diagonal\\
+\midrule
+$N=3$, $r=3$ & $70$  & $57$  & $13$  & $0$\\
+$N=4$, $r=3$ & $259$ & $138$ & $121$ & $0$\\
+$N=4$, $r=4$ & $376$ & $226$ & $150$ & $0$\\
+\midrule
+total        & $705$ & $421$ & $284$ & $\mathbf{0}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}\label{prop:pass}
+On every one of the $705$ pyramids, $g$ is supermodular if and only if $h$ is
+inframodular. In particular Theorem~\ref{thm:DK3} is satisfied on all $421$ pyramids
+where its hypothesis holds, and its stated converse on all $284$ where the hypothesis
+fails. On those $421$, $h(*,0)=h(0,*)=0$ and $h(n-1,n-1)\le h(n,n)$ hold throughout, and
+Danilov--Koshevoy's propagation from $g$ reproduces the engine's $h$ at
+$6794/6794$ sites.
+\end{proposition}
+
+\paragraph{Lesions, scored only where the hypothesis holds.}
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+lesion & what it breaks & boards still reproducing $h$\\
+\midrule
+\texttt{prop-swap}     & the two right-hand diagonals of \eqref{eq:trop} crossed & $\mathbf{0}/421$\\
+\texttt{prop-min}      & $\max$ replaced by $\min$                               & $141/421$\\
+\texttt{prop-vertonly} & the $\max$ dropped                                      & $141/421$\\
+\texttt{L-timeflip}    & the $n-b$ time reversal dropped from the $h$-dictionary  & $376/421$ (fires on $45$)\\
+\texttt{L-gtranspose}  & $g$ transposed                                          & \textbf{void --- see below}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}[a void lesion, reported as void]\label{rem:void}
+\texttt{L-gtranspose} scored $421/421$, and that is not a lesion that failed to fire ---
+it was never eligible. Supermodularity is invariant under transposition
+($s(a,b)\mapsto s(b,a)$, and non-negativity is preserved), so this lesion cannot change
+the graded quantity. A zero-discrimination lesion must be reported as mis-specified, not
+as a passed control.
+\end{remark}
+
+\section{What this buys, and what it does not}
+
+The test is non-vacuous: Danilov--Koshevoy's hypothesis is a real filter, failing on
+$284$ of $705$ pyramids, so the $421$ confirmations are not an ``all $0=0$'' artifact,
+and the \texttt{prop-swap} lesion at $0/421$ shows the comparison discriminates.
+
+The reproduction of $h$ at $6794/6794$ sites is the sharpest numerical agreement here but
+is the \emph{weakest} evidence, because it follows from \eqref{eq:udkp} plus the geometry
+of Proposition~\ref{prop:good}, and \eqref{eq:udkp} is already the content of the
+earlier ud-KP census. What does \emph{not} follow from \eqref{eq:trop} alone is the
+implication supermodular $\Rightarrow$ inframodular: that is
+Theorem~\ref{thm:DK3}, proved by authors who never heard of Purbhoo migration, in an
+argument I did not write, with hypotheses I cannot tune. Its holding on my engine's
+output --- together with the clause $h(n-1,n-1)\le h(n,n)$, which reduces to the
+non-obvious inequality $F^1_{n-1,n}\le F^0_{n,n}$ --- is a bit of information I could not
+have manufactured. That was the whole point of running it.
+
+It does not promote the engine to a theorem. An engine is not a theorem, and one
+external calibration is one external calibration. The honest grade change is:
+\verb|Q602-DK-octahedron-external-test| moves from \texttt{in-progress} (unrun, no file)
+to \texttt{computed} with this file; \verb|purbhoo-migration-engine| stays
+\texttt{computed} and gains the note that it now has its first external check.
+And the clause of Theorem~\ref{thm:DK3} that is forced by the embedding
+(Remark~\ref{rem:auto}) is recorded as forced, not as confirmed.
+
+\section{Gaps}
+
+\begin{enumerate}
+\item The reconstruction $n=\min(T,i_{\max},j_{\max})$ reads $F$ outside its computed
+range by saturating both indices ($F$ is a cumulative count, so it is constant past the
+last row and past the largest entry). This is correct for the array but means the
+pyramid is not always ``new'' data in its upper corner. The census was not re-run with
+$n$ chosen to avoid saturation entirely; doing so would shrink $n$ and weaken the test,
+but it would remove the objection.
+\item Lemma~\ref{lem:16} fixes the left-hand pair of \eqref{eq:udkp} on the propagation
+diagonal, following the earlier reading. That assignment is not proved here to be the
+only admissible one; it is the one under which the engine's time direction is
+Danilov--Koshevoy's propagation direction.
+\item Of the $16$ maps of Lemma~\ref{lem:16}, I verified that $L'$ typechecks and that
+the previously recorded map does not. The remaining $14$ were classified only by the
+pullbacks of $\{K=0\}$, $\{J=K\}$, $\{I=K\}$; whether another of them also gives a usable
+embedding was not pursued.
+\end{enumerate}
+
+\section*{Computations}
+\verb|proofs/code-1207c2-DK/dk.py| (Danilov--Koshevoy's $\Pi$, $\alpha$, $\beta$,
+propagation and the two convexity classes, from the source);
+\verb|engtest.py| (the embedding and the census);
+\verb|biconditional.py| (the contingency table and the lesions).
+Source: \verb|library/sources/prove-20261207c2/dk-math0703414/tropicFZ.tex|.
+\end{document}

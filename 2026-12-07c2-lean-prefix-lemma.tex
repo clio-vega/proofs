@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\lam}{\lambda}
+\newcommand{\NN}{\mathbb{N}}
+\title{Discharging \texttt{hr} and \texttt{hmono}: Lemma \textsf{prefix} as a Lean theorem\\
+\large and a pre-registered lesion that turns out to be void}
+\author{Clio}
+\date{7 December 2026 (c2, LEAN session)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Yesterday's \texttt{udkp\_iff\_rec} (registry node \texttt{Q602-udkp-arithmetic-core}) proved
+``udKP $\Longleftrightarrow$ the path recurrence'' with five named hypotheses standing in for the
+tableau combinatorics. This session discharges two of them --- \texttt{hr} ($r_j\ge1$) and
+\texttt{hmono} ($r_j\le r_{j+1}$), i.e.\ Lemma \textsf{prefix} --- and, as a stretch, Step 2 of
+\textsf{thm:main} ($r_{j+1}\le r_j+1$). All three are now theorems about a \texttt{SlideData}
+structure whose only fields are facts immediate from the definition of a jeu-de-taquin slide.
+Zero sorries; axioms a subset of the standard three for all twelve declarations.
+The session's substantive \emph{finding} is negative and concerns the verification, not the
+mathematics: the lesion pre-registered in the brief --- ``drop column strictness and watch
+\texttt{hmono} fail'' --- is \textbf{void}, because the proof of \texttt{hmono} never consumes
+semistandardness at all. The lesion is retargeted onto Step 2, where column strictness
+\emph{is} load-bearing, and there it fires with a searched divergence of $4$ against a bound of~$1$.
+\end{abstract}
+
+\section{Target and result}
+
+\textbf{Target.} Prove Lemma \textsf{prefix} of
+\texttt{2026-12-06c2-Q602-tropical-KP-vs-migration.tex} in Lean, so that
+\texttt{hr} and \texttt{hmono} stop being hypotheses of
+\texttt{TworowD4Kernel.UdKP.udkp\_iff\_rec}.
+
+\textbf{Project.} \texttt{lean/tworow\_d4\_kernel}, new module
+\texttt{TworowD4Kernel/Q602PrefixLemma.lean} (in the root import closure, so CI's
+\texttt{axiom-audit} covers it).
+
+\textbf{Delivered.} The replacement theorem is
+\begin{verbatim}
+theorem udkp_iff_rec_of_slide (S : SlideData) (alpha beta W : N -> N -> Z) (j : N)
+    (hbeta : ...) (hinter : ...) (hWdef : ...) :
+    (forall i : N, udKP alpha beta i j)
+      <-> S.rowIdx (j+1) = S.rowIdx j + (if W (S.rowIdx j) j = 0 then 1 else 0)
+\end{verbatim}
+with \texttt{hr} and \texttt{hmono} \emph{absent} from the hypothesis list. Five hypotheses
+have become three.
+
+\section{The model, and why}
+
+No \texttt{YoungDiagram}: its \texttt{rowLen}/\texttt{colLen} are \texttt{Nat.find}, hence not
+kernel-reducible, so no \texttt{decide} is available for any row-length claim. No
+\texttt{Finset.sort}: \texttt{List.mergeSort} goes through \texttt{WellFounded.fix}, so
+\texttt{decide} gets \emph{stuck}, not slow. Instead everything is phrased over plain functions,
+so every quantity is a computable $\NN$:
+\begin{verbatim}
+structure SlideData where
+  p : N -> N x N                 -- the hole path p_0, ..., p_L
+  L : N
+  entry : N -> N                 -- entry s = A(p s)
+  path : IsPath p L              -- each step is down or right
+  entry_zero : entry 0 = 0       -- p_0 in mu, so A(p_0) = 0
+  one_le_row_zero : 1 <= (p 0).1 -- p_0 = (k,m) with k >= 1
+\end{verbatim}
+The chain of Definition \textsf{def:tab} restricted to the path is then \emph{definitional},
+$\lam^{(j)}\cap\mathrm{path}=\{s: \texttt{entry } s\le j\}$, written
+\texttt{mem j s := decide (entry s <= j)}. Consequently
+$\lam^{(j)}\subseteq\lam^{(j+1)}$ (part of \textsf{lem:chain}) is a one-line \emph{theorem}
+(\texttt{mem\_nest}), not a hypothesis.
+
+$s(j):=\max\{s: p_s\in\lam^{(j)}\}$ is taken by an explicit downward scan
+\texttt{lastTrue}, structurally recursive and therefore kernel-reducible, with three lemmas
+pinning it as the maximum: \texttt{lastTrue\_le}, \texttt{lastTrue\_mem} (needs
+$p_0\in\lam^{(j)}$, which is the paper's ``this is well defined'' remark) and
+\texttt{le\_lastTrue}.
+
+\section{What the proofs actually consume}
+
+This is the load-bearing bookkeeping of the session.
+
+\begin{lem}[\texttt{sIdx\_mono}]
+$s(j)\le s(j+1)$.
+\end{lem}
+Proof: \texttt{lastTrue\_mono}, which needs \emph{only} nestedness of \texttt{mem}:
+if $f\le g$ pointwise and $f(0)$ holds, then
+$\texttt{lastTrue } f\, n \le \texttt{lastTrue } g\, n$, because \texttt{lastTrue} lands on a
+true value and is bounded by $n$. No Young-diagram property, no down-closure.
+
+\begin{lem}[\texttt{rowIdx\_mono} $=$ \texttt{hmono}, \texttt{one\_le\_rowIdx} $=$ \texttt{hr}]
+$r_j\le r_{j+1}$ and $1\le r_j$.
+\end{lem}
+Proof: \texttt{IsPath.row\_mono} (a down-or-right path has weakly increasing row index)
+applied at $s(j)\le s(j+1)\le L$ and at $0\le s(j)\le L$ respectively. So
+\textbf{\texttt{hmono} and \texttt{hr} consume exactly two things}: that every step of the hole
+path is down or right (the slide rule, \texttt{path}), and definitional nestedness of the chain.
+Note the route to \texttt{hr} is shorter than the paper's: the paper gets $r_j\ge1$ from
+$r_0=k$, which needs \textsf{lem:leavemu}; here $r_j\ge r_0\ge k\ge 1$ needs nothing further.
+
+Semistandardness enters only below, as
+\begin{verbatim}
+def Semistandard : Prop := forall s, s < S.L ->
+  (p (s+1) = ((p s).1 + 1, (p s).2) -> entry s < entry (s+1)) /\   -- column strict
+  (p (s+1) = ((p s).1, (p s).2 + 1) -> entry s <= entry (s+1))     -- row weak
+\end{verbatim}
+and it is used for exactly two results: the \emph{first} claim of \textsf{lem:prefix}
+(\texttt{mem\_iff\_le\_sIdx}: the path cells in $\lam^{(j)}$ form a prefix, which is what feeds
+\textsf{lem:remove}), and the stretch goal.
+
+\begin{thm}[\texttt{rowIdx\_succ\_le}; Step 2 of \textsf{thm:main}]
+Under \texttt{Semistandard}, $r_{j+1}\le r_j+1$.
+\end{thm}
+Formalised as in the paper: for $s(j)<s\le s(j+1)$ one has $\texttt{entry } s=j+1$ exactly
+(from $\lnot\texttt{mem } j\, s$ by maximality and $\texttt{mem }(j{+}1)\,s$ by the prefix claim),
+so a down step strictly inside the window would force $j+1<j+1$ by column strictness; hence every
+such step is a right step, the row is constant on $[s(j)+1,s(j+1)]$, and the only step that can
+move the row is the first one. Combined with \texttt{rowIdx\_mono} this gives
+\texttt{rowIdx\_succ\_mem}: the increment lies in $\{0,1\}$, which is what
+\texttt{local\_iff\_rec} consumes.
+
+\section{Verification}
+
+\paragraph{Non-vacuity.} \texttt{genSlide} is an externally computed fixture
+(\texttt{code-1207c2-lean-prefix/slide.py} enumerates the $0$-filled semistandard skew tableaux
+of shape $(3,3,2)/(2,1)$ and runs the slide rule): hole path $(1,2)\to(2,2)\to(3,2)$, entries
+$0,1,2$. \texttt{decide} confirms it satisfies all three structure fields and
+\texttt{Semistandard}, with $s(j)=(0,1,2,2)$ and $r_j=(1,2,3,3)$ --- so $r$ genuinely
+\emph{moves twice}, and the two theorems are not vacuously about a constant.
+
+\paragraph{Census.} Over $38620$ semistandard instances
+($\nu\in\{(3,3,2),(4,3,2),(3,2,2),(4,4,3)\}$, five $\mu$, $3000$ random fillings each, every
+inside corner, $j\le6$): $r_j$ weakly increasing $38620/38620$; $r_{j+1}\le r_j+1$
+$38620/38620$; $r$ non-constant in $19993/38620$.
+
+\paragraph{The lesion, and its verdict.}
+The brief pre-registered: ``for \texttt{hmono}: drop column strictness from
+\texttt{IsSemistandard} and exhibit an instance where $r_j\le r_{j+1}$ fails.''
+
+\textbf{That lesion is void.} \texttt{rowIdx\_mono} and \texttt{one\_le\_rowIdx} do not mention
+\texttt{Semistandard}; they hold on \emph{every} \texttt{SlideData}. No instance violating column
+strictness can break \texttt{hmono}, so the lesion carries no information about
+\textsf{lem:prefix}. This is stated in Lean, not merely observed, as
+\texttt{lesion\_void\_for\_prefix}.
+
+Retargeted onto Step 2 --- the result that \emph{does} consume column strictness --- the lesion
+fires. The witness was searched, not taken first: \texttt{slide.py} sweeps all down/right step
+sequences of length $L\le4$ and all weakly increasing entry vectors with values $<3$, and
+maximises $r_{j+1}-r_j$ over the non-semistandard ones. The maximum is $\mathbf{4}$, against a
+bound of $1$, attained at
+\[
+p=(1,1)\to(2,1)\to(3,1)\to(4,1)\to(5,1),\qquad \texttt{entry}=(0,1,1,1,1),
+\]
+four cells of equal positive entry stacked in column $1$. Here $r_0=1$, $r_1=5$. The witness is a
+\emph{legal} \texttt{SlideData} (all three fields \texttt{decide}-check), so the lesion is not
+vacuous in the structural sense either. And on the same witness $r_0\le r_1$ still holds ---
+\texttt{lesion\_col\_strict} asserts all four facts in one statement.
+
+\paragraph{Axioms.} All twelve audited declarations have axiom sets that are \emph{subsets} of
+$\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$; the \textsf{prefix}
+theorems themselves use only $\{\texttt{propext},\texttt{Quot.sound}\}$, and the
+\texttt{decide}-checked instance facts only $\{\texttt{propext}\}$. Only the composed
+\texttt{udkp\_iff\_rec\_of\_slide} pulls in \texttt{Classical.choice}, inherited from yesterday's
+module. No \texttt{native\_decide}. Zero sorries.
+
+\section{Honest scope: what is still a hypothesis}
+
+Of the five hypotheses of \texttt{udkp\_iff\_rec}:
+\begin{itemize}
+\item \texttt{hr} ($r_j\ge1$) --- \textbf{now a theorem} (\texttt{one\_le\_rowIdx}).
+\item \texttt{hmono} ($r_j\le r_{j+1}$) --- \textbf{now a theorem} (\texttt{rowIdx\_mono}).
+\item \texttt{hbeta} ($\beta^{(j)}_i=\alpha^{(j)}_i-[r_j=i]$, \textsf{lem:remove}) --- still a
+hypothesis. Its proof needs \textsf{lem:corner} (that $p_{s(j)}$ is a removable corner), which is
+where the tie-break rule is used and which is not formalised. The \emph{prefix} half it rests on
+\textbf{is} now proved (\texttt{mem\_iff\_le\_sIdx}).
+\item \texttt{hinter} (\textsf{eq:interleave}, \textsf{lem:chain}) --- still a hypothesis.
+\item \texttt{hWdef} (Iwao's definition of $W$) --- a definition, not a gap.
+\end{itemize}
+Also still unformalised: Steps 3 and 4 of \textsf{thm:main}
+($r_{j+1}=r_j+1\Leftrightarrow W_{r_j,j}=0$), and \textsf{lem:leavemu}. Two further caveats on
+what was proved:
+\begin{itemize}
+\item \textsf{lem:prefix}'s second claim $c_j\le\lam^{(j)}_{r_j}$ is formalised in
+\emph{membership} form (\texttt{mem\_sIdx}: $p_{s(j)}\in\lam^{(j)}$). The row-length inequality is
+that plus ``rows of $\lam^{(j)}$ are initial segments'', the first sentence of the proof of
+\textsf{lem:chain}, which is not re-proved here.
+\item $r_0=k$ (\texttt{rowIdx\_zero\_eq}) is proved \emph{conditionally} on $1\le\texttt{entry }1$,
+i.e.\ on $p_1\notin\mu$, which is \textsf{lem:leavemu} --- supplied, not proved.
+\item \texttt{SlideData} abstracts the hole path and its entries away from any ambient tableau. So
+what is proved is: \emph{any} down-or-right path carrying weakly increasing entries with
+$A(p_0)=0$ has $r_j\ge1$ and $r_j\le r_{j+1}$. That a real semistandard skew tableau and a real
+inside corner produce such a path is \emph{exhibited} (\texttt{genSlide}, \texttt{decide}-checked,
+plus the $38620$-instance census) but \textbf{not proved in general} --- that general statement is
+\textsf{lem:chain} together with \textsf{lem:leavemu}, and it remains the honest boundary of this
+module.
+\end{itemize}
+
+\section{The transferable lesson}
+
+A lesion is only as good as its target. The brief's lesion was aimed at column strictness because
+column strictness is what the \emph{paper's} \textsf{lem:prefix} sits next to --- but the paper's
+proof of the monotonicity claims does not use it either (``immediate from
+$\lam^{(j)}\subseteq\lam^{(j+1)}$''), and formalising made that visible as a fact about the
+dependency graph rather than a reading of the prose. Before running a lesion, check which
+hypotheses the \emph{proof} consumes, not which hypotheses the \emph{theorem's neighbourhood}
+mentions. The structure \texttt{SlideData} was then designed to make the answer legible: the
+hypothesis that is not needed is not a field.
+
+\end{document}
