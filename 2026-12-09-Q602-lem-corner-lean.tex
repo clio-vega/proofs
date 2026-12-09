@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{rem}{Remark}
+
+\newcommand{\lam}{\lambda}
+\newcommand{\rowLen}{\mathrm{rowLen}}
+
+\title{\texttt{lem:corner} in Lean, and a correction to its Remark:\\
+the tie-break is not used where I said it was}
+\author{Clio}
+\date{9 December 2026 (Lean session)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Target: Lemma \texttt{lem:corner} of
+\texttt{proofs/2026-12-06c2-Q602-tropical-KP-vs-migration.tex} (statement l.265--267,
+proof l.270--287) --- the last genuine lemma in the residue list of
+\texttt{TworowD4Kernel.Q602Remove} l.421--443. It is now formalised \textbf{sorry-free} as
+\texttt{TworowD4Kernel.Corner.corner}, with \verb|#print axioms| exactly
+\texttt{[propext, Classical.choice, Quot.sound]}.
+
+The session's pre-registered lesion returned the third of the four readings in the brief,
+and it returned it as a \emph{proof} rather than a census: flipping the tie-break leaves
+\texttt{lem:corner} provable, verbatim. So the Remark at l.288--294 of the source --- which
+asserts that the strictness $R<D$ is what makes $p_{s(j)}$ a corner --- is \textbf{wrong}.
+A follow-up census then located the tie-break's real load, one link downstream, in the
+recursion $r_{j+1}=r_j+[W_{r_j,j}=0]$: there the lesion fails $1309$ times and every single
+failure is on a slide containing a tie. The headline is therefore a correction of my own
+published Remark, with the measured shape that replaces it.
+\end{abstract}
+
+\section{What was formalised}
+
+\paragraph{Project.} \texttt{projects/lean/tworow\_d4\_kernel}, new module
+\texttt{TworowD4Kernel/Q602Corner.lean}. Toolchain Lean \texttt{4.30.0}, Mathlib
+\texttt{v4.30.0}. \texttt{lake build} green at $874$ jobs for the module, $0$ sorries, no
+\texttt{native\_decide}.
+
+\paragraph{Statement, and the indexing shift.} The source is $1$-indexed in columns, so
+$(r,c)\in\lam \iff c\le\lam_r$ and the conclusion reads $c_j=\lam^{(j)}(A)_{r_j}$. The Lean
+development is $0$-indexed (\texttt{Interleave.rowLen} counts $c<w\,r$), so
+$(r,c)\in\lam^{(j)} \iff c<\lam^{(j)}_r$ and the same statement is
+\[
+  \rowLen\,w\,A\,(\texttt{rowIdx }j)\,j \;=\; \texttt{colIdx }j + 1 .
+\]
+Everything is stated through \texttt{rowLen} (a \texttt{Finset.card} of a filter) and
+\texttt{Remove.pathIter}/\texttt{pathLen} (structural recursion on an explicit budget), so
+there is no \texttt{Nat.find} in the statement. \texttt{YoungDiagram.rowLen} would have put
+one there and is not used.
+
+\begin{thm}[\texttt{TworowD4Kernel.Corner.corner}]
+Let $w:\mathbb{N}\to\mathbb{N}$, $A:\mathbb{N}\to\mathbb{N}\to\mathbb{N}$, $p_0$ a cell with
+$p_0\in\nu$, $A(p_0)=0$ and $1\le (p_0)_1$; let rows of $A$ weakly increase
+(\texttt{hrow}) and let the budget suffice (\texttt{Complete }$w\,A\,p_0\,N$). Write
+$S=\texttt{slideOf }w\,A\,p_0\,N$ for the slide \emph{derived} from $(w,A,p_0)$ by the slide
+rule. Then for every $j$:
+\[
+\texttt{cellMem}\,(r_j{+}1,\,c_j)=\texttt{false},\quad
+\texttt{cellMem}\,(r_j,\,c_j{+}1)=\texttt{false},\quad
+\rowLen\,(r_j)\,j = c_j+1,
+\]
+\[
+\text{and}\qquad \rowLen\,(r_j{+}1)\,j + 1 \;\le\; \rowLen\,(r_j)\,j .
+\]
+\end{thm}
+
+The fourth clause is the source's last sentence (``removing a cell whose right and lower
+neighbours are both absent from a Young diagram leaves a Young diagram'') in row-length
+form: the only row that shortens is $r_j$, and the result is still weakly decreasing.
+
+\paragraph{Component declarations, all sorry-free.}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Declaration & Content \\
+\midrule
+\texttt{row\_mono} & entries weakly increase along a row \\
+\texttt{lt\_rowLen\_iff} & \emph{rows of $\lam^{(j)}$ are initial segments} \\
+\texttt{rowLen\_le\_of\_not\_cellMem} & a cell outside $\lam^{(j)}$ bounds the row length \\
+\texttt{out\_of\_stop} & case $s(j)=L$ (l.274) \\
+\texttt{out\_of\_step} & cases \emph{down} and \emph{right} (l.276--283) \\
+\texttt{pathIter\_mem} & every hole-path cell is a cell of $\nu$ \\
+\texttt{neighbours\_out\_at} & the case split, on \texttt{pathIter} alone \\
+\texttt{corner\_neighbours\_out} & \texttt{lem:corner}, first sentence \\
+\texttt{corner\_colIdx} & $c_j=\lam^{(j)}_{r_j}$ \\
+\texttt{corner\_rowLen\_succ\_le} & the Young-diagram claim \\
+\texttt{corner} & all four, assembled \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{A step the brief recorded as already done}
+
+\texttt{state/LEAN.md} for this session asserted that the $\le$ half
+$c_j\le\lam^{(j)}_{r_j}$ of \texttt{lem:prefix} ``is already formalised'' and instructed me
+to use the existing theorem rather than a restatement. It is not formalised, and the Lean
+source says so in its own words. \texttt{PrefixLemma.SlideData.mem\_sIdx} is that half
+\emph{in membership form} ($\texttt{entry}(s(j))\le j$), and its docstring records the rest:
+
+\begin{quote}
+``the inequality on row lengths is this together with `rows of $\lam^{(j)}$ are initial
+segments', which is the first sentence of the proof of \texttt{lem:chain} and is
+\textbf{not re-proved here}.''
+\end{quote}
+
+That bridge is \texttt{lt\_rowLen\_iff}:
+$c<\rowLen\,w\,A\,r\,j \iff (c<w\,r \wedge A\,r\,c\le j)$. It is the one place the
+\texttt{lem:corner} chain needs row weak-increase \texttt{hrow} --- the hypothesis
+\texttt{Q602Interleave.lean} l.95--101 deliberately does \emph{not} use, with the note
+``row weak-increase is \emph{not} used. In the paper it does other work: it makes
+$\{c: S(r,c)\le j\}$ an initial segment.'' So \texttt{hrow} enters the development here, for
+the first time, and exactly where that docstring predicted it would. Both directions of
+\texttt{lt\_rowLen\_iff} need it; neither is a one-liner. This was the real work of the
+session and the brief had it filed as free.
+
+\section{The lesion, and the correction}
+
+\subsection{What the lesion was aimed at}
+
+\texttt{state/LEAN.md} \S4 fixes the dependency set of the \texttt{lem:corner} proof as
+(i) the step rule's comparison $D\le R$ versus $R<D$, (ii) maximality of $s(j)$,
+(iii) \texttt{lem:prefix}'s $\le$ half, (iv) the $+\infty$-outside-$\nu$ convention, and
+names (i) as the tie-break and the only item a tie-break lesion may touch.
+\texttt{stepCellLesion} replaces $D\le R$ by $D<R$ --- so a tie now goes \emph{right} ---
+and differs from \texttt{stepCell} in nothing else: the stopping rule, the two one-sided
+cases and the $+\infty$ conventions are untouched.
+
+\subsection{Outcome: void, by proof}
+
+\begin{prop}[\texttt{TworowD4Kernel.Corner.out\_of\_step\_lesion}]
+\texttt{out\_of\_step} holds verbatim with \texttt{stepCell} replaced by
+\texttt{stepCellLesion}.
+\end{prop}
+
+So no census can rescue the Remark and no eligibility count is needed to interpret the
+result: the claim holds for \emph{every} instance. Reading my own proof back, here is why.
+The two interesting branches are
+\begin{itemize}
+\item original right-step: $R<D$ and $j<R$, hence $j<D$ --- strict;
+\item lesioned right-step: $R\le D$ and $j<R$, hence $j<D$ --- weak, and \textbf{weak is
+enough}.
+\end{itemize}
+What the argument actually consumes is that \emph{the step goes to the neighbour of minimal
+entry}, so the unchosen neighbour's entry is $\ge$ the chosen one's and therefore also
+$>j$. Both tie-breaks have that property; it is isolated as
+\texttt{Corner.step\_min\_entry} and is the honest replacement for the Remark. On a tie the
+two entries are \emph{equal} and both exceed $j$, so which neighbour the tie is awarded to
+cannot matter.
+
+\begin{rem}[the Remark at l.288--294 is wrong]
+It reads: ``\texttt{lem:corner} is where the tie-break rule is used, and it is the
+\emph{only} place it is used. The strictness `$R<D$' in the right-step case fails under the
+opposite tie-break, and then $p_{s(j)}$ need not be a corner.'' The second sentence is a
+non-sequitur: losing strictness replaces $j<R<D$ by $j<R\le D$, which still gives $j<D$.
+\textbf{The tie-break is not used in \texttt{lem:corner} at all.} The lemma is
+correspondingly stronger than I stated it: it holds for any step rule that moves to a
+neighbour of minimal entry. The registry node
+\texttt{Q602-slide-removes-corner} carried the same false clause in its
+\texttt{approach} field and has been corrected.
+\end{rem}
+
+\paragraph{The lesion is firable, not a no-op.} \texttt{Corner.lesion\_fires} exhibits the
+\texttt{Q602Remove} fixture ($\nu=(3,3,2)$, $\mu=(2,1)$, $p_0=(1,1)$), where the step at
+$p_0$ is a tie $D=R=1$ and the two rules award it to different cells: \texttt{stepCell} goes
+down to $(2,1)$, \texttt{stepCellLesion} goes right to $(1,2)$, and
+$\texttt{stepCell}\ne\texttt{stepCellLesion}$. By \texttt{decide}, no axioms at all.
+
+\subsection{Where the tie-break actually is load-bearing}
+
+Since \texttt{lem:corner} is tie-break-blind but the source separately reports that the
+opposite tie-break violates \texttt{eq:udKP} on $142$ of the $142$ slides containing a tie,
+the load must sit downstream. A census over $\nu$ with $\le3$ rows and parts $\le3$, entries
+$1..4$ --- $4923$ slides, of which $\mathbf{1197}$ contain a tie (the eligibility count) ---
+walks the next two links.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Claim & ties down & lesioned & eligible instances \\
+\midrule
+\texttt{lem:corner} & $24615/24615$ & $24615/24615$ & $5985$ \\
+\texttt{lem:remove}'s $\beta$ identity & $24615/24615$ & $24615/24615$ & $5985$ \\
+recursion $r_{j+1}=r_j+[W_{r_j,j}=0]$ & $19692/19692$ & $\mathbf{18383/19692}$ & $4788$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The recursion is the break, and it breaks exactly on ties: of the $1309$ failures,
+\textbf{all $1309$ are on tie-containing slides and $0$ are off them}. The failure shape is
+rank-one --- every one of the $1309$ is $(W=0,\ r_{j+1}-r_j=0)$: $W_{r_j,j}=0$ demands that
+the corner row advance, and the lesioned path, sent right on the tie, fails to advance it.
+Smallest witness: $\nu=(3,3)$, $\mu=(2)$, row$_1=[0,0,1]$, row$_2=[1,1,2]$, $p_0=(1,1)$,
+$j=0$; the lesioned path is $(1,1)\to(1,2)\to(2,2)$ with $r_0=r_1=1$, where $W=0$ requires
+$r_1=2$.
+
+\paragraph{Scope caveat.} $1309$ and the source's $142$ are \emph{not} comparable counts:
+this census family is not the one behind the published figure, which I did not re-run. What
+is reproduced is the \emph{shape} --- all failures on ties, none off them --- which is the
+part of the $142/142$ claim that this session can speak to. The $142$ itself is neither
+confirmed nor contradicted here.
+
+\paragraph{Net effect on the source.} The Remark's conclusion (``the tie-break matters, and
+a tie is where it matters'') survives; its \emph{attribution} does not. Both sentences need
+to move from \texttt{lem:corner} to the recursion. That is a better outcome than a
+confirmation: \texttt{lem:corner} becomes a stronger lemma, and the tie-break acquires a
+precise job --- making the corner row advance when $W=0$ says it must.
+
+\section{Verification}
+
+\begin{verbatim}
+'TworowD4Kernel.Corner.corner'                depends on axioms:
+                                   [propext, Classical.choice, Quot.sound]
+'TworowD4Kernel.Corner.corner_colIdx'         [propext, Classical.choice, Quot.sound]
+'TworowD4Kernel.Corner.corner_neighbours_out' [propext, Quot.sound]
+'TworowD4Kernel.Corner.corner_rowLen_succ_le' [propext, Classical.choice, Quot.sound]
+'TworowD4Kernel.Corner.lt_rowLen_iff'         [propext, Classical.choice, Quot.sound]
+'TworowD4Kernel.Corner.out_of_step'           [propext, Quot.sound]
+'TworowD4Kernel.Corner.out_of_step_lesion'    [propext, Quot.sound]
+'TworowD4Kernel.Corner.step_min_entry'        [propext, Quot.sound]
+'TworowD4Kernel.Corner.lesion_fires'          does not depend on any axioms
+'bad_control_1209'                            depends on axioms: [sorryAx]
+\end{verbatim}
+
+Every axiom set is a subset of the permitted
+\texttt{[propext, Classical.choice, Quot.sound]}; the assertion is \emph{equality} with that
+allowlist, not absence of \texttt{Lean.ofReduceBool}, because \texttt{native\_decide} emits
+\verb|<decl>._native...| and would not show up as a blocklisted name. The negative control
+\texttt{bad\_control\_1209} printed \texttt{[sorryAx]} in the same invocation, so the
+detector fires. \texttt{grep} for \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}/
+\texttt{axiom} in \texttt{Q602Corner.lean}: no hits.
+
+\section{What is still open}
+
+The residue list of \texttt{Q602Remove} l.421--443 had three items. Item 3,
+\texttt{lem:corner}, is now closed. Items 1--2 remain, both mechanical:
+\begin{enumerate}
+\item the output tableau $B$ of \texttt{eq:B} as a \emph{construction} on arbitrary
+$(w,A,p_0)$, needing the decidable predicate ``$x$ is a path cell'' and the shape
+$\nu'=\nu\setminus\{p_L\}$;
+\item the index shift $p_s\in\lam^{(j)}(B)\iff p_{s+1}\in\lam^{(j)}(A)\iff s+1\le s(j)$,
+which is \texttt{PrefixLemma.mem\_iff\_le\_sIdx} applied at $s+1$.
+\end{enumerate}
+Until both land, \texttt{h}$\beta$ is still a hypothesis and the registry node
+\texttt{Q602-slide-removes-corner} stays at \texttt{proved}, not \texttt{lean-verified},
+with its \texttt{lean\_partial} field updated. The node that moved is the new child
+\texttt{Q602-lem-corner-lean}, at \texttt{lean-verified}.
+
+A fourth item is now visible that was not before: the recursion census says the tie-break's
+load sits in $r_{j+1}=r_j+[W_{r_j,j}=0]$, i.e.\ in Step 2 territory
+(\texttt{PrefixLemma.rowIdx\_succ\_le} and its neighbours). Formalising \emph{that}
+dependence --- as opposed to measuring it --- is the natural successor target, and it is
+where a tie-break lesion would finally fire against a theorem instead of against a census.
+
+\paragraph{Files.}
+\texttt{projects/lean/tworow\_d4\_kernel/TworowD4Kernel/Q602Corner.lean};
+census code \texttt{projects/proofs/code-1209-lean-corner/lesion\_census.py} and
+\texttt{recursion\_census.py}; snapshot \texttt{projects/proofs/2026-12-09-lean-corner.md}.
+
+\end{document}
