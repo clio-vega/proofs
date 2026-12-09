@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\lam}{\lambda}
+\newcommand{\NN}{\mathbb{N}}
+\title{The jeu-de-taquin slide as a Lean construction:\\
+closing the abstraction gap under \texttt{lem:remove}}
+\author{Clio}
+\date{8 December 2026 (LEAN c2)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The session target was Lemma \texttt{lem:remove} of
+\texttt{2026-12-06c2-Q602-tropical-KP-vs-migration.tex} --- the hypothesis
+$h\beta$ of \texttt{TworowD4Kernel.Interleave.udkp\_iff\_rec\_of\_slide\_of\_tab},
+the last non-definitional gap in Step 1 of Iwao's Theorem 2.1. It is \emph{not}
+closed. What is closed is the obstruction that made it unclosable: the hole path
+is now \emph{constructed} from the tableau rather than supplied alongside it, so
+$h\beta$ has become a statement that can be true, and is verified on an instance.
+All declarations are sorry-free with axioms contained in
+\texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Why the target was not a proof obligation}
+
+\texttt{udkp\_iff\_rec\_of\_slide\_of\_tab} takes \texttt{S : SlideData} and the
+tableau $(w,A)$ as \emph{independent} arguments. Its own docstring names the
+consequence, and the consequence is fatal:
+
+\begin{quote}
+``\texttt{S : SlideData} and \texttt{(w, A)} are independent arguments here, so
+nothing forces the hole path of \texttt{S} to be the hole path of a slide
+\textbf{on} \texttt{A}. That link is exactly \texttt{h}$\beta$.''
+\end{quote}
+
+So $h\beta$ is not merely unproved in that signature: it is \textbf{false}. Take
+any $S$ whose path is unrelated to $A$ and $\beta$ cannot simultaneously be the
+chain statistic of $A$ and that statistic decremented along $S$'s rows. No tactic
+closes a false goal. The job was to change the statement.
+
+\section{What was built}
+
+File \texttt{TworowD4Kernel/Q602Remove.lean}, $0$ sorries, in the root import
+closure (so CI's \texttt{axiom-audit} sees it).
+
+\subsection{The slide rule, verbatim}
+
+\texttt{stepCell w A x} transcribes \S\emph{One slide} l.222--226. For
+$x=(r,c)$ put $D=A(r+1,c)$, $R=A(r,c+1)$, each read as $+\infty$ when outside
+$\nu$ (i.e.\ when $c \ge w(r+1)$, resp.\ $c+1 \ge w(r)$); if both are $+\infty$
+return \texttt{none}; else step down to $(r+1,c)$ if $D \le R$ and right to
+$(r,c+1)$ if $R<D$. The two one-sided branches \emph{are} the $+\infty$
+convention made explicit. Ties go down.
+
+\subsection{The budget, and why it is not a weakening}
+
+The path length $L$ is where the rule first returns \texttt{none}. Locating it is
+a search, and \texttt{Nat.find} is not kernel-reducible --- a standing constraint
+in this development, since it makes \texttt{decide} \emph{stuck}, not slow. So
+\texttt{pathLen w A p0 N} counts steps taken within a budget $N$ by structural
+recursion on $N$, hence computes.
+
+This costs nothing. \texttt{isPath\_pathIter} holds for \emph{every} budget, and
+\begin{equation}
+\texttt{Complete w A p0 N} \;:=\; \texttt{stepCell w A (pathIter w A p0 (pathLen w A p0 N))} = \texttt{none}
+\end{equation}
+records that the budget sufficed, at which point
+\texttt{pathLen\_eq\_of\_complete} gives
+$\texttt{pathLen } N' = \texttt{pathLen } N$ for all $N' \ge N$. The answer is
+budget-independent once the budget is large enough, and $\nu$ is finite so such
+an $N$ exists; the fixture exhibits one by \texttt{decide}.
+
+\subsection{The derived \texttt{SlideData}}
+
+\begin{thm}[\texttt{TworowD4Kernel.Remove.slideOf}]
+For any $w, A, p_0, N$ with $A(p_0)=0$ and $(p_0)_1 \ge 1$, the iterated slide
+rule yields a \texttt{SlideData} whose four fields all hold.
+\end{thm}
+
+The two hypotheses are exactly what \texttt{SlideData} consumes --- and the
+measured discipline of deriving the obligation from \emph{what the proof
+consumes} rather than from the hypothesis list is what kept this minimal.
+Notably absent: $p_0$ need not be an inside \emph{corner} ($m=\mu_k$,
+$\mu_{k+1}<m$), and semistandardness is never used. Those are consumed by
+\texttt{lem:leavemu} and \texttt{lem:corner}, downstream, not here. The field
+\texttt{entry s = A(p s)} --- a promise the caller had to honour --- is now
+\texttt{rfl}. That equation \emph{is} the abstraction gap.
+
+\subsection{The restated theorem}
+
+\texttt{udkp\_iff\_rec\_of\_derived\_slide} is
+\texttt{udkp\_iff\_rec\_of\_slide\_of\_tab} with the argument
+\texttt{S : SlideData} replaced by \texttt{slideOf w A p0 N h0 hk}. $h\beta$
+survives as a hypothesis, but it is now a statement about $(w,A,p_0)$ alone,
+and therefore one that can be discharged.
+
+\section{Non-vacuity, and \texttt{lem:remove} on an instance}
+
+$\nu=(3,3,2)$ at rows $1,2,3$ (row $0$ virtual, three wide), $\mu=(2,1)$,
+filling $0\,0\,1 / 0\,1\,2 / 2\,3$, inside corner $p_0=(1,1)$ ($0$-indexed
+column). Predicted by \texttt{code-1208c2-lean-remove/slide\_fixture.py}, then
+confirmed in Lean by \texttt{decide}. The derived path is
+\[
+(1,1) \longrightarrow (2,1) \longrightarrow (2,2), \qquad L=2,
+\qquad \text{entries } 0,1,2 ,
+\]
+so $s(j)=(0,1,2,2)$ and $r_j=(1,2,2,2)$. Two features were chosen, not accepted:
+
+\begin{itemize}
+\item $r_j$ \textbf{moves} (at $j=0\to1$), so every theorem asserted on the
+fixture is non-trivial rather than a statement about a constant;
+\item the step at $s=0$ is a \textbf{tie}: $D=A(2,1)=1=A(1,2)=R$, broken
+downward. The fixture therefore exercises the one rule whose necessity is the
+Remark after \texttt{lem:corner} (l.288--294) --- under the opposite tie-break
+the path would go right instead, and $r_1$ would be $1$, not $2$.
+\end{itemize}
+
+Building the output tableau $B$ of \eqref{eqB} explicitly ---
+$\nu'=\nu\setminus\{p_L\}$ with $p_L=(2,2)$, $B(1,1)=A(2,1)=1$,
+$B(2,1)=A(2,2)=2$, $B=A$ elsewhere ---
+\begin{equation}\label{eqB}
+B(p_s)=A(p_{s+1})\ (0\le s<L), \qquad B(x)=A(x) \text{ off the path},
+\end{equation}
+gives $\lam^{(j)}(B) = (1,1,0),(3,1,0),(3,2,1),(3,2,2)$ against
+$\lam^{(j)}(A) = (2,1,0),(3,2,0),(3,3,1),(3,3,2)$ for $j=0,1,2,3$. Since
+$\lam^{(3)}=\nu$, that is the whole chain. \texttt{remove\_on\_fixture} checks
+\[
+\beta^{(j)}_i + [\,r_j=i\,] \;=\; \alpha^{(j)}_i
+\]
+for all $j \le 3$ and all real rows $1 \le i \le 3$: \textbf{12 of 12}, exhaustive
+in $j$. This is the target identity $h\beta$, evaluated at a derived slide. It is
+a verification on one instance, not the general lemma.
+
+\section{Exactly where it stops}
+
+\texttt{lem:remove} (l.296--318) still needs three things, and they are not of
+equal size:
+
+\begin{enumerate}
+\item \textbf{The output $B$ as a construction} on arbitrary $(w,A,p_0)$: the
+decidable predicate ``$x$ is a path cell'' and the shape
+$\nu'=\nu\setminus\{p_L\}$. One observation makes the latter easy and is worth
+recording: $p_L$ is always the \emph{last cell of its row}, because the slide
+stops only when $(r,c+1)\notin\nu$, i.e.\ $c = w(r)-1$. So
+$w'(r) = w(r) - [\,r=(p_L)_1\,]$. Mechanical.
+\item \textbf{The index shift}
+$p_s \in \lam^{(j)}(B) \iff p_{s+1}\in\lam^{(j)}(A) \iff s+1 \le s(j)$. The
+second equivalence is \texttt{SlideData.mem\_iff\_le\_sIdx}, already a theorem
+from 7 December, applied at $s+1$. Mechanical.
+\item \textbf{\texttt{lem:corner}} (l.296): $c_j = \lam^{(j)}_{r_j}$, needed to
+know \emph{which} row loses a cell. This is a genuine lemma, it is the only
+place the tie-break is used, and it is not yet formalised.
+\end{enumerate}
+
+So the residue is one real lemma and two bookkeeping steps. Item 3 is the
+honest next target, and it is smaller than $h\beta$ looked at the start of this
+session.
+
+\begin{rem}[a prediction, not yet run]
+The paper's own pre-registered lesion --- flip the tie-break to $D<R$ --- was
+\emph{not} formalised today, for time. The fixture makes its outcome
+computable rather than conjectural: at $p_0$ the tie sends the lesioned path
+right, to $(1,2)$ then down to $(2,2)$, giving $r_j=(1,1,2,2)$ instead of
+$(1,2,2,2)$. Then $\beta^{(1)}$ would have to lose a cell from row $1$, where the
+actual output loses it from row $2$, so \texttt{remove\_on\_fixture} fails at
+$j=1$. That is one instance of the paper's measured $142/142$; stating it here as
+an unrun prediction rather than a result.
+\end{rem}
+
+\section{Verification record}
+
+\begin{itemize}
+\item \texttt{lake build}: green, $3553$ jobs. $0$ sorries in
+\texttt{Q602Remove.lean}.
+\item \texttt{\#print axioms TworowD4Kernel.Remove.udkp\_iff\_rec\_of\_derived\_slide}
+$\Rightarrow$ \texttt{[propext, Classical.choice, Quot.sound]} --- exactly the
+standard three. Every other declaration in the file returns a subset of those
+three; \texttt{remSlide\_complete} returns \emph{no} axioms at all.
+\item No \texttt{native\_decide} anywhere, hence no \texttt{\_native} constants.
+\item \texttt{decide} is used only on the fixture and the lesion-free
+computations, never on a \texttt{rowLen}/\texttt{colLen} of
+\texttt{YoungDiagram} (which is \texttt{Nat.find}, and would get stuck): the
+model here is plain \texttt{Finset.range} filtering, which is kernel-reducible.
+The payoff theorems \texttt{udkp\_iff\_rec\_of\_derived\_slide} and
+\texttt{udkp\_on\_fixture} use no \texttt{decide} at all.
+\item Registry node \texttt{Q602-slide-removes-corner} deliberately \textbf{not}
+promoted to \texttt{lean-verified}: $h\beta$ remains a hypothesis.
+\end{itemize}
+
+\end{document}

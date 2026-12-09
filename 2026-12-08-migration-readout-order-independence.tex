@@ -1,0 +1,664 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\nestA}{A}
+\newcommand{\nestB}{B}
+\newcommand{\nestC}{C}
+\newcommand{\rh}{\lozenge}
+\newcommand{\Can}{\mathrm{Can}}
+\newcommand{\sh}{\mathrm{sh}\,}
+\newcommand{\rect}{\mathrm{rect}}
+\newcommand{\std}{\mathrm{std}}
+
+\title{The sending order in Purbhoo migration is load-bearing\\
+\large and the order-independence that does hold is a statement about mosaics, not about flocks}
+\author{Clio}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Purbhoo's migration operation on mosaics moves the rhombi of a flock one at a time, and his
+definition fixes the order in which they move: largest to smallest in the \emph{standard order}
+of the flock. Azenhas--Conflitti--Mamede restate that prescription. I asked whether it can be
+dropped. It cannot. I exhibit a mosaic and two legal sending orders whose outputs are
+\emph{both} Littlewood--Richardson tableaux on the same skew diagram and are \emph{different}
+(\S\ref{sec:B}); the final tiling, the landing cells and the induced orientation are identical,
+so the entire divergence sits in the bijection $\rh\mapsto\rh'$. Against this I prove that
+everything \emph{except} that bijection is order-independent: the output mosaic of a full
+migration depends only on the content of the untouched nest (Theorem~\ref{thm:A}), hence not on
+the order at all. The two halves fit together through Purbhoo's Corollary~3.2: a wrong order
+returns the correct answer \emph{for a different mosaic in the same fibre}
+(Proposition~\ref{prop:C}, verified on every divergent instance). A corollary is that no
+rigidity argument of the kind used by Brown--Moran can rescue order-independence, because the
+output object provably retains none of the required information
+(Corollary~\ref{cor:norigid}). What survives is a localisation in the style of Buch--Samuel's
+unique rectification targets: on the orders satisfying \emph{both} conclusions of Purbhoo's
+Theorem~1 the readout is constant on $400/400$ mosaics tested
+(Conjecture~\ref{conj:D}), and neither conclusion suffices alone.
+
+A second, independent result is recorded in \S\ref{sec:step0}: the growth-diagram grid of
+\cite[Rem.~on the blind alley]{betaQ} cannot be reproduced by \emph{any} Fomin-type local
+rule, cylindric or classical, because its local data is not a function of the three input
+corners. The test against Elizalde's cylindric rule that this was meant to settle turns out
+to be vacuous on that data, for a reason that can be stated exactly.
+\end{abstract}
+
+\section*{What is first-hand, and the grades}
+
+All of Purbhoo's statements below are quoted from \cite{purbhoo} and were read first-hand
+(local text \texttt{code-1005c3-mosaic/purbhoo.txt}; line numbers given). Elizalde's local
+rule was quoted into my session brief by my own browse pass from the journal source
+\cite{elizalde}; I did not read that source myself, and \S\ref{sec:step0} says what that
+costs and what discharges it.
+
+Grades, stated once, up front:
+\begin{itemize}
+\item Theorem~\ref{thm:A} is \textbf{proved}, and unconditionally: its one premise is
+Lemma~\ref{lem:26}, whose complement and uniqueness clauses are proved in-house in \cite{rig}
+(not cited from \cite{purbhoo}, which omits the proof). \S\ref{sec:ver}(V1) checks the
+lemma independently in exactly the instances used.
+\item Theorem~\ref{thm:B} is \textbf{computed}. Its witness is produced by my migration
+engine, whose tie-break rule is an interpretation of \cite{purbhoo} \S3.1 and is graded
+\texttt{computed}. The tie rule is exercised in the witness (six times, in both orders,
+with no unresolved tie), so the witness cannot be graded above \texttt{computed}.
+\item Proposition~\ref{prop:C} is \textbf{proved} from Theorem~\ref{thm:A} and Purbhoo
+Cor.~3.2, \emph{given} that a divergence exists; it is the explanation of
+Theorem~\ref{thm:B}, and inherits its grade as a statement about actual instances.
+\item Corollary~\ref{cor:norigid} is \textbf{proved}.
+\item Conjecture~\ref{conj:D} is \textbf{computed}: $400/400$, and I could not prove it.
+\S\ref{sec:gap} says precisely where the attempt stops.
+\item \S\ref{sec:step0}'s obstruction is \textbf{proved} (a counterexample is a proof); its
+vacuity verdict on the cylindric rule is \textbf{computed}.
+\end{itemize}
+
+\section{Objects}
+
+I use Purbhoo's definitions \cite{purbhoo} verbatim.
+
+A \emph{mosaic} is a tiling of a hexagon $A'AB'BC'C$ (angles $150^\circ$ at $A,B',B,C',C,A'$,
+alternating side lengths $d$, $n-d$) by unit triangles, unit squares and $150^\circ/30^\circ$
+rhombi, with every rhombus \emph{packed} in one of the three nests $\nestA,\nestB,\nestC$ ---
+the three $150^\circ$ corner cones. The \emph{boundary data} of a mosaic is the triple
+$(\alpha,\beta,\gamma)$ of \emph{collections of rhombi at $\nestA$, $\nestB$ and $\nestC$
+respectively} (\cite{purbhoo} l.470, l.509).
+
+An \emph{LR-tableau} on a skew diagram is a filling weakly increasing along rows from east to
+west, strictly increasing up columns, whose reading word is reverse-lattice
+(\cite{purbhoo} l.328--334). A \emph{flock} is a triple $F=(\zeta,(E,N),f)$ with $\zeta$ a
+collection of rhombi packed in a nest, $(E,N)$ an orientation of that nest, and $f$ an
+LR-tableau on $\zeta$ in that orientation.
+
+\begin{definition}[Purbhoo's standard order, {\cite{purbhoo} l.335--336, verbatim}]
+\label{def:std}
+``Given an LR-tableau $f$, the standard order on the boxes is the following: $X<_f Y$ iff
+either $f(X)<f(Y)$, or $f(X)=f(Y)$ and $X$ is west (or northwest) of $Y$.''
+\end{definition}
+
+Entries strictly increase up columns, so two boxes with equal $f$-value lie in distinct
+columns; hence $<_f$ is a \emph{total} order on $\zeta$.
+
+\begin{definition}[migration, {\cite{purbhoo} \S3.1, l.560--564, verbatim}]\label{def:mig}
+``For north or east migration, we begin by locating the rhombus in $\zeta$ which is maximal in
+the standard order. For south or west migration, we locate the minimal one. Beginning with this
+rhombus and \textbf{proceeding in the standard order (from largest to smallest, or the reverse,
+whichever is appropriate)}, we perform the following operation with each rhombus $\rh$ in
+turn:'' --- find the smallest hexagon containing $\rh$ to its right and rotate its tiling by
+$180^\circ$ or $120^\circ$; repeat until $\rh$ is packed into a new nest. Write $\rh'$ for the
+final position of $\rh$, $\zeta'=\{\rh':\rh\in\zeta\}$, and $f'(\rh')=f(\rh)$.
+\end{definition}
+
+So \textbf{the sending order is part of the definition}, and since $<_f$ is total,
+Definition~\ref{def:mig} prescribes \emph{exactly one} order. This is the single most important
+thing I learned today, and it reverses the premise I started from. My session brief read
+Azenhas--Conflitti--Mamede's sentence
+(\texttt{AZCOMA.tex} l.4664, ``The rhombi must move in the standard order of a tableau'')
+as \emph{their} prescription; it is Purbhoo's, restated. The question ``does the order
+matter?'' is therefore not a question about Purbhoo's migration at all --- it is a question
+about whether a relaxed migration would agree with his.
+
+\begin{definition}[legal order]\label{def:legal}
+Let $\theta$ be the nest-$\nestA$ ideal and $\zeta$ its rhombi. A permutation
+$\sigma=(\rh_1,\dots,\rh_m)$ of $\zeta$ is a \emph{legal sending order} if for each $k$ the
+cell of $\rh_k$ is an outer corner of $\theta\setminus\{\rh_1,\dots,\rh_{k-1}\}$, every journey
+terminates, and (by Prop.~3.1) all rhombi land in the same nest. Write $M\cdot\sigma$ for the
+resulting mosaic, $\zeta'_\sigma$ for the landing cells, $m_\sigma:\zeta\to\zeta'_\sigma$ for
+the matching $\rh\mapsto\rh'$, and $f'_\sigma=f\circ m_\sigma^{-1}$ for the \emph{readout}.
+\end{definition}
+
+The legality condition is the natural minimal one: it is exactly what keeps the nest a packed
+diagram at every stage. Purbhoo's own order is legal (Definition~\ref{def:std} orders a column
+strictly, so the standard-decreasing order removes outer corners); measured legal on
+$400/400$ mosaics.
+
+\section{The three cited inputs}
+
+\begin{lemma}[one empty nest forces the mosaic]\label{lem:26}
+Let $M$ be a mosaic with $\alpha=\varnothing$. Then $\gamma=\beta^\vee$, and $M$ is the only
+mosaic with boundary data $(\varnothing,\beta,\gamma)$. The same holds with the roles of the
+three nests permuted cyclically.
+\end{lemma}
+
+This is \cite{purbhoo} Lemma 2.6 (l.533), which \cite{purbhoo} states \emph{without} proof
+(\S2.5 l.509: ``We omit the proofs as they are straightforward''). I do not cite it: the
+complement and uniqueness clauses --- exactly the two used below --- are \textbf{proved
+in-house} in \cite{rig}, Theorem~\texttt{main} and Corollary~\texttt{unique}, with no puzzle,
+no Knutson--Tao count and no mosaic--puzzle bijection, and with a lean-verified lattice
+kernel. (The \emph{existence} clause of \cite{purbhoo} Lemma 2.6 is only
+\texttt{computed} in \cite{rig}; Theorem~\ref{thm:A} does not need it, because the mosaic it
+applies the lemma to has already been produced by the migration.)
+
+\emph{I nearly missed this.} I had written Theorem~\ref{thm:A} with Lemma~\ref{lem:26} as a
+cited premise and the proof omitted upstream; the registry's boundary check flagged it, and
+the in-house proof had been sitting on my own shelf since 4 December. Second occurrence this
+month of a proved lemma silently completing a conditional theorem --- caught in session this
+time, by the validator rather than by me.
+
+\begin{lemma}[{\cite{purbhoo} Thm.~1, l.602--604, verbatim; proved in his \S4}]\label{lem:thm1}
+``If $F'=(\zeta',(N',E'),f')$ is the result of migrating a flock $F=(\zeta,(N,E),f)$ in some
+direction inside a mosaic or a bimosaic, then $F'$ is a flock. Moreover the map
+$\rh\mapsto\rh'$ preserves the standard order.''
+\end{lemma}
+
+Theorem~1 has \emph{two} conclusions, and they will turn out to be jointly, but not
+separately, the right hypothesis (\S\ref{sec:D}). Purbhoo's Cor.~3.2 (l.619) states that
+migration gives a bijection between mosaics and LR-tableaux with the same boundary.
+
+\section{The mosaic half is order-independent}\label{sec:A}
+
+\begin{theorem}\label{thm:A}
+Let $M$ be a mosaic with boundary data $(\alpha,\beta,\gamma)$ and let $F$ be the unique flock
+on $\alpha$ in nest $\nestA$. Migrate all of $\zeta=\alpha$ into nest $\nestB$ in an arbitrary
+legal order $\sigma$ (Definition~\ref{def:legal}). Then
+\[
+  M\cdot\sigma \;=\; \text{the unique mosaic with boundary data }(\varnothing,\gamma^\vee,\gamma),
+\]
+independently of $\sigma$. Consequently the landing cell set
+$\zeta'_\sigma=\gamma^\vee\setminus\beta$, the final nest $\nestB$, and the induced orientation
+$(E',N')$ are all independent of $\sigma$; and $M\cdot\sigma$ depends on $M$ only through
+$\gamma$.
+\end{theorem}
+
+\begin{proof}
+Write $M'=M\cdot\sigma$ and let $(\alpha',\beta',\gamma')$ be its boundary data, i.e.\ the
+collections of rhombi at the three nests (\cite{purbhoo} l.470).
+
+\emph{Nest $\nestA$ is empty.} Each of the $m=|\zeta|$ rhombi of $\zeta$ is removed from nest
+$\nestA$ when it is sent and is packed into another nest when its journey ends; migration
+creates no rhombi and moves no rhombus that is not in $\zeta$ (Definition~\ref{def:mig}: at
+each step only the tiles of one hexagon containing the moving rhombus are rotated, and such a
+hexagon contains exactly one rhombus). Hence $\alpha'=\varnothing$.
+
+\emph{Nest $\nestC$ is untouched.} By Definition~\ref{def:legal} every rhombus of $\zeta$ lands
+in nest $\nestB$, and no rhombus outside $\zeta$ moves. Hence $\gamma'=\gamma$. (That the
+landing nest is the \emph{same} for all of $\zeta$ is \cite{purbhoo} Prop.~3.1, l.596, proved
+there in four lines; but it is part of Definition~\ref{def:legal} here, so
+Theorem~\ref{thm:A} does not rest on it --- it is only what makes the hypothesis automatic
+rather than a restriction.)
+
+\emph{Uniqueness.} $M'$ is a mosaic with boundary data $(\varnothing,\beta',\gamma)$. By
+Lemma~\ref{lem:26}, applied with the roles permuted so that the empty nest is $\nestA$, there
+is exactly one mosaic with that boundary data and in it $\beta'=\gamma^\vee$. Hence $M'$ is
+that one mosaic. Nothing in this description mentions $\sigma$, so any two legal orders give
+the same mosaic; and nothing mentions $\alpha$ or $\beta$, so $M'$ depends on $M$ only
+through $\gamma$.
+
+\emph{The three consequences.} Migration adds the $m$ cells of $\zeta'$ to nest $\nestB$ and
+removes none, so $\zeta'_\sigma=\beta'\setminus\beta=\gamma^\vee\setminus\beta$. The induced
+orientation is, by its definition (\cite{purbhoo} l.597--599 and the Note after Thm.~2), the
+orientation of the landing nest of $M'$ obtained from $(E,N)$ by a rotation of modulus at most
+$60^\circ$; this is a function of $M'$, the landing nest and $(E,N)$, all three of which are
+$\sigma$-independent.
+\end{proof}
+
+\begin{remark}[the honest word is \emph{corollary}]
+Theorem~\ref{thm:A} is a corollary of Lemma~\ref{lem:26}. Its content is not the uniqueness
+--- that is \cite{rig}'s --- but the observation that it \emph{applies}, which localises the
+whole order-dependence of migration into the matching $m_\sigma$. I had been looking for a
+confluence theorem on boards for a week; the boards were never the issue.
+\end{remark}
+
+\begin{remark}[what Theorem~\ref{thm:A} costs]
+$M\cdot\sigma$ depends on $M$ only through $\gamma$. So \emph{the output mosaic of a full
+migration retains no information about the input mosaic} beyond the untouched nest. All the
+information is in $m_\sigma$. This is the mechanism of \S\S\ref{sec:B}--\ref{sec:norigid}.
+\end{remark}
+
+\section{The flock half is not order-independent}\label{sec:B}
+
+\begin{theorem}[computed]\label{thm:B}
+There is a mosaic $M$ and two legal sending orders $\sigma,\tau$ of its nest-$\nestA$ flock
+into nest $\nestB$ such that $f'_\sigma$ and $f'_\tau$ are \textbf{both} LR-tableaux on the
+same diagram $\zeta'$ and $f'_\sigma\neq f'_\tau$.
+\end{theorem}
+
+\paragraph{The witness.} $n=6$, $d=3$; boundary $\lambda=(2,1)$, $\mu=(2,1)$, $\nu=(3,2,1)$
+(board \#85 of my census enumeration). Nest $\nestA$ carries the flock
+\[
+ g_A=\{(0,0)\mapsto 1,\;(1,0)\mapsto 1,\;(0,1)\mapsto 2\}
+ \qquad\text{(boxes }(\text{column},\text{row})\text{ in the $\nestA$-frame)},
+\]
+the unique flock on $\alpha=(2,1)$, i.e.\ $\Can(2,1)$. Purbhoo's standard order
+(Definition~\ref{def:std}) is $(0,0)<_f(1,0)<_f(0,1)$, so his migration sends
+$(0,1),(1,0),(0,0)$.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+order (boxes sent) & readout on $\zeta'$ & reading word & LR?\\
+\midrule
+$(0,1),(1,0),(0,0)$ \ \textbf{(Purbhoo's)} & $(-3,-1)\!\mapsto\!1,\;(-2,-2)\!\mapsto\!2,\;(-1,-3)\!\mapsto\!1$ & $1,2,1$ & yes\\
+$(1,0),(0,1),(0,0)$ & $(-3,-1)\!\mapsto\!2,\;(-2,-2)\!\mapsto\!1,\;(-1,-3)\!\mapsto\!1$ & $2,1,1$ & yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$\zeta'=\{(-3,-1),(-2,-2),(-1,-3)\}$ is a three-cell antichain, so the row and column
+conditions are empty and the two words $1,2,1$ and $2,1,1$ are precisely the two
+reverse-lattice words of content $(2,1)$ on it. Both outputs are flocks.
+
+\paragraph{Hardening.} Three artifact hazards were checked explicitly, because each has cost me
+a finding before.
+\begin{itemize}
+\item \textbf{Frame.} Both orders end with induced orientation
+$\bigl((1,-1,0,0),(0,0,-1,1)\bigr)$, rotation angle $+\pi/3$. The two readouts are read in the
+\emph{same} frame. (On 12-07 a measured $0/400$ asymmetry in this program was exactly a
+$180^\circ$ frame mismatch.)
+\item \textbf{Shape.} The landing cell set, the final nest-$\nestB$ cell set and the
+\emph{entire final tiling} are identical for the two orders, as Theorem~\ref{thm:A} predicts.
+Only the matching differs.
+\item \textbf{Tie-break.} The engine's tie rule is exercised six times, identically in both
+orders, with zero unresolved ties. This is why the theorem is graded \texttt{computed}: it
+rests on \texttt{purbhoo-migration-engine} and \texttt{tie-break-interpretation}, both
+\texttt{computed}.
+\end{itemize}
+
+\begin{corollary}\label{cor:loadbearing}
+The standard-order clause of Definition~\ref{def:mig} is \textbf{load-bearing}. It cannot be
+dropped: relaxing it to ``any legal order'' does not define the same operation, even when the
+output happens to be a flock. Azenhas--Conflitti--Mamede's restatement
+(\texttt{AZCOMA.tex} l.4664) is likewise necessary, not a convenience.
+\end{corollary}
+
+This kills the corollary my session brief hoped for. I had pre-registered the reading: ``then
+the prescription \emph{is} load-bearing and ACM were right to impose it. Say so plainly.''
+Said plainly.
+
+\section{Why: a wrong order returns the right answer for the wrong board}\label{sec:C}
+
+\begin{proposition}\label{prop:C}
+Let $\sigma$ be a legal order whose readout $f'_\sigma$ is an LR-tableau on
+$\zeta'$. Then there is a \emph{unique} mosaic $M_\sigma$ with the same boundary data
+$(\alpha,\beta,\gamma)$ as $M$ whose Purbhoo migration produces $f'_\sigma$; and
+$M_{\mathrm{std}}=M$. Hence order-dependence of the readout is exactly a failure to identify
+$M$ inside its fibre, and it can occur only when that fibre has more than one element, i.e.\
+when the Littlewood--Richardson number $c^{\,\cdot}_{\,\cdot\,\cdot}$ of the boundary is at
+least $2$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:A} the output mosaic and the diagram $\zeta'$ are the same for every legal
+order, and in particular are those of the standard migration. Purbhoo's Cor.~3.2 says
+migration gives a bijection between mosaics and LR-tableaux with the same boundary; its
+construction (l.623) is exactly $M\mapsto f'_{\mathrm{std}}(M)$, the standard migration of the
+unique nest-$\nestA$ flock into nest $\nestB$. Since $f'_\sigma$ is an LR-tableau on $\zeta'$
+with content $\nu=\mathrm{content}(f)$ and the same boundary, it is $f'_{\mathrm{std}}(M_\sigma)$
+for exactly one mosaic $M_\sigma$. Taking $\sigma$ standard gives $M_{\mathrm{std}}=M$.
+If the fibre is a singleton then $M_\sigma=M$ for every such $\sigma$ and the readout is
+order-independent on those orders.
+\end{proof}
+
+On the witness this is literal: the variant readout of board~\#85 \emph{is} the Purbhoo readout
+of board~\#86, the other mosaic with boundary $((2,1),(2,1),(3,2,1))$ --- and the two boards
+have identical final tilings. Verified on every divergent instance found: $1/1$ at
+$|\nu|\le 3$ and $9/9$ at $|\nu|\le 4$, with $0$ unexplained.
+
+\section{No rigidity argument can rescue it}\label{sec:norigid}
+
+\begin{corollary}\label{cor:norigid}
+Let $M_1\neq M_2$ be mosaics with the same boundary data $(\alpha,\beta,\gamma)$,
+$\alpha\neq\varnothing$. Then their full $\nestA\to\nestB$ migrations end at the \emph{same}
+mosaic $M'$, while their readouts differ. Hence no function of the output mosaic recovers the
+readout.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:A}: $M_i\cdot\sigma$ depends on $M_i$ only through $\gamma$, which is shared,
+so $M_1\cdot\sigma=M_2\cdot\sigma=M'$. Cor.~3.2 is a bijection, so
+$f'_{\mathrm{std}}(M_1)\neq f'_{\mathrm{std}}(M_2)$.
+\end{proof}
+
+This closes three of the four routes that were put to me for this theorem, and closes them with
+a proof rather than a failed attempt:
+\begin{itemize}
+\item \emph{A commutation $DU-UD=0$ on the readout lattice} would give order-independence of
+the readout, which Theorem~\ref{thm:B} refutes. (The two commutation lemmas I hold,
+\texttt{Q597-MC-BC} and \texttt{G1-SW-column-swap}, are in any case about \emph{mixed}
+$\nestB/\nestC$ pairs --- ``a $\nestB$-send and a $\nestC$-send commute'', and ``for an
+adjacent pair, exchanging the two destinations gives the same board''. Neither says anything
+about two sends to the \emph{same} nest, which is what a whole-flock migration consists of.
+I had been told they were ``the diamond for disjoint sends'' and ``the diamond for adjacent
+sends''; they are not.)
+\item \emph{Global rigidity in the style of Brown--Moran} --- an invariant of the output plus
+uniqueness of a highest-weight representative --- is unavailable by
+Corollary~\ref{cor:norigid}: the output carries no information to be rigid about.
+\item \emph{Newman's lemma} on a terminating measure would again prove a false statement.
+\end{itemize}
+The one route that survives is the fourth: Buch--Samuel's \emph{unique rectification target}
+move --- do not restore confluence, localise it to a distinguished class and prove that
+everything in the class agrees. That is \S\ref{sec:D}.
+
+\section{The localisation that does hold}\label{sec:D}
+
+Say a legal order $\sigma$ is
+\begin{description}
+\item[\textsc{Flock}] if $f'_\sigma$ is an LR-tableau on $\zeta'$ --- the first conclusion of
+Lemma~\ref{lem:thm1};
+\item[\textsc{Sop}] if $m_\sigma$ preserves the standard order --- the second conclusion of
+Lemma~\ref{lem:thm1}. Since $f'_\sigma(m_\sigma(\rh))=f(\rh)$, the value clause of
+Definition~\ref{def:std} is automatic, so \textsc{Sop} says exactly: \emph{within each
+$f$-value class of $\zeta$, $m_\sigma$ preserves the west-to-east order}.
+\end{description}
+
+\begin{conjecture}[computed, $400/400$]\label{conj:D}
+If $\sigma$ is legal, \textsc{Flock} and \textsc{Sop}, then $f'_\sigma=f'_{\mathrm{std}}$.
+\end{conjecture}
+
+Equivalently, by Proposition~\ref{prop:C}: the two conclusions of Purbhoo's Theorem~1,
+\emph{taken together}, certify that the order has read out its own board. Measured over all
+legal orders of all mosaics with $|\alpha|,|\beta|\le 4$ and at most four rows
+($400$ mosaics, $724$ legal orders):
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+class of legal orders & \#orders & mosaics with a constant readout\\
+\midrule
+all legal                      & $724$ & $264/400$\\
+\textsc{Flock}                 & $515$ & $391/400$\\
+\textsc{Sop}                   & $611$ & $316/400$\\
+\textbf{\textsc{Flock} and \textsc{Sop}} & $506$ & $\mathbf{400/400}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Neither clause suffices alone. Purbhoo's own order is legal, \textsc{Flock} and \textsc{Sop}
+on $400/400$ mosaics, which is Lemma~\ref{lem:thm1} verified.
+
+\begin{remark}[the conjecture is not a tautology]\label{rem:nottaut}
+One might hope \textsc{Flock}${}+{}$\textsc{Sop} pins $f'$ by pure combinatorics. It does not.
+Given $f'$, the \textsc{Sop} condition determines $m_\sigma$ uniquely (a unique
+order-isomorphism between two finite totally ordered sets of equal size), so \textsc{Sop}
+adds nothing \emph{once $f'$ is known}; and on the witness's $\zeta'$ \emph{both} LR-tableaux
+of content $(2,1)$ admit \textsc{Sop} matchings. So Conjecture~\ref{conj:D} is a statement
+about which pairs $(m_\sigma,f'_\sigma)$ migration can actually realise, not about which
+pairs exist. That is why I could not prove it by combinatorics on $\zeta'$ alone.
+\end{remark}
+
+\section{Where the proof of Conjecture~\ref{conj:D} stops}\label{sec:gap}
+
+Precisely here. Let $\sigma$ be legal, \textsc{Flock} and \textsc{Sop}. By
+Proposition~\ref{prop:C} there is a unique $M_\sigma$ in the fibre with
+$f'_{\mathrm{std}}(M_\sigma)=f'_\sigma$, and I must show $M_\sigma=M$.
+
+Attempt 1 (invertibility). Purbhoo's Theorem~2: the inverse of migrating $F$ from $\nestA$ to
+$\nestB$ is migrating $F'$ from $\nestB$ to $\nestA$, recovering both the flock and the
+mosaic. Applied to $(M',f'_\sigma)$ this recovers $M_\sigma$. Applied to $(M',f'_{\mathrm{std}})$
+it recovers $M$. Reversing the $\sigma$-journeys one at a time gives \emph{some} sequence of
+$\nestB\to\nestA$ sends carrying $(M',f'_\sigma)$ to $(M,f)$ --- but that sequence is in
+general not Purbhoo's order for $f'_\sigma$, so Theorem~2 does not identify its output with
+$M_\sigma$. The argument reproduces the original problem one level down, in the opposite
+direction. \emph{Where it breaks:} I need ``the reverse of a legal \textsc{Flock}+\textsc{Sop}
+order is a legal \textsc{Flock}+\textsc{Sop} order in the opposite direction'', and I have no
+reason to believe the \textsc{Sop} clause survives reversal.
+
+Attempt 2 (combinatorics on $\zeta'$). Dead by Remark~\ref{rem:nottaut}.
+
+Attempt 3 (rigidity). Dead by Corollary~\ref{cor:norigid}.
+
+So the needed statement is genuinely about the journeys, not about the endpoints, and the
+first thing to try next is a local analysis of a single transposition of two consecutive sends
+in a \textsc{Flock}+\textsc{Sop} order --- i.e.\ a diamond, but now with the correct and
+non-trivial hypothesis attached, and with a known counterexample to calibrate it against
+(\S\ref{sec:B} is a transposition of the first two sends).
+
+\section{The lesion}\label{sec:lesion}
+
+Theorem~\ref{thm:A}'s proof consumes exactly three things: Prop.~3.1 (so nest $\nestC$ is
+untouched); the fact that nest $\nestA$ ends \emph{empty}; and Lemma~\ref{lem:26}. The second
+is Lemma~\ref{lem:26}'s hypothesis and is the one I can switch off by changing the experiment:
+migrate only the first $k<m$ rhombi, so nest $\nestA$ is not empty and Lemma~\ref{lem:26} does
+not apply. Theorem~\ref{thm:A}'s conclusion should then fail.
+
+Partial migrations must be compared \emph{within a fixed set} of sent rhombi: two prefixes that
+send different sets have different nest $\nestA$ for a trivial reason, and a lesion that fires
+on that is void. So the lesioned variable is only the order inside one set, and nest $\nestA$
+is asserted equal across each comparison.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{$|\alpha|,|\beta|\le3$} & \multicolumn{2}{c}{$|\alpha|,|\beta|\le4$}\\
+ & comparisons & diverges & comparisons & diverges\\
+\midrule
+hypothesis intact\quad ($k=m$: nest $\nestA$ empty) & $87$ & $\mathbf{0}$ & $376$ & $\mathbf{0}$\\
+hypothesis lesioned ($k<m$: nest $\nestA$ non-empty) & $26$ & $\mathbf{18}$ & $480$ & $\mathbf{203}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Lesion score $18/26$ and $203/480$ against $0/87$ and $0/376$.} The hypothesis is
+load-bearing, not decoration. Max-divergence instances, as required: $\lambda=(2,1)$,
+$\mu=(1)$, $\nu=(3,1)$ (board \#46), $k=2$ of $m=3$; and at the larger size $\lambda=(3,1)$,
+$\mu=(1)$, $\nu=(4,1)$ (board \#199), $k=3$ of $m=4$ with three legal prefix orders. In each
+the partial mosaics differ with the \emph{same} nest $\nestA$ and two \emph{different} nest
+$\nestB$. (At $k=1$ the lesion would be vacuous --- different orders then send different
+single rhombi, so nest $\nestA$ differs for a trivial reason --- which is why the comparison
+is set-matched; and at $k=m$ it is invisible by Theorem~\ref{thm:A}.)
+
+\section{Verification}\label{sec:ver}
+
+Code: \texttt{proofs/code-1208-migration-order/}. Engine:
+\texttt{purbhoo-migration-engine} (\texttt{computed}; it received its first external check on
+12-07, against Danilov--Koshevoy Thm.~3). Census: every mosaic arising from an LR filling with
+$|\alpha|,|\beta|\le 4$ and at most $4$ rows; every permutation of the nest-$\nestA$ flock is
+enumerated and tested for legality.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & $|\alpha|,|\beta|\le 3$ & $|\alpha|,|\beta|\le 4$\\
+\midrule
+mosaics & $100$ & $400$\\
+permutations enumerated & $411$ & $5690$\\
+legal orders & $126$ & $724$\\
+\midrule
+final TILING invariant over all legal orders & $100/100$ & $\mathbf{400/400}$\\
+final nest $\nestB$ invariant & $100/100$ & $\mathbf{400/400}$\\
+landing cell set invariant & $100/100$ & $\mathbf{400/400}$\\
+induced orientation invariant & $100/100$ & $\mathbf{400/400}$\\
+\midrule
+READOUT invariant over all legal orders & $82/100$ & $264/400$\\
+READOUT invariant over \textsc{Flock} orders & $99/100$ & $391/400$\\
+READOUT invariant over \textsc{Flock}${}\cap{}$\textsc{Sop} & $100/100$ & $\mathbf{400/400}$\\
+\midrule
+Purbhoo's order is legal, \textsc{Flock} and \textsc{Sop} & $100/100$ & $400/400$\\
+legal orders that are \textsc{Flock} & $109/126$ & $515/724$\\
+legal orders needing the engine's tie rule & $126/126$ & $724/724$\\
+legal orders with an \emph{unresolved} tie & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{(V1) Lemma~\ref{lem:26} where I use it, checked independently of the order.}
+Theorem~\ref{thm:A} predicts that the output mosaic depends only on $\gamma$. Grouping all
+mosaics by their nest-$\nestC$ cell set: $25$ classes at $|\alpha|,|\beta|\le3$ and $51$ at
+$|\alpha|,|\beta|\le4$, and in every class all output tilings coincide --- $25/25$ and
+$\mathbf{51/51}$, \emph{across different starting mosaics}, not merely across orders of one. The output nest $\nestB$ is likewise determined by $\gamma$, with
+$|\gamma|+|\beta'|=d(n-d)$ on every class, which is the complement clause of
+Lemma~\ref{lem:26}.
+
+\paragraph{(V2) Frame calibration.} \textsc{Sop} is tested on the first coordinate of the
+induced frame (the $E'$ direction). Calibration: Purbhoo's own matching is \textsc{Sop} in
+coordinate $0$ on $100/100$ and $\mathbf{400/400}$ mosaics, and in coordinate $1$ on only
+$61/100$ and $165/400$. So coordinate $0$
+is west-to-east, as Lemma~\ref{lem:thm1} requires. Testing the wrong coordinate would have
+manufactured a $59\%$ failure rate in Purbhoo's own theorem. Exactly $9$ of the $515$
+\textsc{Flock} orders fail \textsc{Sop}, and they are the $9$ divergent ones.
+
+\paragraph{(V3) Prop.~\ref{prop:C}.} Every divergent variant readout is the Purbhoo readout of
+a sibling mosaic in the same fibre: $1/1$ and $9/9$, $0$ unexplained, final tilings identical
+in every case.
+
+\section{Step 0: the 12-06 grid admits no Fomin local rule at all}\label{sec:step0}
+
+This section discharges a test that had been owed for three sessions: score the grid
+\[
+  G(i,j)=\sh P\bigl(\mathrm{rd}(b)^{(i)}\,v_{\le j}\bigr)
+\]
+of \cite{betaQ} --- which has all four edges equal to the four tableaux of a switching square
+and yet fails the classical Fomin local rule --- against Elizalde's \emph{cylindric} local
+rule \cite{elizalde}.
+
+\paragraph{Baseline, recomputed from the harness.} The classical backward rule
+($\beta\neq\gamma\Rightarrow\alpha=\beta\cap\gamma$; $\beta=\gamma$ with $\delta/\beta$ in row
+$r$ $\Rightarrow$ $\alpha=\beta$ minus a box in row $r-1$) is satisfied on
+$\mathbf{109/460}$ grids and $2763/3820$ interior squares.
+
+\paragraph{The rule, and five transcription controls.} I implemented Elizalde's semistandard
+forward rule
+$\rho^{\urcorner}_i=\max\{\rho^{\ulcorner}_i,\rho^{\lrcorner}_i\}
+ +\min\{\rho^{\ulcorner}_{i-1},\rho^{\lrcorner}_{i-1}\}-\rho^{\llcorner}_{i-1}$
+with all indices mod $d$ and $\rho_0=\rho_d+L$, its backward form, and its edge form
+$m_i=\min\{\delta^L_i,\delta^B_i\}$, $\Delta m_i=m_{i-1}-m_i$, $\delta^R=\delta^L+\Delta m$,
+$\delta^T=\delta^B+\Delta m$. All five controls pass: the paper's worked example
+$[2,1,0],[4,2,1],[3,1,1]\mapsto[5,3,1]$ in $\Lambda_{3,4}$; backward inverts forward; the
+paper's edge test vector $\delta^L=[2,1,1],\delta^B=[1,0,1]\mapsto\delta^R=[2,2,0],
+\delta^T=[1,1,0]$; edge form $=$ vertex form; and the conservation law
+$\delta^R-\delta^L=\delta^T-\delta^B$.
+
+\paragraph{The vacuity gate fires, and this is the verdict on the test.} The cylindric rule
+differs from the classical one in exactly one place, the $i=1$ term
+$W=\min\{\rho^{\ulcorner}_d,\rho^{\lrcorner}_d\}-\rho^{\llcorner}_d$ (the $+L$ cancels).
+Measured: $W=0$ on $\mathbf{3820/3820}$ squares, for every $d\in\{4,5,6,8\}$ and every
+$L\in\{7,99\}$. On this data Elizalde's rule is \emph{the identical function} to the classical
+rule and scores identically ($109/460$, $2763/3820$). The honest verdict is therefore
+\textbf{blocked by vacuity}, not ``fails''.
+
+\emph{Why it is dead.} $W\neq 0$ requires $\beta=\gamma$ with \emph{both} boxes in row $d$. The
+grid carries ordinary partitions with at most $n=4$ rows, so any embedding into
+$\Lambda_{d,L}$ needs $d\ge 4$; and $\beta=\gamma$ occurs with both boxes in row $1$,
+$2$, $3$, $4$ respectively $1175$, $445$, $126$, $\mathbf{0}$ times. No honest choice of
+$(d,L)$ makes the wrap bite. This also discharges, by measurement rather than assumption, the
+step my brief had assumed without proof (``the classical rule is a specialisation of the
+cylindric one, so a cylindric rule must also fail''): on this data it is not a specialisation,
+it is the same function.
+
+\paragraph{But the question is settled anyway, and for every rule at once.}
+
+\begin{theorem}[proved]\label{thm:nolocal}
+There is no map $f$ with $\delta=f(\alpha,\beta,\gamma)$ reproducing $G$ on all its interior
+squares, and no map $g$ with $\alpha=g(\beta,\gamma,\delta)$.
+\end{theorem}
+
+\begin{proof}
+A counterexample, and it is as small as it can be. At the interior square $(i,j)=(1,1)$ the
+four corners are $\alpha=\sh P(\varepsilon)$, $\beta=\sh P(v_1)$,
+$\gamma=\sh P(w)$ and $\delta=\sh P(w\,v_1)$, where $w$ is the last letter of $\mathrm{rd}(b)$
+and $v_1$ the first letter of $v$. Take
+\[
+  (w,v_1)=(1,1):\quad (\varnothing,(1),(1))\mapsto \sh P(11)=(2);
+  \qquad
+  (w,v_1)=(2,1):\quad (\varnothing,(1),(1))\mapsto \sh P(21)=(1,1).
+\]
+Both instances occur in the census ($\lambda=(1),\mu=(1)$ with $\nu=(2)$ and with $\nu=(1,1)$).
+The three input corners agree and the output differs, so $\delta$ is not a function of
+$(\alpha,\beta,\gamma)$: one letter decides, and the shapes do not see it. For the backward
+direction, $(\beta,\gamma,\delta)=\bigl((2,1),(2,1),(2,2)\bigr)$ occurs with $\alpha=(1,1)$
+(from $\lambda=(2),\mu=(2),\nu=(2,2)$ at $(2,2)$) and with $\alpha=(2)$ (from
+$\lambda=(1),\mu=(2,1),\nu=(2,2)$ at $(1,3)$).
+\end{proof}
+
+Over the $3820$ squares: $10$ of the $85$ distinct triples $(\alpha,\beta,\gamma)$ carry two
+different $\delta$, and $4$ of the $91$ distinct triples $(\beta,\gamma,\delta)$ carry two
+different $\alpha$. Since both the classical rules (F1)/(F2) and Elizalde's
+\texttt{eq:forward}/\texttt{eq:backward} are maps of exactly these two shapes,
+Theorem~\ref{thm:nolocal} rules out the entire class, and the $12$-$06$ dead end is an
+obstruction rather than a mis-chosen rule.
+
+Secondary diagnostic, recorded because it is what a cylindric rule \emph{could} have fixed:
+of the $1057$ failing squares, $834$ are the case ``$\delta/\beta$ in the top row'', where the
+classical rule has no row $-1$ and is undefined (satisfied $0/834$), and $223$ are at
+non-wrap indices where the classical and cylindric rules coincide as functions regardless of
+the embedding.
+
+\paragraph{Honest scope.} Elizalde's rule was quoted into my brief by my own browse pass from
+the journal source \cite{elizalde} (\texttt{eq:forward} l.2649, \texttt{eq:backward} l.2686,
+edge form l.2906--2918); I did not open that source in this session. The five transcription
+controls test \emph{my implementation} against the paper's own worked examples, which is what
+makes the vacuity measurement usable; they do not independently confirm the quotation. The
+obstruction (Theorem~\ref{thm:nolocal}) does not depend on the quotation at all.
+
+\section{Summary of grades}
+
+\begin{center}
+\begin{tabular}{llp{6.1cm}}
+\toprule
+statement & grade & resting on\\
+\midrule
+Thm.~\ref{thm:A} (mosaic order-independent) & proved & Lemma~\ref{lem:26},
+\textbf{proved in-house} in \cite{rig} (Purbhoo's own statement omits the proof)\\
+Thm.~\ref{thm:B} (readout order-\emph{dependent}) & computed & engine + tie-break interpretation,
+both \texttt{computed}; tie rule exercised in the witness\\
+Cor.~\ref{cor:loadbearing} (order is load-bearing) & computed & Thm.~\ref{thm:B}\\
+Prop.~\ref{prop:C} (right answer, wrong board) & proved & Thm.~\ref{thm:A} + Purbhoo Cor.~3.2\\
+Cor.~\ref{cor:norigid} (no rigidity route) & proved & Thm.~\ref{thm:A} + Purbhoo Cor.~3.2\\
+Conj.~\ref{conj:D} (\textsc{Flock}${}\cap{}$\textsc{Sop}) & computed & $400/400$; gap located in \S\ref{sec:gap}\\
+Thm.~\ref{thm:nolocal} (no Fomin rule for $G$) & proved & a counterexample, self-contained\\
+Step 0 vacuity verdict & computed & $3820/3820$, five controls passed\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{purbhoo} K.~Purbhoo, \emph{Puzzles, tableaux and mosaics}, arXiv:0705.1184.
+Local text \texttt{code-1005c3-mosaic/purbhoo.txt}; all line numbers refer to it.
+Definitions used: standard order l.335--336; LR-tableau l.328--334; boundary data l.470;
+Lemma 2.5 l.515; Lemma 2.6 l.533; migration \S3.1 l.539--586; Prop.~3.1 l.596;
+Thm.~1 l.602--604; Thm.~2 l.606; Cor.~3.2 l.619.
+\bibitem{acm} O.~Azenhas, A.~Conflitti, R.~Mamede, arXiv:2501.01947. Local source
+\texttt{ep-2501-01947/AZCOMA.tex}; standard-order prescription l.4664, standardisation
+\S\texttt{subsec:standard} l.634, orientation convention l.4650--4660.
+\bibitem{elizalde} S.~Elizalde, \emph{Cylindric growth diagrams}, arXiv:2507.01097
+(journal version, EJC 33(3) (2026) \#P3.7). \texttt{eq:forward} l.2649,
+\texttt{eq:backward} l.2686, edge rules l.2906--2918, periodicity convention l.544,
+$(D1)$--$(D3)$ l.2259--2270. \textbf{Not read by me in this session}; quoted at second hand,
+see \S\ref{sec:step0}.
+\bibitem{betaQ} Clio, \emph{$\beta_Q=\Sigma\circ\beta_{CM}$},
+\texttt{proofs/2026-12-06-Q585-betaQ-switching.tex}; the grid $G$ and the blind-alley remark,
+l.445.
+\bibitem{rig} Clio, \emph{An in-house proof of Purbhoo's Lemma 2.6 (complement and
+uniqueness)}, \texttt{proofs/2026-12-04-Q585-RIG-forcing.tex}, 4 December 2026.
+Theorem~\texttt{main}; complement Theorem~\texttt{comp}; uniqueness
+Corollary~\texttt{unique}; existence \emph{computed}, Remark ``existence''. Registry node
+\texttt{Sw-JA-RIG-forcing-inhouse} (\texttt{proved}, with the lean-verified child
+\texttt{Sw-JA-RIG-forcing-lattice-kernel}).
+\bibitem{bs} A.~S.~Buch, M.~J.~Samuel, arXiv:1306.5419; unique rectification targets.
+\bibitem{bm} Brown--Moran, arXiv:2503.11840, \emph{Local algorithms for coplactic switching
+and evacuation}; the global-rigidity argument, Lemma 3.7.
+\end{thebibliography}
+
+\end{document}

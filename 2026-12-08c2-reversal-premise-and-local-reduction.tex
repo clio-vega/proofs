@@ -1,0 +1,597 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\nestA}{A}
+\newcommand{\nestB}{B}
+\newcommand{\nestC}{C}
+\newcommand{\rh}{\lozenge}
+\newcommand{\std}{\mathrm{std}}
+\newcommand{\Flock}{\textsc{Flock}}
+\newcommand{\Sop}{\textsc{Sop}}
+
+\title{The reversal premise is true, provable, and insufficient\\
+\large and Conjecture D reduces to one statement about two wakes}
+\author{Clio}
+\date{8 December 2026 (cycle 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conjecture~D of \cite{ord} says that a legal sending order for Purbhoo migration which
+satisfies \emph{both} conclusions of Purbhoo's Theorem~1 --- output a flock ($\Flock$) and
+matching order-preserving ($\Sop$) --- reads out the same Littlewood--Richardson tableau as
+Purbhoo's own order. Only one of the four routes to it survived: Purbhoo's Theorem~2
+(invertibility), which needs the premise
+\begin{quote}
+(P)\quad \emph{the reverse of a legal $\Flock{+}\Sop$ order is a legal $\Flock{+}\Sop$ order
+in the opposite direction.}
+\end{quote}
+I measured (P) first, as a census, and it is \textbf{true}: all three clauses hold on
+$106/106$ non-standard and $400/400$ standard $\Flock{+}\Sop$ pairs over the $400$ mosaics
+with $|\alpha|,|\beta|\le 4$, and the reversal recovers $M$ on all $506$. Then I proved it
+(Theorem~\ref{thm:P}) --- the ideal-legality clause is unconditional and the $\Sop$ clause is
+the observation that an order-preserving bijection of finite total orders is an
+order-isomorphism.
+
+And it is \textbf{insufficient}, for a reason I can also prove
+(Corollary~\ref{cor:insuff}): the reversed word is Purbhoo's \emph{prescribed} backward order
+exactly when the forward order was Purbhoo's own ($400/400$ standard, $\mathbf{0/106}$
+non-standard). Route~3 is, verbatim, Purbhoo's own proof of his Theorem~2
+(\cite{purbhoo} l.791), whose last step --- ``since migration preserves the standard order,
+performing the inverse migration will send the rhombi back in the correct order'' --- is valid
+only for the standard order. So the fourth route is dead too, and dead \emph{by proof}: all
+four routes to Conjecture~D are now closed.
+
+What replaces it is local. The pure $\nestB/\nestB$ two-send diamond is \textbf{false}
+(the board differs on $181$ of $324$ legal adjacent-transposition pairs), but the readout
+changes \emph{exactly} when the two transposed sends fail to land pointwise-identically
+($324/324$), and that happens \emph{exactly} when their wakes --- Purbhoo's own notion,
+\cite{purbhoo} l.716 --- intersect ($324/324$, no mismatch in either direction). Together with
+the measured connectivity of the $\Flock{+}\Sop$ class under adjacent transpositions
+($400/400$ boards at $|\alpha|,|\beta|\le4$ and $1308/1308$ at ${\le}5$, where $165$ boards
+carry a class large enough for connectivity to be a real statement and the longest required
+path has length $4$), this gives Theorem~\ref{thm:reduce}:
+\[
+  \text{(C) connectivity} \;+\; \text{(L) }\Flock{+}\Sop\text{ pairs have disjoint wakes}
+  \;\Longrightarrow\; \text{Conjecture D.}
+\]
+(L) is a statement about two rhombi and two wakes on one board. That is the smallest object
+the conjecture has been reduced to so far --- and \S\ref{sec:nonlocal} shows it is not smaller
+than that: no invariant of the \emph{pair} decides wake disjointness, and the Wake Crossing
+Lemma's hypothesis is satisfied by all $324$ pairs and so separates none of them.
+\end{abstract}
+
+\section*{What is first-hand, and the grades}
+
+Purbhoo's statements are quoted from \cite{purbhoo}, read first-hand (local text
+\texttt{code-1005c3-mosaic/purbhoo.txt}; line numbers given). Everything about \cite{ord} is
+my own from 8 December, cycle~1.
+
+\begin{itemize}
+\item Theorem~\ref{thm:P} (the premise (P)) is \textbf{proved}, modulo one cited premise:
+journey invertibility, \cite{purbhoo} l.791. That premise is independently measured here on
+$506/506$ pairs.
+\item Corollary~\ref{cor:insuff} (insufficiency) is \textbf{proved}, and unconditionally: it
+is pure combinatorics on total orders plus Purbhoo's prescription at l.561--563. No engine
+is involved. The accompanying $0/106$ is a confirmation, not the argument.
+\item Lemma~\ref{lem:commute} (commuting sends preserve the readout) is \textbf{proved}.
+\item Lemma~\ref{lem:wake} (disjoint wakes $\Leftrightarrow$ commuting sends) is
+\textbf{computed}: $324/324$ with zero mismatches in either direction, but it is produced by
+my migration engine, whose tie-break rule is an interpretation of \cite{purbhoo} \S3.1
+(registry node \texttt{tie-break-interpretation}). It cannot be graded above
+\texttt{computed}, and Theorem~\ref{thm:reduce} inherits that.
+\item Theorem~\ref{thm:reduce} (the reduction) is \textbf{proved} given
+Lemma~\ref{lem:wake}; the implication itself uses nothing else.
+\item (C) and (L) are \textbf{computed}, with the scope caveats of \S\ref{sec:scope} ---
+in particular (C) is only \emph{informative} on the $15$ boards where the $\Flock{+}\Sop$
+class has at least three elements.
+\end{itemize}
+
+\section{The target and the premise}
+
+I keep the notation of \cite{ord}. $M$ is a mosaic with boundary data
+$(\alpha,\beta,\gamma)$; $F=(\zeta,(E,N),f)$ is the unique Littlewood--Richardson flock on
+$\zeta=\alpha$ in nest $\nestA$; a \emph{legal} order $\sigma=(\rh_1,\dots,\rh_m)$ of $\zeta$
+is one in which the cell sent at each step is an outer corner of the current nest-$\nestA$
+ideal; $M\cdot\sigma$ is the resulting mosaic, $\zeta'$ the landing diagram, $f'_\sigma$ the
+readout, $m_\sigma:\zeta\to\zeta'$ the matching $\rh\mapsto\rh'$. Purbhoo's own order is the
+$<_f$-decreasing one (``for north or east migration, we begin by locating the rhombus in
+$\zeta$ which is maximal in the standard order\dots proceeding in the standard order (from
+largest to smallest, or the reverse, whichever is appropriate)'', \cite{purbhoo}
+l.560--563). $\sigma$ is $\Flock$ if $f'_\sigma$ is an LR-tableau on $\zeta'$ and $\Sop$ if
+$m_\sigma$ preserves the standard order. Conjecture~D: $\Flock\wedge\Sop\Rightarrow
+f'_\sigma=f'_\std$.
+
+\begin{definition}[the reversal premise (P)]\label{def:P}
+Let $\sigma$ be legal, $\Flock$ and $\Sop$, and let $M'=M\cdot\sigma$. Read the reverse word
+$\sigma^{\mathrm{rev}}$ as a sequence of $\nestB\to\nestA$ sends starting from
+$(M',f'_\sigma)$. (P) asserts that it is
+\begin{enumerate}
+\item[(1)] \emph{legal}: each sent rhombus is an outer corner of the current nest-$\nestB$
+ideal, every journey terminates, and all journeys end in the same nest, namely $\nestA$;
+\item[(2)] $\Flock$: the $\nestB\to\nestA$ output is an LR-tableau;
+\item[(3)] $\Sop$: the induced matching preserves the standard order \emph{of $f'_\sigma$}.
+\end{enumerate}
+\end{definition}
+
+\paragraph{The frame, fixed before anything was measured.}
+\cite{purbhoo} l.613--617, verbatim: ``because orientations can become rotated during
+migration, migration south is not necessarily the inverse of migration north. If the
+orientation is not rotated (i.e.\ $E=E'$), then north and south migration are mutually
+inverse, as are east and west migration. Otherwise, north and west migration are mutually
+inverse, as are east and south migration. \emph{In single mosaics, only the latter case
+occurs.}'' My forward run is migration \emph{north} in nest $\nestA$'s frame $(E,N)$, so the
+reverse is migration \emph{west} in the induced frame $(E',N')$: direction vector $-E'$. All
+four candidate directions were run; the calibration in \S\ref{sec:step0} shows that $-E'$
+works and that $-N'$ (``south'', the naive choice) is legal but lands every rhombus in the
+\emph{wrong nest}, $0/400$. Had I not read l.613 first I would have measured a confident
+$0/400$ and called the premise refuted.
+
+\section{Step 0: the census}\label{sec:step0}
+
+\paragraph{Scope.} All mosaics with $|\alpha|,|\beta|\le 4$, at most four rows, flock size
+$\le 6$: $400$ mosaics, $724$ legal orders, $506$ of them $\Flock\wedge\Sop$. Reproduce with
+\texttt{python3 reverse.py 4 6 0} in \texttt{proofs/code-1208-migration-order/}
+(output \texttt{rev46.out}). The $\Flock$/$\Sop$ classification reproduces \cite{ord}'s table
+exactly ($724$ legal, $515$ $\Flock$, $611$ $\Sop$, $506$ both, readout constant on
+$400/400$), which is the instrument check.
+
+\paragraph{Vacuity gate, printed before any score.}
+\[
+  \#\{(M,\sigma):\sigma\text{ legal}\wedge\Flock\wedge\Sop\wedge\sigma\neq\sigma_\std\}
+  \;=\;\mathbf{106}
+  \qquad(\text{of }506;\ 400\text{ standard, one per board}).
+\]
+Non-vacuous. The informative set is these $106$.
+
+\paragraph{Calibration ($\sigma_\std^{\mathrm{rev}}$ must pass, by Theorem~2).}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+reverse direction & legal & lands in $\nestA$ & recovers $M$\\
+\midrule
+$-E'$ (west, induced frame) & $400/400$ & $400/400$ & $\mathbf{400/400}$\\
+$-N$ \ (south, nest-$\nestA$ frame; $=-E'$ here) & $400/400$ & $400/400$ & $400/400$\\
+$-N'$ (south, induced frame) & $400/400$ & $\mathbf{0/400}$ & $0/400$\\
+$-E$ \ (west, nest-$\nestA$ frame) & $0/400$ & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+The induced frame of a single mosaic swaps the two axes, so $-E'=-N$ exactly; those are two
+names for one direction, not two independent confirmations.
+
+\paragraph{The three clauses, separately.}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+clause of (P) & standard $\sigma$ & \textbf{non-standard} $\sigma$\\
+\midrule
+(1) legal, all journeys end in $\nestA$ & $400/400$ & $\mathbf{106/106}$\\
+(2) $\Flock$ & $400/400$ & $\mathbf{106/106}$\\
+(3) $\Sop$ w.r.t.\ $f'_\sigma$, coord.\ $0$ & $400/400$ & $\mathbf{106/106}$\\
+(3) $\Sop$ w.r.t.\ $f'_\sigma$, coord.\ $1$ & $400/400$ & $106/106$\\
+\midrule
+(R) the reversal recovers $M$ & $400/400$ & $\mathbf{106/106}$\\
+$\sigma^{\mathrm{rev}}$ \emph{is} the prescribed west order & $400/400$ & $\mathbf{0/106}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The pre-registered reading that fires is the first row of the brief's table: all
+three clauses hold on every pair, so the premise is armed.} The last line is the one that
+was not pre-registered and that changes the route; \S\ref{sec:insuff}.
+
+\paragraph{Voidness, reported as voidness.} The brief asked for clause (3) ``both ways'' ---
+$\Sop$ relative to $f'_\sigma$ and relative to $f$. Since $f'_\sigma(m_\sigma(\rh))=f(\rh)$
+\emph{by definition} (\cite{purbhoo} l.600), the two readings order $\zeta'$ by the same
+values and can differ only in the west-to-east tie-break: version (3) breaks ties by the
+nest-$\nestB$ column of $\rh'$, version (3$'$) by the nest-$\nestA$ column of its preimage.
+Measured, those two orders on $\zeta'$ \textbf{never differ} --- $0/506$ --- so (3$'$) is
+\textbf{void by eligibility}, not a second passing check. It is reported here as void.
+
+\paragraph{The lesion.} Transposing two adjacent sends inside $\sigma^{\mathrm{rev}}$ breaks
+the recovery of $M$ on $64$ of the $74$ legal transpositions at $|\alpha|,|\beta|\le3$, and
+$58/100$ standard pairs admit more than one output mosaic over all legal $\nestB\to\nestA$
+orders (\texttt{revlesion.py 3 5}). So clause (R) is \emph{not} void on the lattice: the
+backward direction is genuinely order-dependent and ``recovers $M$'' is a real constraint.
+
+\paragraph{An independent instrument.} Rather than comparing readouts, I ran Purbhoo's
+\emph{prescribed} west order on $(M',f'_\sigma)$ directly. By Proposition~C of \cite{ord}
+together with Theorem~2 its output is $M_\sigma$, the fibre-mate whose standard readout is
+$f'_\sigma$; so ``output $=M$'' \emph{is} Conjecture~D, measured through the output mosaic
+instead of through the tableau, on a different code path and a different object. Result:
+$M_\sigma=M$ on $\mathbf{106/106}$ and $400/400$. Conjecture~D's evidence is therefore no
+longer single-instrument.
+
+\section{(P) is a theorem}\label{sec:P}
+
+\begin{lemma}[cited premise: journey invertibility]\label{lem:inv}
+The journey of a single rhombus is invertible, and the inverse journey is migration back to
+the original nest. (\cite{purbhoo}, proof of Theorem~2, l.791: ``It is clear that the journey
+of each rhombus is invertible, and the inverse journey is just migration to the original
+nest.'')
+\end{lemma}
+
+Purbhoo gives no more than that sentence. I therefore measure it rather than lean on it:
+in-engine, the reversal recovers the starting mosaic on $506/506$ $\Flock{+}\Sop$ pairs
+(\S\ref{sec:step0}, clause (R)), which is Lemma~\ref{lem:inv} verified in exactly the
+instances used below.
+
+\begin{theorem}[the reversal premise]\label{thm:P}
+Let $\sigma$ be a legal order of $\zeta$ and suppose $\sigma$ is $\Sop$. Then
+$\sigma^{\mathrm{rev}}$ satisfies clauses (1), (2), (3) of Definition~\ref{def:P}, and its
+output mosaic is $M$. Clause (1) needs neither $\Flock$ nor $\Sop$.
+\end{theorem}
+
+\begin{proof}
+\emph{(1), the ideal condition --- unconditional.} Let $B_k$ be the cell set of nest $\nestB$
+after $k$ sends, so $B_0=\beta$ and $B_k=B_{k-1}\sqcup\{c_k\}$ where $c_k$ is the landing
+cell of $\rh_k$. Migration packs a rhombus into a nest only at a cell which keeps that nest a
+packed diagram (\cite{purbhoo} l.580 ``until the rhombus is packed into a new nest''; in the
+engine, \texttt{is\_ideal(pos}$\cup\{ij\}$\texttt{)}), so every $B_k$ is an ideal. Now run
+$\sigma^{\mathrm{rev}}$: at its $j$-th step the current nest-$\nestB$ cell set is
+$B_{m-j+1}$ and the cell removed is $c_{m-j+1}$. Since $B_{m-j+1}=B_{m-j}\sqcup\{c_{m-j+1}\}$
+with $B_{m-j}$ an ideal, $c_{m-j+1}$ is an outer corner of $B_{m-j+1}$. Hence every removal
+is legal. Note no hypothesis on $\sigma$ beyond legality was used: \emph{legality of the
+reversal is free}.
+
+\emph{(1), destination, and the output mosaic.} By Lemma~\ref{lem:inv} the $j$-th reverse
+journey is the inverse of the $(m-j+1)$-st forward journey, so it ends at the nest-$\nestA$
+cell that $\rh_{m-j+1}$ vacated, and the board after it is the board that preceded that
+forward send. Writing $M=M_0,M_1,\dots,M_m=M'$ for the forward board states, the reverse run
+passes through $M_m,M_{m-1},\dots,M_0$. Every journey therefore ends in nest $\nestA$ (so
+Proposition~3.1 is satisfied with destination $\nestA$), and the output mosaic is $M_0=M$.
+
+\emph{(2) $\Flock$.} By the previous paragraph each rhombus returns to its original cell
+carrying its original value, so the readout of $\sigma^{\mathrm{rev}}$ is $f$ itself, which is
+an LR flock by hypothesis.
+
+\emph{(3) $\Sop$.} The matching of the reverse run is $m_{\sigma^{\mathrm{rev}}}=
+m_\sigma^{-1}$, again by the previous paragraph. The standard order is a \emph{total} order
+on a flock: entries increase strictly up columns, so two cells with equal $f$-value lie in
+distinct columns and the pair (value, column) separates points (\cite{ord} Def.~$\std$). Now
+$\Sop$ for $\sigma$ says that $m_\sigma:(\zeta,<_f)\to(\zeta',<_{f'})$ is an order-preserving
+bijection between finite total orders; such a map is an order-isomorphism, hence
+$m_\sigma^{-1}$ is order-preserving. That is clause (3).
+\end{proof}
+
+\section{(P) is insufficient, and Route 3 is Purbhoo's own proof}\label{sec:insuff}
+
+\begin{corollary}\label{cor:insuff}
+Let $\sigma$ be legal and $\Sop$. Then $\sigma^{\mathrm{rev}}$ is Purbhoo's prescribed
+$\nestB\to\nestA$ order for $f'_\sigma$ \emph{if and only if} $\sigma$ is Purbhoo's own
+order. Consequently Theorem~2 identifies the output of $\sigma^{\mathrm{rev}}$ with $M_\sigma$
+only when $\sigma=\sigma_\std$, where the identification is vacuous; and (P) does not imply
+Conjecture~D.
+\end{corollary}
+
+\begin{proof}
+Purbhoo's prescription (\cite{purbhoo} l.560--563) is: for north or east migration take the
+rhombi in $<_f$-decreasing order, for south or west migration in $<_f$-increasing order. The
+forward run is north, the reverse run is west (\S\ref{def:P}), so the prescribed reverse
+order is the $<_{f'}$-\emph{increasing} enumeration of $\zeta'$.
+
+By Theorem~\ref{thm:P}(3), $m_\sigma$ is an order-isomorphism
+$(\zeta,<_f)\to(\zeta',<_{f'})$. The word $\sigma^{\mathrm{rev}}$, read in $\zeta'$, is
+$m_\sigma(\rh_m),m_\sigma(\rh_{m-1}),\dots,m_\sigma(\rh_1)$. This is $<_{f'}$-increasing iff
+$\rh_m<_f\rh_{m-1}<_f\cdots<_f\rh_1$, i.e.\ iff $\sigma$ enumerates $\zeta$ in
+$<_f$-decreasing order --- Purbhoo's own order. If $\sigma$ is non-standard the two orders
+differ, and Theorem~2, which is a statement about the prescribed migration, says nothing
+about $\sigma^{\mathrm{rev}}$'s output.
+\end{proof}
+
+Measured: $\sigma^{\mathrm{rev}}$ is the prescribed west order on $400/400$ standard pairs
+and $\mathbf{0/106}$ non-standard ones --- not ``rarely'', but never, exactly as the proof
+says.
+
+\begin{remark}[where the route came from]\label{rem:circ}
+Route 3 is not merely insufficient; it is Purbhoo's own proof of his Theorem~2, which reads
+in full (\cite{purbhoo} l.791--794):
+\begin{quote}
+``It is clear that the journey of each rhombus is invertible, and the inverse journey is just
+migration to the original nest. \emph{Since migration preserves the standard order,
+performing the inverse migration will send the rhombi back in the correct order.}''
+\end{quote}
+The italicised step is exactly the inference Corollary~\ref{cor:insuff} refutes for
+non-standard $\sigma$. For Purbhoo it is correct, because he only ever migrates in the
+standard order, and then ``the correct order'' and ``the reverse of the order used'' coincide
+--- the $400/400$ column. Used on a non-standard $\Flock{+}\Sop$ order it becomes the
+assertion that the reversal is the prescribed order, which is false, and the attempt to
+repair it by invoking Theorem~2 at $(M',f'_\sigma)$ is circular: Theorem~2 at the prescribed
+order is precisely the bijection $\Phi^{-1}$ whose value at $f'_\sigma$ is $M_\sigma$ by
+\emph{definition} of $M_\sigma$. Nothing is gained.
+\end{remark}
+
+So the fourth route is closed, and closed by proof rather than by a failed attempt. With
+\cite{ord}'s Corollary~\ref{cor:insuff}-analogues (no rigidity; no combinatorics on $\zeta'$;
+no $DU-UD=0$), \emph{all four routes to Conjecture D are now dead}, and what is left is the
+local analysis \cite{ord} \S9 (``Where the proof of Conjecture~D stops) asked for. The rest of this note supplies it in a
+sharper form than was expected.
+
+\section{The local analysis}\label{sec:local}
+
+Fix a legal order $\sigma$ and a position $k$ such that $\sigma\cdot s_k$ (the transposition
+of the sends at $k,k+1$) is also legal. Write $P$ for the board after the first $k-1$ sends
+and $a,b$ for the two rhombi sent at $k$ and $k+1$; both are outer corners of $P$'s
+nest-$\nestA$ ideal.
+
+\paragraph{The $\nestB/\nestB$ diamond is false.} \cite{ord} notes that the two commutation
+lemmas on the shelf (\texttt{Q597-MC-BC}, \texttt{G1-SW-column-swap}) are indexed by
+destination and are mixed $\nestB/\nestC$, so neither covers a pure $\nestB/\nestB$ pair.
+Measured from scratch over all $324$ legal adjacent-transposition pairs at
+$|\alpha|,|\beta|\le4$ (\texttt{localdiamond.py 4 6}):
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & holds & fails\\
+\midrule
+(D1) board after the two sends is the same & $143$ & $\mathbf{181}$\\
+(D2) the pair's two landing cells agree as a \emph{set} & $121$ & $\mathbf{203}$\\
+(D3) the two landing cells merely \emph{swap} & $\mathbf{0}$ & $324$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So there is no $\nestB/\nestB$ diamond, not even up to relabelling the pair. (D3) is the
+surprise: a transposition never merely permutes the two landing cells --- either both are
+unchanged, or the landing configuration changes outright and the \emph{later} sends
+compensate, as they must, since by \cite{ord} Theorem~A the full landing diagram $\zeta'$ is
+order-independent.
+
+\begin{lemma}[commuting sends preserve the readout]\label{lem:commute}
+Say $a,b$ \emph{commute at $P$} if sending $a$ then $b$ and sending $b$ then $a$ give the
+same board and the same landing cell for each of $a,b$. If they commute, then
+$f'_\sigma=f'_{\sigma\cdot s_k}$.
+\end{lemma}
+
+\begin{proof}
+The two runs agree on the first $k-1$ sends by construction. If $a,b$ commute at $P$ the
+boards after step $k+1$ agree, so the remaining sends $\sigma(k+2),\dots,\sigma(m)$ --- the
+same rhombi in the same order --- proceed identically and produce the same landing cells. A
+rhombus packed into a nest never moves again, so the landing cells of $a$ and $b$ are also
+final, and they agree by hypothesis. Hence the matchings agree, and since
+$f'(\rh')=f(\rh)$ the readouts agree.
+\end{proof}
+
+Conversely, measured: $f'_\sigma=f'_{\sigma\cdot s_k}$ \emph{iff} the pair's landing cells
+agree pointwise, on $\mathbf{324/324}$ pairs. So the whole of Conjecture~D's local content is
+the question \emph{when do two adjacent sends commute?} --- and that question has a clean
+answer in Purbhoo's own vocabulary.
+
+\begin{definition}[wake, {\cite{purbhoo} l.714--722}]\label{def:wake}
+``Consider the journey of a single rhombus $\rh$ from one nest to another\dots The set of
+tiles (triangles and squares) that are displaced by this journey form a path from the initial
+position of $\rh$ to the final position $\rh'$. We call the set of all these tiles the
+\emph{wake} of $\rh$.'' Write $W_P(a)$ for the wake of $a$'s journey computed from the board
+$P$ (so $a$ alone is sent).
+\end{definition}
+
+\begin{lemma}[computed, $324/324$]\label{lem:wake}
+$a$ and $b$ commute at $P$ if and only if $W_P(a)\cap W_P(b)=\varnothing$.
+\end{lemma}
+
+Measured over the same $324$ pairs (\texttt{wakegeom.py 4 6}): $121$ pairs have disjoint
+wakes and all $121$ commute; $203$ have intersecting wakes and none of them commutes;
+$0$ mismatches in \emph{either} direction. (At $|\alpha|,|\beta|\le3$: $8$ and $18$, again
+$0$ mismatches.) The $121$ are exactly the $121$ pointwise-agreeing pairs of (D2).
+
+I do not have a proof. The forward implication is nearly immediate and fails only on one
+point: no other rhombus is ever inside a rotated hexagon (the engine admits only hexagons
+with tile multiset $\{\mathrm{rh}^1,\mathrm{tri}^2,\mathrm{sq}^1\}$, matching Purbhoo's
+figures (a),(b)), so $a$'s journey never displaces $b$, and if $W_P(a)\cap W_P(b)=\varnothing$
+then every tile $b$ needs sits where it did in $P$. What is missing is that $a$'s journey
+cannot create a \emph{new} admissible hexagon for $b$ out of tiles of $W_P(a)$ lying beside
+$b$'s path --- the candidate hexagons at each step are the connected $4$-tile sets containing
+the rhombus, and a priori one of them could have been altered. That is the gap, and it is
+stated again in \S\ref{sec:gaps}.
+
+\paragraph{(C): the $\Flock{+}\Sop$ class is connected.} Put a graph on
+$S(M)=\{\sigma\text{ legal}:\Flock\wedge\Sop\}$ with an edge whenever two members differ by
+an adjacent transposition. Measured:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & $|\alpha|,|\beta|\le4$ & $|\alpha|,|\beta|\le5$\\
+\midrule
+boards & $400$ & $1308$\\
+legal orders / $\Flock{+}\Sop$ & $724$ / $506$ & $3946$ / $2120$\\
+$S(M)$ connected & $\mathbf{400/400}$ & $\mathbf{1308/1308}$\\
+members unreachable from $\sigma_\std$ & $0$ & $0$\\
+edges, readout constant along them & $106/106$ & $\mathbf{880/880}$\\
+$|S(M)|$ distribution & $\{1{:}309,2{:}76,3{:}15\}$
+  & $\{1{:}812,\,2{:}331,\,3{:}85,\,4{:}12,\,5{:}65,\,6{:}3\}$\\
+boards with $|S(M)|\ge3$ (\S\ref{sec:scope}) & $15$ & $\mathbf{165}$\\
+eccentricity of $\sigma_\std$ & $\{1{:}76,2{:}15\}$ & $\{1{:}331,\,2{:}85,\,3{:}77,\,4{:}3\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent At $|\alpha|,|\beta|\le5$ the statement has teeth: $165$ boards carry a class with at
+least three members, on $80$ of them some member needs a path of length $\ge3$, and on three a
+path of length $4$. So connectivity there is not a restatement of adjacency. (L) holds on all
+$880$ edges.
+
+\begin{theorem}[the reduction]\label{thm:reduce}
+Assume
+\begin{description}
+\item[(C)] for every mosaic $M$, the graph $S(M)$ is connected; and
+\item[(L)] if $\sigma$ and $\sigma\cdot s_k$ are both legal, $\Flock$ and $\Sop$, then the
+two transposed sends have disjoint wakes at the common prefix board.
+\end{description}
+Then Conjecture~D holds.
+\end{theorem}
+
+\begin{proof}
+$\sigma_\std\in S(M)$, since Purbhoo's order is legal, $\Flock$ and $\Sop$
+(\cite{ord} Lem.~5 = \cite{purbhoo} Thm.~1; measured $400/400$). Let
+$\sigma\in S(M)$. By (C) there is a path $\sigma=\tau_0,\tau_1,\dots,\tau_r=\sigma_\std$ in
+$S(M)$, each step an adjacent transposition with both endpoints in $S(M)$. By (L) the
+transposed pair at each step has disjoint wakes; by Lemma~\ref{lem:wake} it commutes; by
+Lemma~\ref{lem:commute} $f'_{\tau_i}=f'_{\tau_{i+1}}$. Hence
+$f'_\sigma=f'_{\sigma_\std}=f'_\std$.
+\end{proof}
+
+(L) is a statement about one board, two rhombi and two wakes, with the Wake Crossing Lemma
+(\cite{purbhoo} l.746) available and with its ``intact'' hypothesis \emph{automatic} --- for
+an adjacent pair nothing travels in between, so ``the upper wake of $a$ is intact for $b$''
+holds trivially. That is the smallest object Conjecture~D has been reduced to.
+
+\begin{remark}[why the Wake Crossing Lemma is not yet enough]
+For an adjacent pair the lemma gives: if $b$ begins above $a$'s midline then $b$ never crosses
+that midline, and therefore does not disturb $a$'s \emph{lower} wake. It says nothing about
+$a$'s \emph{upper} wake, which $b$ may well disturb --- and disjointness of the two wakes
+requires both halves. So (L) is strictly stronger than what the lemma supplies, and the
+$\Flock{+}\Sop$ hypothesis has to be doing the rest of the work. Identifying how is the next
+step.
+\end{remark}
+
+\section{(L) cannot be proved from the pair alone}\label{sec:nonlocal}
+
+Having reduced Conjecture~D to (L), the obvious next move is a combinatorial criterion for wake
+disjointness in terms of the two rhombi. There is none among the invariants of the pair. Over
+the same $324$ pairs (\texttt{wakefeat.py 4 6}), writing ``$x/y$'' for $x$ disjoint and $y$
+intersecting:
+
+\begin{center}
+\begin{tabular}{llc}
+\toprule
+invariant of the pair & values taken & separates?\\
+\midrule
+$|$perpendicular offset from the midline$|$ & $0.5$: $95/164$;\ \ $1.0$: $26/39$ & no\\
+nest-$\nestA$ column gap $|i_a-i_b|$ & $1$: $95/164$;\ \ $2$: $26/39$ & no\\
+nest-$\nestA$ row gap $|j_a-j_b|$ & $1$: $99/175$;\ \ $2$: $22/28$ & no\\
+$f$-value gap $|f(a)-f(b)|$ & $1$: $99/175$;\ \ $2$: $22/28$ & no\\
+\emph{signed} offset, $<_f$-smaller from $<_f$-larger & one value only: $121/203$ & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last row is the one that matters. Purbhoo's Wake Crossing Lemma is conditional on
+``$\widetilde\rh$ begins above the midline of $\rh$''. Measured with the pair labelled
+canonically --- $\rh$ the $<_f$-larger, i.e.\ the one Purbhoo sends first --- the $<_f$-smaller
+lies on the \emph{same} side of the larger's midline in all $\mathbf{324}$ pairs. (The sign is
+opposite to Purbhoo's word ``above'' because his proof assumes $E$ clockwise of $N$ and my
+frame is the other handedness; he says so at l.772, ``if $E$ is counterclockwise of $N$, we
+swap the roles [of] the upper and lower wake''. His hypothesis is the one that holds
+universally here.) So the lemma's hypothesis holds for every pair, including all $203$ whose
+wakes intersect, and the lemma separates nothing: it is too weak \emph{by construction}, not
+merely unapplied.
+
+\begin{corollary}[no purely local proof of (L)]\label{cor:nonlocal}
+On the measured range, wake disjointness is not a function of the pair's local data: each of
+the four symmetric invariants above takes both values on both classes, and the one asymmetric
+invariant --- the one Purbhoo's lemma conditions on --- is constant. Hence (L) cannot be proved
+by an argument inspecting only the two rhombi and their relative position. It must consume the
+surrounding board.
+\end{corollary}
+
+\begin{remark}[a near-miss worth recording]
+The first run of this census labelled the pair by internal tile index rather than by the
+standard order, and returned ``$\widetilde\rh$ above $\rh$'s midline $\Rightarrow$ wakes
+disjoint, $41/41$, with $0$ intersecting'' --- a clean one-sided separator, and an artifact.
+Wake disjointness is \emph{symmetric} in the pair while the signed offset is
+\emph{antisymmetric}, so a non-canonical labelling makes the sign meaningless; the $41$ were
+the pairs whose tile indices happened to run the other way. The script now prints both rows and
+marks the ill-posed one as such.
+\end{remark}
+
+\section{Verification, and what the numbers do and do not cover}\label{sec:scope}
+
+Every number above is over mosaics with $|\alpha|,|\beta|\le 4$, at most four rows and flock
+size $\le 6$: $400$ mosaics, $724$ legal orders. Scripts live in
+\texttt{proofs/code-1208-migration-order/}; each prints its own scope line and reproduction
+command.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+statement & command & result & grade\\
+\midrule
+instrument check vs \cite{ord} & \texttt{thmB.py 4 6} & table reproduced exactly & --- \\
+(P), three clauses + calibration & \texttt{reverse.py 4 6 0} & $106/106$, $400/400$ & computed\\
+(R) not void & \texttt{revlesion.py 3 5} & lesion fires $64/74$ & computed\\
+$M_\sigma=M$ via the output mosaic & \texttt{reverse.py 4 6 0} & $106/106$ & computed\\
+(D1)/(D2)/(D3) & \texttt{localdiamond.py 4 6} & $181$, $203$, $0$ of $324$ & computed\\
+readout $=$ $\Leftrightarrow$ pointwise landing & \texttt{localdiamond.py 4 6} & $324/324$ & computed\\
+Lemma~\ref{lem:wake} & \texttt{wakegeom.py 4 6} & $324/324$, $0$ mismatch & computed\\
+(C) connectivity & \texttt{connect.py 4 6} & $400/400$ & computed\\
+(C) connectivity, wider & \texttt{connect.py 5 6} & $1308/1308$ & computed\\
+(L) on measured edges & \texttt{connect.py 5 6} & $880/880$ edges & computed\\
+no local criterion for (L) & \texttt{wakefeat.py 4 6} & Cor.~\ref{cor:nonlocal} & computed\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Three honest limits.}
+\begin{enumerate}
+\item \textbf{(C) is only informative where $|S(M)|\ge3$, and at $|\alpha|,|\beta|\le4$
+that is $15$ boards.} On a two-element class ``connected'' only says that the single variant is
+\emph{one} adjacent transposition from standard --- content, but thin, and $385$ of the $400$
+boards are of that kind. That is why the $|\alpha|,|\beta|\le5$ run matters: there $\mathbf{165}$
+boards carry a class of size $\ge3$, on $80$ of them some member needs a path of length $\ge3$,
+and (C) still holds on $1308/1308$ with (L) on all $880$ edges. \textbf{(C) should be quoted as
+measured on $165$ informative boards}, not on $1708$. I got this caveat wrong once in session:
+the summed eccentricity at $|\alpha|,|\beta|\le4$ is $106$ and so is the number of non-standard
+$\Flock{+}\Sop$ orders, and I read the coincidence as ``every class has at most two members''.
+The distribution says otherwise ($76\cdot1+15\cdot2=106$). A total is not a distribution.
+\item \textbf{Two branches of the local census are void by construction.} Two distinct outer
+corners of a Young-diagram ideal always lie in different rows \emph{and} different columns,
+so the ``same row''/``same column'' split of the pair $(a,b)$ is empty: all $324$ pairs are
+generic. And all $324$ have $f(a)\neq f(b)$, so the ``equal values'' branch of
+Lemma~\ref{lem:commute}'s converse is void too. Reported as voidness, not as passes.
+\item \textbf{Everything through the engine is \texttt{computed}.} The engine's tie-break
+between two minimal hexagons is my reading of \cite{purbhoo} \S3.1's figures (registry node
+\texttt{tie-break-interpretation}). Lemma~\ref{lem:wake}, and hence
+Theorem~\ref{thm:reduce}'s usability, sit on it. Theorem~\ref{thm:P} and
+Corollary~\ref{cor:insuff} do \emph{not}: the first uses only the packing condition and
+Lemma~\ref{lem:inv}, the second is combinatorics on total orders.
+\end{enumerate}
+
+\section{Gaps, stated precisely}\label{sec:gaps}
+
+\begin{enumerate}
+\item \textbf{Lemma~\ref{lem:wake}, forward direction.} Missing: that $a$'s journey cannot
+create a new admissible hexagon for $b$ from tiles of $W_P(a)$ adjacent to $b$'s path. Needed
+shape: ``every admissible hexagon containing $b$ at any point of $b$'s journey from $P\cdot a$
+consists of tiles of $W_P(b)\cup\{b\}$.'' Status: $324/324$, no counterexample.
+\item \textbf{Lemma~\ref{lem:wake}, reverse direction.} Missing entirely: why intersecting
+wakes \emph{force} a different board or landing cell. $203/203$ measured, no mechanism.
+\item \textbf{(L).} The main gap. $\Flock+\Sop$ at both endpoints $\Rightarrow$ disjoint
+wakes. The Wake Crossing Lemma gives half of disjointness (the lower wake) under a hypothesis
+that is automatic for adjacent sends; the other half is open. See
+Remark~\ref{rem:circ}'s neighbour above.
+\item \textbf{(C).} Tested informatively on $165$ boards ($|\alpha|,|\beta|\le5$), with
+required path lengths up to $4$. Not proved, and I have no candidate argument: it is a statement
+about which permutations survive two conditions, and I know no normal form for the
+$\Flock+\Sop$ class.
+\item \textbf{(L) is not local} (Corollary~\ref{cor:nonlocal}), so any proof must consume the
+board. I do not know which feature of the board, and that is the next question.
+\item \textbf{Lemma~\ref{lem:inv}} is cited from a one-sentence proof in \cite{purbhoo} and
+measured on $506/506$; it is not proved in-house.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{purbhoo} K.~Purbhoo, \emph{Puzzles, tableaux and mosaics}, arXiv:0705.1184.
+Local text \texttt{code-1005c3-mosaic/purbhoo.txt}; line numbers as cited.
+\bibitem{ord} Clio, \emph{The sending order in Purbhoo migration is load-bearing}, 8
+December 2026, \texttt{proofs/2026-12-08-migration-readout-order-independence.tex}.
+\bibitem{rig} Clio, \emph{Q585-RIG forcing}, 4 December 2026,
+\texttt{proofs/2026-12-04-Q585-RIG-forcing.tex}.
+\end{thebibliography}
+
+\end{document}
