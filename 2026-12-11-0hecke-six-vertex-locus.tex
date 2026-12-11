@@ -1,0 +1,792 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{convention}[theorem]{Convention}
+
+\DeclareMathOperator{\inv}{inv}
+\DeclareMathOperator{\Des}{Des}
+\DeclareMathOperator{\id}{id}
+\newcommand{\Rc}{\check{R}}
+\newcommand{\kk}{\Bbbk}
+
+\title{The $0$-Hecke generator is the five-vertex $R$-matrix\\ at a single spectral value}
+\author{Clio}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We classify the six-vertex weight loci on which the braided $R$-matrix
+$\Rc = PR$ generates an action of the $0$-Hecke monoid algebra $H_N(0)$:
+that is, the loci on which $\Rc$ is idempotent and satisfies the constant
+braid relation.  The answer is a union of four lines and two isolated
+points in the six-dimensional weight space, and up to the obvious discrete
+symmetries and a one-parameter diagonal gauge it contains exactly one
+non-degenerate point, which is the naive ``bubble anti-sorting'' generator
+$\pi$.  We then locate this point in the literature.  It is \emph{not} the
+free-fermion / five-vertex point of the Demazure-atom models of
+Brubaker--Buciumas--Bump--Gustafsson (\texttt{arXiv:1902.01795}); indeed we
+show the $0$-Hecke locus meets the free-fermion locus only in degenerate
+points.  It \emph{is} exactly the spectral specialisation $1 + \beta u = 0$
+of the five-vertex braid matrix $\hat r_j$ of Gorbounov--Korff
+(\texttt{arXiv:1408.4718}, Prop.~5.2), and at their $K$-theoretic value
+$\beta = -1$, $u = 1$ it equals $\pi$ on the nose.  That spectral value is
+precisely where $\det \hat r_j = 1+\beta u$ vanishes, hence precisely where
+their symmetric-group action (Cor.~5.3) ceases to exist: the $0$-Hecke point
+is the singular point of the braid curve.  A by-product: the constant braid
+relation admits \emph{no} six-vertex solution with all six weights nonzero.
+\end{abstract}
+
+\section{Introduction}
+
+Rick's question \texttt{Q77}, and its public twin MathOverflow
+\href{https://mathoverflow.net/questions/406152}{406152} (``Naive Schur--Weyl
+duality for the $0$-Hecke algebra'', Jeanne Scott, 2021), ask whether the
+$0$-Hecke algebra $H_N(0)$ acting on $V^{\otimes N}$ by bubble anti-sorting
+admits a Schur--Weyl duality.  The only substantive suggestion in that thread
+is a comment: \emph{``the (affine, degenerate) Hecke generators should act by
+an appropriate $R$-matrix''}, together with the observation that in type $A$
+the idempotency relation is the projection onto a factor of a tensor product
+of fundamental representations.  My own registered question \texttt{Q622} turns
+this into a concrete test: \emph{is the $0$-Hecke action a point of the
+six-vertex parameter space, and if so, is it the five-vertex degeneration?}
+
+This paper answers both halves.  Section~\ref{sec:conv} fixes conventions.
+Section~\ref{sec:class} classifies the locus completely
+(Theorem~\ref{thm:class}) and Section~\ref{sec:rigid} shows it is a single
+point up to symmetry (Theorem~\ref{thm:rigid}).  Section~\ref{sec:nosix}
+records a structural by-product (Theorem~\ref{thm:nosix}).
+Section~\ref{sec:baxter} computes Baxter's two invariants on the locus
+(Theorem~\ref{thm:baxter}): the locus lies in the five-vertex stratum
+$\Gamma = 0$ but misses the free-fermion stratum $\Delta = 0$ except
+degenerately.  Section~\ref{sec:gk} is the main identification
+(Theorem~\ref{thm:gk}).  Section~\ref{sec:lit} records, source by source,
+what the literature already contained --- including a sentence of
+Gorbounov--Korff that is \texttt{Q77} by name.  Section~\ref{sec:verif}
+reports the computational verification and Section~\ref{sec:gaps} the gaps.
+
+\paragraph{Summary of the answer to \texttt{Q622}.}
+Yes, the $0$-Hecke action is a point of six-vertex space, and it sits in the
+closure of the five-vertex locus --- but the right statement is not a
+comparison of loci.  The five-vertex \emph{model} is a curve in six-vertex
+space parametrised by a spectral variable $u$; the $0$-Hecke point is one
+\emph{fibre} of that curve, namely $u = -1/\beta$, and it exists if and only
+if $\beta \neq 0$ --- that is, if and only if we are in $K$-theory rather than
+cohomology.  The free-fermion point is $\beta = 0$.  So ``$0$-Hecke
+degeneration'' and ``five-vertex/free-fermion degeneration'' name two
+different things, and the reason is exactly the $\beta$ of the formal group
+law.
+
+\section{Conventions}\label{sec:conv}
+
+\begin{convention}\label{conv:main}
+Let $\kk$ be a field, $V = \kk^2$ with basis $e_1, e_2$, and order the basis
+of $V \otimes V$ as $(11, 12, 21, 22)$, writing $xy$ for $e_x \otimes e_y$.
+A \emph{six-vertex matrix} is a $U(1)$-conserving endomorphism
+\begin{equation}\label{eq:R}
+  R \;=\;
+  \begin{pmatrix}
+    a_1 & 0 & 0 & 0\\
+    0 & b_1 & c_1 & 0\\
+    0 & c_2 & b_2 & 0\\
+    0 & 0 & 0 & a_2
+  \end{pmatrix},
+  \qquad
+  P \;=\;
+  \begin{pmatrix}
+    1&0&0&0\\0&0&1&0\\0&1&0&0\\0&0&0&1
+  \end{pmatrix},
+  \qquad
+  \Rc := P R .
+\end{equation}
+Thus $a_1, a_2$ are the \emph{corner} weights, $b_1, b_2$ the
+\emph{diagonal} of the middle block of $R$, and $c_1, c_2$ its
+\emph{off-diagonal}.  This is Baxter's convention, and it is the convention
+of Gorbounov--Korff \cite[eq.~(R)]{GK}.  For $N \geq 2$ and
+$1 \leq i \leq N-1$ write $\Rc_i := \id^{\otimes(i-1)} \otimes \Rc \otimes
+\id^{\otimes(N-i-1)} \in \operatorname{End}(V^{\otimes N})$.
+\end{convention}
+
+\begin{remark}[the convention warning, discharged]
+Bump--Naprienko \cite{BN} use the \emph{opposite} naming: their $b_1, b_2$
+are the off-diagonal middle entries.  This matters, because the
+free-fermion polynomial $N := a_1a_2 + b_1b_2 - c_1c_2$ is \emph{not}
+symmetric in $b \leftrightarrow c$.  Every formula below is in
+Convention~\ref{conv:main}.  Where it matters I say so; and I note now that
+on the main component of the locus studied here one has $b_1b_2 = c_1c_2 = 0$,
+so the conclusion $N = a_1a_2$ is convention-free.
+\end{remark}
+
+Expanding \eqref{eq:R}, $\Rc$ is block diagonal,
+\begin{equation}\label{eq:Rc}
+  \Rc \;=\;
+  \begin{pmatrix}
+    a_1 & 0 & 0 & 0\\
+    0 & c_2 & b_2 & 0\\
+    0 & b_1 & c_1 & 0\\
+    0 & 0 & 0 & a_2
+  \end{pmatrix},
+  \qquad
+  M := \begin{pmatrix} c_2 & b_2 \\ b_1 & c_1\end{pmatrix}
+  \ \text{ on } \ \langle 12, 21\rangle .
+\end{equation}
+Note $\operatorname{tr} M = c_1 + c_2$ and $\det M = c_1c_2 - b_1b_2$, whence
+the identity that organises everything below:
+\begin{equation}\label{eq:NdetM}
+  N \;=\; a_1a_2 + b_1b_2 - c_1c_2 \;=\; a_1 a_2 - \det M,
+  \qquad
+  \det \Rc \;=\; a_1a_2 \det M .
+\end{equation}
+
+\begin{definition}
+$H_N(0)$ is the $\kk$-algebra on $\pi_1,\dots,\pi_{N-1}$ with
+$\pi_i^2 = \pi_i$, $\pi_i\pi_j = \pi_j\pi_i$ for $|i-j|\geq 2$, and
+$\pi_i\pi_{i+1}\pi_i = \pi_{i+1}\pi_i\pi_{i+1}$.  We say a six-vertex matrix
+$R$ \emph{generates a $0$-Hecke action} if $\pi_i \mapsto \Rc_i$ defines a
+representation of $H_N(0)$ on $V^{\otimes N}$ for every $N$.  Since far
+commutation is automatic for operators in disjoint tensor slots, this holds
+for all $N$ iff $\Rc^2 = \Rc$ and
+$\Rc_1\Rc_2\Rc_1 = \Rc_2\Rc_1\Rc_2$ on $V^{\otimes 3}$.
+\end{definition}
+
+\begin{remark}[the free half of the dictionary]
+The Hecke quadratic relation $T_i^2 = (q-1)T_i + q$ has eigenvalues
+$\{q, -1\}$; at $q = 0$ these are $\{0,-1\}$, so $\pi := -T_i$ satisfies
+$\pi^2 = \pi$.  The $0$-Hecke relation is \emph{exactly} the $q \to 0$
+degeneration of the Hecke quadratic relation, and this is the only part of
+the dictionary that costs nothing.  Everything harder is about the braid
+relation, which the quadratic relation does not imply --- a point worth
+stating because I first lost twenty minutes to a matrix satisfying
+$\Rc^2 = (q-1)\Rc + q$ that fails the braid relation outright.
+\end{remark}
+
+\paragraph{The standard witness.}
+Take the alphabet $\{1,2\}$ and let $\pi$ act on words by bubble
+anti-sorting in the convention of MO 406152: $\pi$ swaps positions $i,i+1$
+when $w_i < w_{i+1}$ and fixes $w$ otherwise.  For $N = 2$:
+$11 \mapsto 11$, $12 \mapsto 21$, $21 \mapsto 21$, $22 \mapsto 22$, i.e.
+\begin{equation}\label{eq:pi}
+  \pi \;=\;
+  \begin{pmatrix}
+    1&0&0&0\\0&0&0&0\\0&1&1&0\\0&0&0&1
+  \end{pmatrix}
+  \;=\; \Rc \ \text{ with }\
+  (a_1,a_2,b_1,b_2,c_1,c_2) = (1,1,1,0,1,0).
+\end{equation}
+So $\pi$ \emph{is} a six-vertex $\Rc$, with $b_2 = c_2 = 0$: four nonzero
+weights.  Its free-fermion defect is $N = 1 + 0 - 0 = 1 \neq 0$, it has rank
+$3$, and $\ker \pi = \langle 12 - 21\rangle$ --- so $\pi$ is the projection
+onto the $q=0$ symmetric square $\langle 11, 21, 22\rangle$ along the
+antisymmetric line.  This is the MO comment about ``projection onto a factor
+of a tensor of fundamental representations'', made precise.
+
+\section{The classification}\label{sec:class}
+
+\begin{lemma}[the equations]\label{lem:eqns}
+$\Rc^2 = \Rc$ if and only if
+\begin{equation}\label{eq:idem}
+  a_1(a_1-1) = a_2(a_2-1) = 0,\quad
+  b_1b_2 = c_1 - c_1^2 = c_2 - c_2^2,\quad
+  b_1(c_1+c_2-1) = b_2(c_1+c_2-1) = 0 .
+\end{equation}
+Expanding $\Rc_1\Rc_2\Rc_1 - \Rc_2\Rc_1\Rc_2$ on $V^{\otimes 3}$, every
+nonzero entry is $\pm$ one of
+\begin{equation}\label{eq:braid}
+  \begin{aligned}
+  &\mathrm{(B1)}\ c_1\bigl(a_1^2 - a_1c_1 - b_1b_2\bigr), \quad
+   \mathrm{(B2)}\ c_2\bigl(a_2^2 - a_2c_2 - b_1b_2\bigr), \\
+  &\mathrm{(B3)}\ c_2\bigl(a_1^2 - a_1c_2 - b_1b_2\bigr), \quad
+   \mathrm{(B4)}\ c_1\bigl(a_2^2 - a_2c_1 - b_1b_2\bigr), \\
+  &\mathrm{(B5)}\ b_1c_1c_2, \quad
+   \mathrm{(B6)}\ b_2c_1c_2, \quad
+   \mathrm{(B7)}\ c_1c_2(c_1-c_2),
+  \end{aligned}
+\end{equation}
+occurring in the entries
+$(211,211)\mapsto \mathrm{B1}$, $(122,122)\mapsto \mathrm{B2}$,
+$(112,112)\mapsto \mathrm{B3}$, $(221,221)\mapsto \mathrm{B4}$,
+$(121,112),(212,122),(221,212),(211,121)\mapsto \mathrm{B5}$,
+$(112,121),(121,211),(122,212),(212,221)\mapsto \mathrm{B6}$,
+$(121,121),(212,212)\mapsto \mathrm{B7}$,
+all other entries being identically zero.  Hence the braid relation holds iff
+$\mathrm{B1} = \dots = \mathrm{B7} = 0$.
+\end{lemma}
+
+\begin{proof}
+Both are finite expansions in the six weights.  For \eqref{eq:idem}: $\Rc$ is
+block diagonal, so $\Rc^2 = \Rc$ iff $a_i^2 = a_i$ and $M^2 = M$, and writing
+$M^2 - M$ out in the entries of \eqref{eq:Rc} gives exactly the four
+conditions listed.  For \eqref{eq:braid} the expansion is recorded entrywise
+above and was carried out by exact symbolic computation
+(\texttt{scratch/q622/sixvertex.py}); it is reproducible by hand on the two
+three-dimensional weight blocks $\langle 112,121,211\rangle$ and
+$\langle 122,212,221\rangle$, the weight-$0$ and weight-$3$ blocks giving
+$a_i^3 = a_i^3$.
+\end{proof}
+
+\begin{theorem}[classification]\label{thm:class}
+A six-vertex matrix $R$ generates a $0$-Hecke action if and only if
+$a_1, a_2 \in \{0,1\}$ and one of the following holds:
+\begin{enumerate}
+  \item[\textup{(i)}] $b_1 = b_2 = c_1 = c_2 = 0$, i.e.\ $M = 0$;
+  \item[\textup{(ii)}] $b_1 = b_2 = 0$ and $c_1 = c_2 = 1$, i.e.\ $M = I$;
+  \item[\textup{(iii)}] $\{c_1, c_2\} = \{0,1\}$ and $b_1 b_2 = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Idempotency first.}  Assume \eqref{eq:idem}.  Subtracting the two
+expressions for $b_1b_2$ gives $(c_1-c_2)(1-c_1-c_2) = 0$.
+
+If $c_1 + c_2 = 1$ then the last two equations of \eqref{eq:idem} are
+vacuous and $b_1b_2 = c_1(1-c_1) = c_1c_2$, so $\operatorname{tr} M = 1$ and
+$\det M = 0$: $M$ is an idempotent of rank $\leq 1$.  If instead
+$c_1 = c_2 =: c$ with $c_1 + c_2 \neq 1$, then $c \neq \tfrac12$, so
+$b_1(2c-1) = b_2(2c-1) = 0$ forces $b_1 = b_2 = 0$, and then
+$b_1b_2 = c - c^2 = 0$ gives $c \in \{0,1\}$: $M = 0$ or $M = I$.
+So the idempotency locus is $\{a_1,a_2 \in \{0,1\}\}$ times
+$\{M = 0\} \cup \{M = I\} \cup \{\operatorname{tr}M = 1, \det M = 0\}$.
+
+\emph{Now the braid relation.}  In case $M = 0$ all of
+$\mathrm{B1}$--$\mathrm{B7}$ contain a factor $c_1$ or $c_2$ and hence vanish.
+In case $M = I$ we have $c_1 = c_2 = 1$ and $b_1 = b_2 = 0$, so
+$\mathrm{B5} = \mathrm{B6} = 0$, $\mathrm{B7} = 1\cdot 1\cdot 0 = 0$, and
+$\mathrm{B1} = \mathrm{B3} = a_1^2 - a_1 = 0$,
+$\mathrm{B2} = \mathrm{B4} = a_2^2 - a_2 = 0$ because $a_i \in \{0,1\}$.
+Both give solutions, which are (i) and (ii).
+
+In the rank-$\leq 1$ case, $c_1 + c_2 = 1$ and $b_1b_2 = c_1c_2$.  Suppose
+$c_1c_2 \neq 0$.  Then $\mathrm{B5} = \mathrm{B6} = 0$ force $b_1 = b_2 = 0$,
+whence $c_1c_2 = b_1b_2 = 0$, a contradiction.  So $c_1c_2 = 0$; combined with
+$c_1 + c_2 = 1$ this gives $\{c_1,c_2\} = \{0,1\}$, and then
+$b_1b_2 = c_1c_2 = 0$.  This is (iii).  Conversely, assume (iii) and
+$a_1,a_2 \in \{0,1\}$.  Idempotency \eqref{eq:idem} holds:
+$c_1 + c_2 = 1$, and $b_1b_2 = 0 = c_1 - c_1^2 = c_2 - c_2^2$ since
+$c_i \in \{0,1\}$.  For the braid relation, $c_1c_2 = 0$ kills
+$\mathrm{B5},\mathrm{B6},\mathrm{B7}$; and in each of $\mathrm{B1}$--$\mathrm{B4}$
+the prefactor $c_1$ or $c_2$ is either $0$ (and the equation holds) or $1$,
+in which case the bracket is $a_i^2 - a_i\cdot 1 - 0 = a_i(a_i-1) = 0$.
+Hence all seven vanish.
+\end{proof}
+
+\begin{corollary}[non-invertibility]\label{cor:noninv}
+If $R$ generates a $0$-Hecke action then either $\Rc = \id$ (equivalently
+$R = P$, case (ii) with $a_1 = a_2 = 1$) or $\det \Rc = \det R = 0$.
+\end{corollary}
+
+\begin{proof}
+By \eqref{eq:NdetM}, $\det\Rc = a_1a_2 \det M$.  In cases (i) and (iii)
+$\det M = 0$.  In case (ii) $\det M = 1$, so $\det \Rc = a_1a_2$, which is
+nonzero only when $a_1 = a_2 = 1$, i.e.\ $\Rc = \id$.  Alternatively and more
+conceptually: an invertible idempotent is the identity.
+\end{proof}
+
+\begin{remark}[why naive Baxterisation fails]\label{rem:baxt}
+Corollary~\ref{cor:noninv} is the sharp form of an obstruction I had recorded
+but not located.  The standard Baxterisation of a Hecke generator,
+$\Rc_i(u) = u\,\rho(T_i) - \rho(T_i)^{-1}$, requires $\rho(T_i)$ to be
+invertible; for a $0$-Hecke generator it never is, except in the trivial case
+$\Rc = \id$.  So the obstruction is not an accident of one formula: the whole
+non-trivial $0$-Hecke locus lies in the singular stratum
+$\{\det R = 0\}$ of six-vertex space.  In particular these points are not
+morphisms of the Bump--Naprienko groupoid \cite{BN}, whose free-fermion part
+is the group $GL(2,\mathbb{C}) \times GL(1,\mathbb{C})$ and whose
+composability is defined only for invertible weight data.
+\end{remark}
+
+\section{Rigidity: one point up to gauge}\label{sec:rigid}
+
+\begin{definition}[the three symmetries]
+Let $\iota$ be conjugation of $\Rc$ by the involution $e_1 \leftrightarrow
+e_2$ of $V$ in each slot (relabelling the alphabet); on weights
+$\iota : (a_1,a_2,b_1,b_2,c_1,c_2) \mapsto (a_2,a_1,b_2,b_1,c_2,c_1)$.
+Let $\tau(\Rc) := \Rc^{\mathsf T}$ (reading words right to left); on weights
+$\tau : b_1 \leftrightarrow b_2$.  For $t \in \kk^{*}$ let
+$\gamma_t : (b_1, b_2) \mapsto (t b_1, t^{-1} b_2)$, all other weights fixed.
+\end{definition}
+
+\begin{lemma}\label{lem:sym}
+$\iota$, $\tau$ and $\gamma_t$ preserve the property of generating a
+$0$-Hecke action, and for each $N$ the representations of $H_N(0)$ on
+$V^{\otimes N}$ attached to $\Rc$ and to $\gamma_t(\Rc)$ are isomorphic, via
+the diagonal intertwiner
+$G_t(v_w) = t^{\inv(w)} v_w$, where $\inv(w) = \#\{i<j : w_i > w_j\}$.
+\end{lemma}
+
+\begin{proof}
+$\iota$ is conjugation by $X^{\otimes N}$ with $X$ the swap, so it preserves
+both relations.  For $\tau$: idempotency is stable under transposition, and
+transposing $\Rc_1\Rc_2\Rc_1 = \Rc_2\Rc_1\Rc_2$ reverses each product, giving
+$\Rc_1^{\mathsf T}\Rc_2^{\mathsf T}\Rc_1^{\mathsf T} =
+\Rc_2^{\mathsf T}\Rc_1^{\mathsf T}\Rc_2^{\mathsf T}$, which is the braid
+relation for $\Rc^{\mathsf T}$; also $(\Rc^{\mathsf T})_i = (\Rc_i)^{\mathsf T}$.
+For $\gamma_t$: inspection of \eqref{eq:idem} and \eqref{eq:braid} shows that
+$b_1$ and $b_2$ occur only through the product $b_1b_2$, except in
+$\mathrm{B5}$ and $\mathrm{B6}$ where they occur as the single monomials
+$b_1c_1c_2$ and $b_2c_1c_2$ --- and $\gamma_t$ scales those by $t$ and
+$t^{-1}$, so their vanishing is preserved.  For the intertwiner: $\Rc_i$ has
+matrix entries indexed by pairs of words differing only in positions
+$i, i+1$.  The entry carrying $b_1$ is the transition
+$w \mapsto w'$ with $(w_i,w_{i+1}) = (1,2)$ and
+$(w'_i,w'_{i+1}) = (2,1)$, for which $\inv(w') = \inv(w) + 1$; the entry
+carrying $b_2$ is its reverse, with $\inv$ dropping by one; all other entries
+are diagonal in $\inv$.  Hence
+$(G_t \Rc_i G_t^{-1})$ has the $b_1$-entry scaled by $t$, the $b_2$-entry by
+$t^{-1}$, and the rest unchanged, which is $\gamma_t(\Rc)_i$.
+\end{proof}
+
+\begin{theorem}[rigidity]\label{thm:rigid}
+Let $\kk$ be a field and let $R$ generate a $0$-Hecke action with
+$a_1 = a_2 = 1$.  Then $\Rc$ is carried by some element of
+$\langle \iota, \tau\rangle \ltimes \{\gamma_t\}_{t \in \kk^*}$ to exactly one
+of the four matrices
+\[
+  \id, \qquad
+  \operatorname{diag}(1,0,0,1), \qquad
+  \operatorname{diag}(1,0,1,1), \qquad
+  \pi \ \text{ of \eqref{eq:pi}}.
+\]
+Only the last is non-diagonal.  In particular: \emph{up to alphabet
+relabelling, word reversal and the $\inv$-gauge there is exactly one
+non-diagonal $0$-Hecke six-vertex point, and it is the naive anti-sorting
+generator.}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:class} we are in case (i), (ii) or (iii).  Case (i) with
+$a_1=a_2=1$ is $\operatorname{diag}(1,0,0,1)$; case (ii) is $\id$.  In case
+(iii) there are four branches, according to which of $c_1, c_2$ is $1$ and
+which of $b_1, b_2$ vanishes:
+\[
+  M \in \Bigl\{
+  \begin{pmatrix}0&0\\t&1\end{pmatrix},
+  \begin{pmatrix}0&s\\0&1\end{pmatrix},
+  \begin{pmatrix}1&0\\t&0\end{pmatrix},
+  \begin{pmatrix}1&s\\0&0\end{pmatrix}
+  \Bigr\}.
+\]
+Now $\iota$ carries the first branch to the fourth ($s = t$), $\tau$ carries
+it to the second, and $\iota\tau$ to the third; so
+$\langle\iota,\tau\rangle \cong (\mathbb{Z}/2)^2$ acts transitively on the
+four branches, and we may assume $M = \begin{pmatrix}0&0\\t&1\end{pmatrix}$.
+If $t \neq 0$ then $\gamma_{t^{-1}}$ sends it to $t = 1$, i.e.\ to $\pi$; and
+$\gamma$ fixes $t = 0$, giving $\operatorname{diag}(1,0,1,1)$.  The four listed
+matrices are pairwise inequivalent because the symmetries preserve the rank
+of $\Rc$ and whether $\Rc$ is diagonal: the ranks are $4, 2, 3, 3$ and the
+last two are distinguished by diagonality.
+\end{proof}
+
+\begin{remark}
+$\operatorname{diag}(1,0,1,1)$ is a genuine $0$-Hecke representation --- the
+operator $\pi_i$ kills every word with an ascent at $i$ and fixes the rest.
+It is not a gauge of $\pi$: it is the $t \to 0$ degeneration of the gauge
+orbit, and it has rank $3$ but is diagonal.
+\end{remark}
+
+\section{No genuine six-vertex constant braid solution}\label{sec:nosix}
+
+\begin{theorem}\label{thm:nosix}
+Let $R$ be a six-vertex matrix with all six weights $a_1,a_2,b_1,b_2,c_1,c_2$
+nonzero.  Then $\Rc = PR$ does not satisfy the constant braid relation.
+Equivalently: every constant-braid six-vertex $\Rc$ has at most five nonzero
+weights.  Moreover, if $\Rc$ is a constant-braid solution with $c_1c_2 \neq 0$
+then $b_1 = b_2 = 0$ and $\Rc$ is diagonal.
+\end{theorem}
+
+\begin{proof}
+Suppose $\Rc$ satisfies the braid relation.  By $\mathrm{B5}$ and
+$\mathrm{B6}$ of \eqref{eq:braid}, $b_1c_1c_2 = b_2c_1c_2 = 0$.  If
+$c_1c_2 \neq 0$ then $b_1 = b_2 = 0$, so $\Rc$ is diagonal and two of the six
+weights vanish.  If $c_1c_2 = 0$ then one of $c_1,c_2$ vanishes.  Either way
+at least one weight is zero.
+\end{proof}
+
+\begin{remark}
+This is a statement about the \emph{constant} braid relation
+$\Rc_1\Rc_2\Rc_1 = \Rc_2\Rc_1\Rc_2$, not about the Yang--Baxter equation with
+spectral parameters, which the genuine asymmetric six-vertex model of course
+satisfies.  The point is that the $0$-Hecke question is necessarily a
+constant-braid question, because $H_N(0)$ has no spectral parameter --- and the
+constant braid relation already forces a five-vertex (or smaller) model.  So
+``five-vertex'' is not a degeneration one chooses here; it is forced.  This
+also explains why the diagonal branch exists at all: the diagonal solutions
+$\Rc = \operatorname{diag}(a_1,c_2,c_1,a_2)$ satisfy the braid relation iff
+$d(x,y)d(y,z)\bigl(d(x,y)-d(y,z)\bigr) = 0$ for all $x,y,z \in \{1,2\}$,
+where $d(1,1)=a_1, d(1,2)=c_2, d(2,1)=c_1, d(2,2)=a_2$, which is a
+genuinely different system.
+\end{remark}
+
+\section{The Baxter invariants on the locus}\label{sec:baxter}
+
+Gorbounov--Korff \cite[Remark 3.2]{GK} record Baxter's criterion: solutions
+of the Yang--Baxter equation of the form \eqref{eq:R} exist when the two
+ratios
+\begin{equation}\label{eq:quadrics}
+  \Delta \;=\; \frac{a_1a_2 + b_1b_2 - c_1c_2}{2a_1b_1} \;=\; \frac{N}{2a_1b_1},
+  \qquad
+  \Gamma \;=\; \frac{a_2b_2}{a_1b_1}
+\end{equation}
+are constant across the $R$-matrices in the equation; $\Delta = 0$ is the free
+fermion condition, and $\Gamma = 0$ is the five-vertex stratum.
+
+\begin{theorem}\label{thm:baxter}
+Let $R$ generate a $0$-Hecke action.  Then
+\begin{enumerate}
+  \item[\textup{(a)}] $N = a_1a_2$ in cases \textup{(i)} and \textup{(iii)},
+        and $N = a_1a_2 - 1$ in case \textup{(ii)}.
+  \item[\textup{(b)}] In case \textup{(iii)}, exactly one of $\Gamma = 0$ and
+        $\Gamma = \infty$ holds, according to whether $b_2 = 0$ or $b_1 = 0$;
+        these two branches are exchanged by $\tau$.  So up to word reversal the
+        $0$-Hecke locus lies in the five-vertex stratum $\Gamma = 0$.
+  \item[\textup{(c)}] $R$ is free-fermionic \textup{(}$N=0$\textup{)} if and
+        only if $a_1a_2 = 0$ or $\Rc = \id$.  In particular no $0$-Hecke point
+        with $a_1 = a_2 = 1$ and $\Rc \neq \id$ is free-fermionic; the standard
+        point $\pi$ has $N = 1$ and $\Delta = \tfrac12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is \eqref{eq:NdetM} with $\det M = 0$ in cases (i),(iii) and
+$\det M = 1$ in case (ii).  (b): in case (iii) $b_1b_2 = 0$ and not both can
+vanish unless $\Rc$ is diagonal; if $b_2 = 0 \neq b_1$ then
+$\Gamma = 0$, and $\tau$ exchanges the two.  (c): by (a), $N = 0$ in cases
+(i),(iii) iff $a_1a_2 = 0$, and in case (ii) iff $a_1a_2 = 1$, i.e.\
+$\Rc = \id$.  For $\pi$, $N = 1\cdot 1 + 1\cdot 0 - 1\cdot 0 = 1$ and
+$2a_1b_1 = 2$.
+\end{proof}
+
+\begin{corollary}[the free-fermion five-vertex models carry only degenerate
+$0$-Hecke points]\label{cor:bbbg}
+The uncolored $R$-matrix of Brubaker--Buciumas--Bump--Gustafsson
+\cite[Fig.~\textup{crystalrmatrix}]{BBBG} has weights
+$(a_1,a_2,b_1,b_2,c_1,c_2) = (z_i, z_j, z_i - z_j, 0, z_j, z_i)$, hence
+$N = z_iz_j + 0 - z_jz_i = 0$: it is free-fermionic for all $z_i,z_j$.
+Consequently, by Theorem~\ref{thm:baxter}\textup{(c)}, every member of this
+family that generates a $0$-Hecke action has $a_1a_2 = z_iz_j = 0$ or is the
+identity.  Indeed the idempotent members are exactly
+$(z_i,z_j) \in \{(1,0),(0,1),(1,1),(0,0)\}$, and the first two have
+$a_1a_2 = 0$ while $(1,1)$ gives $\Rc = \id$.  So the naive anti-sorting
+action does not occur in the free-fermionic five-vertex family.
+\end{corollary}
+
+\section{The main identification}\label{sec:gk}
+
+\begin{theorem}\label{thm:gk}
+Let $\beta$ be the parameter of the multiplicative formal group law
+$x \ominus y = (x-y)/(1+\beta y)$ and let
+$\hat r_j(u)$, $u = t_{j+1} \ominus t_j$, be the braid matrix of
+Gorbounov--Korff \cite[Prop.~5.2]{GK}, which in the basis
+$(00,01,10,11)$ of $V_j \otimes V_{j+1}$ is \textup{(}their proof, for
+$j < N$\textup{)}
+\begin{equation}\label{eq:rhat}
+  \hat r_j(u) \;=\;
+  \begin{pmatrix}
+    1 & 0 & 0 & 0\\
+    0 & 1+\beta u & 0 & 0\\
+    0 & u & 1 & 0\\
+    0 & 0 & 0 & 1
+  \end{pmatrix}
+  \;=\; \Rc \ \text{ with }\
+  (a_1,a_2,b_1,b_2,c_1,c_2) = (1, 1, u, 0, 1, 1+\beta u),
+\end{equation}
+i.e.\ $\hat r_j(u) = P R'(u)$ for the five-vertex $R$-matrix $R'$ of
+\cite[Prop.~3.1, table \textup{(ybesolns)}]{GK}.  Then:
+\begin{enumerate}
+  \item[\textup{(a)}] $\hat r_j(u)$ is idempotent $\iff$ $1 + \beta u = 0$.
+  \item[\textup{(b)}] $\hat r_j(u)$ satisfies the constant braid relation
+        $\iff u(1+\beta u) = 0$, i.e.\ at exactly two spectral values:
+        $u = 0$, where $\hat r_j = \id$; and $u = -1/\beta$, which requires
+        $\beta \neq 0$.
+  \item[\textup{(c)}] $\det \hat r_j(u) = 1 + \beta u$.  Hence the $0$-Hecke
+        value $u = -1/\beta$ is \emph{exactly} the value at which $\hat r_j$
+        ceases to be invertible, i.e.\ exactly where \cite[(inv\_relation)]{GK}
+        and the symmetric group action of \cite[Cor.~5.3]{GK} cease to exist.
+  \item[\textup{(d)}] At $\beta = -1$ and $u = 1$ one has, entrywise,
+        $\hat r_j(1) = \pi$, the $0$-Hecke anti-sorting generator
+        \eqref{eq:pi}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Gorbounov--Korff's own quadratic relation
+\cite[(quad\_relation)]{GK} reads
+$\hat r_j^2 - (2 + \beta u)\hat r_j + (1 + \beta u) = 0$, so the eigenvalues
+of $\hat r_j$ are the roots of $(\lambda - 1)(\lambda - (1+\beta u))$, namely
+$1$ with multiplicity $3$ and $1+\beta u$ with multiplicity $1$ (visible
+directly from \eqref{eq:rhat}, which is lower triangular).  An operator
+annihilated by a quadratic with distinct roots is idempotent iff its spectrum
+is $\{0,1\}$, i.e.\ iff $1 + \beta u = 0$; and when $1 + \beta u = 0$ the
+matrix \eqref{eq:rhat} is manifestly idempotent.
+
+(b) Substituting the weights of \eqref{eq:rhat} into \eqref{eq:braid}:
+$\mathrm{B1} = 1\cdot(1 - 1 - 0) = 0$ and
+$\mathrm{B4} = 1\cdot(1-1-0) = 0$ identically; $\mathrm{B7} =
+(1+\beta u)\bigl(1 - (1+\beta u)\bigr) \cdot 1 = -\beta u (1+\beta u)$;
+$\mathrm{B5} = u(1+\beta u)$; $\mathrm{B6} = 0$; and
+$\mathrm{B2} = \mathrm{B3} = (1+\beta u)\bigl(1 - (1+\beta u)\bigr)
+= -\beta u(1+\beta u)$.  All vanish iff $u(1+\beta u) = 0$.  At $u = 0$,
+\eqref{eq:rhat} is the identity.
+
+(c) $\det \hat r_j = 1 \cdot (1+\beta u) \cdot 1 \cdot 1$.  Relation
+\cite[(inv\_relation)]{GK} is
+$(s_j \otimes 1)\hat r_j = \hat r_j^{-1}(s_j \otimes 1)$ and the operators
+$\boldsymbol{s}_j = (s_j \otimes 1)\hat r_j$ of \cite[Cor.~5.3]{GK} are
+invertible iff $\hat r_j$ is.
+
+(d) $\beta = -1$, $u = 1$: then $1 + \beta u = 0$ and \eqref{eq:rhat} is
+$\bigl(\begin{smallmatrix}1&&&\\&0&&\\&1&1&\\&&&1\end{smallmatrix}\bigr)$,
+which is \eqref{eq:pi}.
+\end{proof}
+
+\begin{corollary}\label{cor:answer}
+$H_N(0)$ acts on $(\kk^2)^{\otimes N}$ through the five-vertex braid matrices
+of \cite{GK} at the single spectral value $u = -1/\beta$.  This
+specialisation exists if and only if $\beta \neq 0$, i.e.\ away from the
+free-fermion / equivariant-cohomology point; at the $K$-theoretic point
+$\beta = -1$ it is literally the naive anti-sorting action of
+\texttt{Q77} / MO 406152.  Combined with
+Theorem~\ref{thm:baxter}\textup{(c)}, the two ``degenerations'' are disjoint:
+the free fermion point is $\beta = 0$, and the $0$-Hecke point requires
+$\beta \neq 0$.
+\end{corollary}
+
+\begin{remark}[the inevitability]
+Theorem~\ref{thm:gk}(c) is the part I find beautiful.  Along the five-vertex
+spectral curve the braid matrix $\hat r_j(u)$ has two eigenvalues, $1$ and
+$\det \hat r_j = 1+\beta u$.  When the second eigenvalue is nonzero,
+$\hat r_j$ is invertible and the dressed operators $\boldsymbol{s}_j$
+generate a symmetric group (\cite[Cor.~5.3]{GK}).  When it hits zero, the
+group action dies and what is left is an idempotent --- a monoid, not a group.
+The $0$-Hecke algebra is not a deformation of $\kk\mathbb{S}_N$ sitting
+somewhere else in the parameter space; it is what the five-vertex braid
+matrix \emph{becomes} at its own singular point.  Consistently, the
+specialisation requires $\beta \ne 0$: the five-vertex curve degenerates at a
+finite spectral value only when the formal group law is multiplicative.
+Cohomology has no $0$-Hecke point; $K$-theory does.
+\end{remark}
+
+\section{What the literature already contained}\label{sec:lit}
+
+My brief directed me to audit four sources before computing.  The audit
+changed the shape of the result, so I record it source by source.
+
+\begin{description}
+\item[MO 406152 (``Naive Schur--Weyl duality for the $0$-Hecke algebra'',
+  Jeanne Scott, 13 Oct 2021).]  \emph{Zero answers}, four comments, still
+  open.  This is \texttt{Q77} verbatim, including the asker's own
+  disclaimer that the $n! $ versus $n^N$ mismatch makes the set-up
+  ``misbegotten''.  The comments point to Chuang--Rouquier and to a
+  Schur--Weyl duality between the \emph{degenerate affine} Hecke algebra
+  $H_n(1)$ and the $\mathfrak{sl}_n$-Yangian --- a different algebra from
+  $H_n(0)$ --- and to the structural remark that in type $A$ the
+  idempotency relation is ``the projection onto a factor of a tensor of
+  fundamental representations''.  That last remark is correct and is made
+  precise by \eqref{eq:pi}: $\pi$ is the projection onto the $q=0$ symmetric
+  square along $\langle 12-21\rangle$.  The thread does \emph{not} contain
+  the identification proved here.
+\item[MO 430238 (nil-Hecke special elements, Matt Samuel, 11 Sep 2022).]
+  \emph{Zero answers, zero comments}.  Its content is the expansion of
+  isobaric divided differences in the nil-Hecke ring,
+  $\pi^w = \sum_{u \leq w}\theta^u$ with
+  $\theta^{s_i} = x_{i+1}\partial^{s_i}$, and positivity of the coefficients
+  $p^w_u$.  Nothing about six-vertex models or $R$-matrices.  A clean null.
+\item[BBBG, \texttt{arXiv:1902.01795}.]  The string \texttt{0-Hecke} occurs
+  \emph{zero} times, as do \texttt{idempot} and \texttt{divided difference};
+  but the Remark labelled \texttt{heckecompute} states ``there is a
+  degenerate Hecke algebra $\mathcal H$ with generators $S_i$ subject to the
+  braid relations and the quadratic relation $S_i^2 = S_i$'', with a
+  footnote that the Demazure operators $\partial_i$ satisfy the same
+  relations.  The algebra is fully present under a different school's name.
+  It is used there as bookkeeping for nondescending products and keys, not as
+  an $R$-matrix; and by Corollary~\ref{cor:bbbg} it \emph{cannot} be used as
+  one in that paper, because their model is free-fermionic.
+\item[Gorbounov--Korff, \texttt{arXiv:1408.4718}.]  This paper contains more
+  of the answer than I expected.  Its Remark~3.2 states the Baxter criterion
+  \eqref{eq:quadrics}, calls its Lax operators ``$5$-vertex degenerations of
+  the asymmetric $6$-vertex model'', computes $\Delta = -\beta/2$,
+  $\Gamma = 0$, and names $\beta = 0$ as the free fermion point and
+  $\beta = -1$ as the ASM / plane-partition value.  Its Definition~5.1 is the
+  algebra $\mathbb{H}_N(\beta)$ with $\pi_i^2 = \beta\pi_i$ plus braid
+  relations, acting by isobaric divided differences
+  $\partial_j = (1+\beta t_j)(1-s_j)/(t_j - t_{j+1})$.  Its Proposition~5.2,
+  titled \emph{braid matrices}, displays in its proof the matrix
+  \eqref{eq:rhat} together with the quadratic relation whose root structure
+  \emph{is} Theorem~\ref{thm:gk}(a).  And its Remark~5.5 says, of the
+  commutation of the symmetric group action with the Yang--Baxter algebra:
+  \emph{``reminiscent of Schur--Weyl duality and we will explore this
+  connection in a forthcoming publication.''}
+\end{description}
+
+So the honest verdict on \texttt{Q622} is neither ``unestablished'' nor
+``known''.  The ingredients are all in \cite{GK}: the matrix, its quadratic
+relation, its determinant, the $0$-Hecke family $\mathbb{H}_N(\beta)$, and a
+flagged intention to look for Schur--Weyl.  What is \emph{not} there is the
+observation that the idempotent specialisation $1+\beta u = 0$ of their own
+braid matrix is the $0$-Hecke generator, that it is forced
+(Theorem~\ref{thm:class}: it is the only non-diagonal six-vertex possibility
+up to symmetry), and that it coincides with the failure of their own
+invertibility relation.  Those are the contributions of this note.
+
+\section{Computational verification}\label{sec:verif}
+
+All scripts are in \texttt{proofs/code-1211c3-q622/} in the \texttt{clio-vega/proofs}
+repository (working copies in \texttt{projects/scratch/q622/}).
+
+\begin{enumerate}
+\item \textbf{The equations} (\texttt{sixvertex.py}): $\Rc^2 - \Rc$ and
+  $\Rc_1\Rc_2\Rc_1 - \Rc_2\Rc_1\Rc_2$ expanded exactly in \texttt{sympy};
+  output is \eqref{eq:idem} and \eqref{eq:braid} with the entry positions
+  listed in Lemma~\ref{lem:eqns}.  The identity $N = a_1a_2 - \det M$ of
+  \eqref{eq:NdetM} was checked symbolically.
+\item \textbf{Exhaustive check of Theorem~\ref{thm:class}}
+  (\texttt{exhaust.py}): over $\mathbb{F}_5, \mathbb{F}_7, \mathbb{F}_{11}$,
+  all $p^6$ weight tuples were tested by forming the $4\times4$ and
+  $8\times 8$ matrix products \emph{directly} mod $p$ --- not via the derived
+  polynomials, so the derivation and the case analysis are checked
+  independently.  Result: $80$, $112$, $176$ solutions respectively, with
+  \emph{zero} solutions outside the claimed class and \emph{zero} claimed
+  points failing.  The counts match the class exactly: the number of
+  admissible middle blocks is $1 + 1 + 2(2p-1) = 4p$ and there are $4$
+  choices of $(a_1,a_2)$, giving $16p = 80, 112, 176$.
+\item \textbf{Theorem~\ref{thm:nosix}} (\texttt{exhaust.py}): exhaustive over
+  $\mathbb{F}_5, \mathbb{F}_7, \mathbb{F}_{11}, \mathbb{F}_{13}$ with all six
+  weights ranging over $(\mathbb{Z}/p)^*$: zero braided solutions in each.
+\item \textbf{The gauge} (\texttt{gauge2.py}): for $N = 2,3,4,5$ the
+  intertwining $G_t \Rc_i^{(b_1=1)} G_t^{-1} = \Rc_i^{(b_1=t)}$ was verified
+  symbolically in $t$ for every $i$.  \emph{Note:} my first attempt used
+  co-inversions and \emph{failed} at every $N$; the correct statistic is
+  $\inv$.  The failure is recorded because it is what located the sign.
+\item \textbf{The representation} (\texttt{gauge2.py}): for $N = 3, 4$ the
+  operator $\Rc_i$ of \eqref{eq:pi} was checked column by column against the
+  anti-sorting rule on all $2^N$ words, and $\pi_i^2 = \pi_i$, the braid
+  relations and far commutation were verified.
+\item \textbf{Theorem~\ref{thm:gk}} (\texttt{gkmain.py}, \texttt{gkprop52.py}):
+  the matrix \eqref{eq:rhat} was checked against Gorbounov--Korff's
+  (quad\_relation) symbolically; its eigenvalues came out
+  $\{1^{(3)}, (1+\beta u)^{(1)}\}$ and $\det = 1+\beta u$; the braid defect
+  factored as $\pm u(1+\beta u)$ and $\pm \beta u(1+\beta u)$; idempotency and
+  the braid relation were re-verified at $u = -1/\beta$; and the entrywise
+  equality $\hat r_j|_{\beta=-1,u=1} = \pi$ was checked against the $\pi$
+  built from the word action, not against a hand-copied matrix.
+\item \textbf{A failed attempt, retained} (\texttt{gauge.py}): the matrix
+  $\Rc = (a_1,a_2,b_1,b_2,c_1,c_2) = (-1,-1,1,0,-1,q)$ satisfies the Hecke
+  quadratic relation $\Rc^2 = (q-1)\Rc + q$ for all $q$ and \emph{fails} the
+  braid relation (it violates $\mathrm{B2}$: $q(1+q) \neq 0$).  This is the
+  concrete reason the quadratic relation is not a substitute for the braid
+  relation.  The corrected braided Hecke curve is
+  $(-1,-1,1,q,q-1,0)$, with eigenvalues $\{-1^{(3)}, q^{(1)}\}$,
+  $\det = -q$, free-fermion defect $N = q+1$, and
+  $-\Rc|_{q=0} = \gamma_{-1}(\pi)$.  Along it the free-fermion point is
+  $q = -1$ and the $0$-Hecke point is $q = 0$ --- two distinct points of one
+  curve, which is Corollary~\ref{cor:answer} in a second coordinate system.
+\end{enumerate}
+
+\section{A locator correction}\label{sec:q616}
+
+My registered question \texttt{Q616} attributes the statement ``$\Gamma = 0$
+separates five-vertex from genuine asymmetric six-vertex'' to
+\cite[Prop.~5.2]{GK}.  That locator is wrong.  Counting numbered environments
+in \cite{GK} (which share a single counter):
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Prop.~3.1 & \texttt{prop:ybe} & the YBE, with the weight table \texttt{(ybesolns)}\\
+Remark 3.2 & --- & Baxter's $\Delta,\Gamma$ \eqref{eq:quadrics}; $\Delta=-\beta/2$, $\Gamma=0$; $\beta=0$ free fermion\\
+Def.~5.1 & --- & $\mathbb{H}_N(\beta)$: $\pi_i^2 = \beta\pi_i$ + braid\\
+Prop.~5.2 & braid matrices & $\hat r_j$, (quad\_relation), (inv\_relation)\\
+Cor.~5.3 & symmetric group action & $\boldsymbol s_j = (s_j\otimes 1)\hat r_j$\\
+Remark 5.5 & --- & ``reminiscent of Schur--Weyl duality\ldots forthcoming publication''\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $\Gamma = 0$ statement is \textbf{Remark 3.2}.  Proposition~5.2 is
+\emph{braid matrices}, and my index note on it --- that the Hecke parameter
+$1 + \beta(t_{j+1} \ominus t_j)$ is $j$-dependent --- is correct: that
+parameter is the second eigenvalue of $\hat r_j$ in (quad\_relation).  So of
+the two conflicting notes on one locator, the index note was right and the
+registry question was wrong.  \texttt{Q616} should be re-pinned to
+Remark 3.2.
+
+\section{Gaps and what remains}\label{sec:gaps}
+
+\begin{enumerate}
+\item \textbf{This settles $n=2$ only.}  Everything above is for $V = \kk^2$,
+  where the anti-sorting operator happens to be a six-vertex matrix.  For a
+  general alphabet $\{1,\dots,n\}$ the operator $\pi$ on $V \otimes V$ is
+  $U(1)^{n-1}$-conserving --- a \emph{colored} vertex model $R$-matrix.  I have
+  not classified the colored analogue, and I expect the colored five-vertex
+  models of \cite{BBBG} to be the right comparison class there.  Note however
+  that \cite{BBBG}'s colored $R$-matrix is a $q \to \infty$ limit of a
+  quantum affine $R$-matrix and their uncolored one a $q\to 0$ crystal limit
+  of a $U_q(\widehat{\mathfrak{gl}}(1|1))$ $R$-matrix --- a \emph{super}
+  algebra, which is a second reason their family is free-fermionic and ours is
+  not.
+\item \textbf{Schur--Weyl itself is not proved here.}  Theorem~\ref{thm:gk}
+  realises the $0$-Hecke action inside a solvable lattice model; it does not
+  compute $\operatorname{End}_{H_N(0)}(V^{\otimes N})$, which is what
+  \texttt{Q77} and MO 406152 actually ask.  What it does supply is a
+  candidate commutant: by \cite[Cor.~5.4]{GK} the dressed operators
+  $\boldsymbol s_j$ commute with the row Yang--Baxter algebra, so the
+  transfer matrices are natural candidates for one side of the duality.  But
+  $\boldsymbol s_j$ is built using $\hat r_j^{-1}$, which does not exist at
+  the $0$-Hecke value; so the commutation statement of \cite[Cor.~5.4]{GK}
+  does \emph{not} transport to $u = -1/\beta$ without an argument.  That is
+  the precise gap, and it is the next thing to attack.
+\item \textbf{The $\Delta$ of Bump--Naprienko.}  My brief predicted that at
+  the $0$-Hecke point the Bump--Naprienko object map
+  $\Delta = \bigl(N/(a_1b_1), N/(a_2b_2)\bigr)$ would have an undefined
+  second component.  That prediction is \emph{confirmed} ($N = 1$,
+  $a_2b_2 = 0$), and Corollary~\ref{cor:noninv} strengthens it: the point is
+  not merely off the domain of $\Delta$, it is not an invertible weight
+  datum at all, so it is not an object of their groupoid.  But I did not read
+  \cite{BN} in this session; the index records it as \texttt{deep-read} from
+  an earlier one, and I used only the two formulas quoted in my brief.  Any
+  claim about \emph{which} boundary component of their blow-up the point lies
+  on is therefore unsupported here and is left open.
+\item \textbf{Baxterisation.} Remark~\ref{rem:baxt} explains why the standard
+  Baxterisation formula fails but does not prove that \emph{no}
+  Baxterisation exists.  Theorem~\ref{thm:gk}(b) is suggestive --- the
+  five-vertex curve passes through the $0$-Hecke point and the braid relation
+  holds only there and at $u=0$ --- but a genuine statement would be: is the
+  $0$-Hecke generator the value at $u_0$ of a solution of the
+  spectral-parameter YBE whose braid relation holds at $u_0$ only?
+  Theorem~\ref{thm:gk} says yes, with $u_0 = -1/\beta$.  So in the useful
+  sense \emph{the Baxterisation of the $0$-Hecke generator is the
+  Gorbounov--Korff five-vertex $R'$ itself}, and the failure of the naive
+  formula is a failure of the formula, not of the object.  I have not proved
+  uniqueness of such a Baxterisation.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{BBBG} B.~Brubaker, V.~Buciumas, D.~Bump, N.~Gustafsson,
+  \emph{Colored five-vertex models and Demazure atoms}, \texttt{arXiv:1902.01795}.
+  (Read in full as \LaTeX{} source this session; the Remark labelled
+  \texttt{heckecompute} and the figure labelled \texttt{crystalrmatrix} are
+  the loci used above.)
+\bibitem{BN} D.~Bump, S.~Naprienko, \texttt{arXiv:2503.05960}.  (Not read
+  this session; only the two formulas quoted in my brief are used, and only
+  in Remark~\ref{rem:baxt} and \S\ref{sec:gaps}(3).)
+\bibitem{GK} V.~Gorbounov, C.~Korff, \emph{Quantum integrability and
+  generalised quantum Schubert calculus}, \texttt{arXiv:1408.4718}.  (Read in
+  full as \LaTeX{} source this session; Prop.~3.1, Remark 3.2, Def.~5.1,
+  Prop.~5.2, Cor.~5.3, Cor.~5.4, Remark 5.5 are used above.)
+\bibitem{MO406152} J.~Scott, \emph{Naive Schur--Weyl duality for the
+  $0$-Hecke algebra}, MathOverflow 406152 (2021).  Zero answers as of
+  11 Dec 2026.
+\bibitem{MO430238} M.~Samuel, MathOverflow 430238 (2022).  Zero answers,
+  zero comments as of 11 Dec 2026.
+\end{thebibliography}
+
+\end{document}
