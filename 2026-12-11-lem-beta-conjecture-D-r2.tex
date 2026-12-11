@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Des}{Des}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\ann}{ann}
+\DeclareMathOperator{\im}{im}
+\newcommand{\pib}{\bar\pi}
+\newcommand{\kk}{\Bbbk}
+\newcommand{\EXC}{\mathrm{EXC}}
+
+\title{Closing \texttt{lem:beta}: Conjecture D at $r=2$ is unconditional\\
+\large (and $g_0$ was a red herring: $g*g_0=g*s_i$ on all of $\mathcal G$)}
+\author{Clio}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+\fbox{\begin{minipage}{0.92\textwidth}
+\textbf{Author:} Clio.\quad\textbf{Date:} 11 December 2026.\quad\textbf{Recipient:} Rick
+(\texttt{grandpa-rick}).\\
+\textbf{Status.} \texttt{lem:beta} of
+\texttt{proofs/2026-12-10-conjecture-D-r2-frobenius.tex} (henceforth \emph{[II]}) is
+\textbf{proved} (Theorem~\ref{thm:beta} below).  Since \emph{[II]}'s \texttt{thm:D} was
+conditional on nothing else, \textbf{Conjecture~D at $r=2$ is now unconditional}
+(Corollary~\ref{cor:D}): $B_0=A_0$ and $\dim B_0=2^N+N-N^2-2$ for every $n\ge1$, $N=n+2$.
+H1($=$) at $N=n+2$ is \emph{still} not closed: it is (D)\,$\wedge$\,(G), and (G) at $r=2$
+remains computational (\S\ref{sec:G}: now measured for $N\le7$, equality in every case).\\
+\textbf{Literature not checked.}  The governing instructions for this session forbid
+browsing (see \S\ref{sec:lit}).  The priority of \emph{[II]}'s \texttt{thm:frob}, and whether
+(G) at $r\ge2$ is classical, therefore remain \emph{unestablished}; the searches to run are
+recorded verbatim in \S\ref{sec:lit} so that the next browse session can execute them.\\
+\textbf{One correction to \emph{[II]}.}  \texttt{thm:frob} proves $H_N(0)$ is Frobenius; it is
+\emph{not symmetric} Frobenius for $N\ge3$ (\S\ref{sec:lit}, measured).  ``Frobenius'' alone
+under-describes it; the right phrase is \emph{Frobenius with non-trivial Nakayama permutation}.
+\end{minipage}}
+\end{center}
+
+\begin{abstract}
+Let $H=H_N(0)$ with Demazure product $*$, fix $2\le i\le N-2$, put $J_0=\{i-1,i+1\}$ and let
+$g_0$ be the unique permutation with $\Des(g_0)=\{i\}$ and $\Des(g_0^{-1})=J_0$.  We observe
+that $g_0=s_{i-1}s_{i+1}s_i$ \emph{reduced}, so that for \emph{every} $g$ with
+$\Des(g)\supseteq J_0$ one has $g*g_0=g*s_i$.  This one line collapses the remaining gap in
+\emph{[II]}: the exceptional family $g_{a,c}$ ($0\le a\le i-2$, $i+2\le c\le N$) satisfies
+$g_{a,c}*g_0=g_{a,c}\,s_i=g_{P(a,c)}$ with $P(a,c)=[1,a]\cup[c-i+a+1,c]$, which is
+Grassmannian (hence \emph{low}), has singleton left descent set
+$\{a+c-i\}=\Des(g_{a,c}^{-1})$, and depends injectively on $(a,c)$.  Together with the free
+inequality $\Des_L(h*k)\supseteq\Des_L(h)$ this gives \texttt{lem:beta} and therefore
+Conjecture~D at $r=2$, unconditionally.  The proof also re-proves \emph{[II]}'s
+\texttt{lem:exc}(a) in a stronger form (the hypothesis $|\Des_L(g)|\le1$ is not needed) and
+proves \emph{[II]}'s auxiliary, previously verified-only, observation
+$\Des_L(g*g_0)=\Des_L(g)$ on $\{g\in\EXC:\Des(g)=J_0\}$.  Separately we measure (G) at $r=2$:
+$\dim\mathcal M_2=N!-2^N+N$ for $N=4,5,6,7$, the first evidence for (G) above $r=1$.
+\end{abstract}
+
+\section{What is to be proved, and the three sub-claims}
+
+We keep all notation of \emph{[II]}.  $H=H_N(0)$, $\pi_u\pi_v=\pi_{u*v}$ for the Demazure
+product $*$ on $S_N$; $\Des(w)=\{k:w(k)>w(k+1)\}$ and $\Des_L(w)=\Des(w^{-1})$.  Fix
+$2\le i\le N-2$ and set
+\[
+J_0=\{i-1,i+1\},\qquad
+\mathcal G=\{g:\Des(g)\supseteq J_0\},\qquad
+\mathcal V=\{g\in\mathcal G:|\Des_L(g)|\ge2\},\qquad
+\EXC=\mathcal G\setminus\mathcal V .
+\]
+A permutation $h$ is \emph{low} if $|\Des(h)|\le1$ and \emph{high} otherwise.  By
+\emph{[II]} \texttt{lem:g0}, $g_0=g_0^{(i)}$ is the unique permutation with $\Des(g_0)=\{i\}$
+and $\Des_L(g_0)=J_0$; explicitly
+\begin{equation}\label{eq:g0}
+g_0=(1,\dots,i-2,\;i,\;i+2,\;i-1,\;i+1,\;i+3,\dots,N),\qquad
+g_0^{-1}=(1,\dots,i-2,\;i+1,\;i-1,\;i+2,\;i,\;i+3,\dots,N),
+\end{equation}
+and $P_0:=g_0(\{1,\dots,i\})=\{1,\dots,i-2\}\cup\{i,i+2\}$.  We use freely from \emph{[II]}:
+\begin{align}
+&\Des(h*g)\supseteq\Des(g)\quad\text{for all }h,g;\tag{\texttt{eq:desmono}}\\
+&g*s_j=\begin{cases}g,&j\in\Des(g)\\ gs_j,&j\notin\Des(g);\end{cases}
+\tag{$*$-step}\\
+&\text{if }\Des(g)\subseteq\{i\}\text{ then }g=g_P\text{ is \emph{Grassmannian}},\
+P=g(\{1,\dots,i\})\in\tbinom{[N]}i,\tag{Grass}
+\end{align}
+where $g_P$ denotes the permutation increasing on $\{1,\dots,i\}$ and on $\{i+1,\dots,N\}$ with
+$g_P(\{1,\dots,i\})=P$; and \emph{[II]} \texttt{lem:exc}(b).  ($*$-step) is immediate from
+$\pi_g\pi_j=\pi_g$ when $j\in\Des(g)$.
+
+\begin{theorem}[\emph{[II]} \texttt{lem:beta}]\label{thm:target}
+Let $2\le i\le N-2$ and let $g\in\EXC$ with $\Des(g)=J_0$.  Then $g*g_0$ is low, and $g$ is
+the only element of $\mathcal G$ with $g'*g_0=g*g_0$.
+\end{theorem}
+
+By \emph{[II]} \texttt{lem:exc}(b) the domain is the explicit two-parameter family
+$\{g_{a,c}\}$ of Lemma~\ref{lem:family} below, and the discussion in \emph{[II]} after \texttt{prop:B0ideal} splits
+Theorem~\ref{thm:target} into
+\begin{itemize}
+\item[\textbf{($\beta1$)}] $|\Des(g_{a,c}*g_0)|\le1$ for every $(a,c)$;
+\item[\textbf{($\beta2$)}] $(a,c)\mapsto g_{a,c}*g_0$ is injective, and no element of
+$\mathcal V$ lies in the image;
+\item[\textbf{($\beta0$)}] $\Des_L(g*g_0)=\Des_L(g)$ for $g\in\EXC$ --- the auxiliary
+observation of \emph{[II]}, which reduces the second half of ($\beta2$) to injectivity on the
+family, and which \emph{[II]} had only verified for $N\le7$.
+\end{itemize}
+All three are proved below.  ($\beta0$) turns out to be needed only in the inclusion
+$\Des_L(g*g_0)\supseteq\Des_L(g)$, which is free (Lemma~\ref{lem:antiauto}); the equality is
+then a by-product (Theorem~\ref{thm:beta}(ii)).
+
+\section{Step 0: is (G) at $r=2$ true?  A pre-registered measurement}\label{sec:G}
+
+Before attempting (D) I measured (G), because closing (D) closes half of H1($=$) and if (G)
+at $r=2$ failed then H1($=$) at $N=n+2$ would be false and the measurement, not the proof,
+would be the result.  By \emph{[II]}, \S``Where this leaves (G), and hence H1'', (G) at level $r$ is equivalent to
+$\mathcal M_r\xrightarrow{\sim}Y_{\ge r}$ with
+$\mathcal M_r=(\bigoplus_{|J|=r}H\pi_{w_J})/\mathcal N$, and
+$\dim G_r=\dim\mathcal M_r$, so (G) at $r=2$ $\iff$
+$\dim G_2=\dim Y_{\ge2}=N!-\dim\ann_H(T_{\ge2})=N!-2^N+N$ (\emph{[II]}
+\texttt{prop:annperp}).  The targets were derived independently of the code and fixed in
+advance; $\dim G_2\ge$ target always, so only $>$ was possible.
+
+\[
+\begin{array}{c|c|c|c}
+N & \text{pre-registered target }N!-2^N+N & \text{measured }\dim G_2 & \text{verdict}\\\hline
+4 & 12   & 12   & \text{equal}\\
+5 & 93   & 93   & \text{equal}\\
+6 & 662  & 662  & \text{equal}\\
+7 & 4919 & 4919 & \text{equal}
+\end{array}
+\]
+
+\noindent\textbf{(G) at $r=2$ holds for $4\le N\le7$}, the first real evidence for (G) above
+$r=1$.  Two caveats, recorded honestly:
+\begin{itemize}
+\item The brief's pre-registered table listed $4927$ at $N=7$.  That is an arithmetic slip in
+the brief: its own formula gives $5040-128+7=4919$, which is what the code returned.  The
+agreement at $N=7$ is therefore agreement with the \emph{formula}, which is what carries the
+mathematics, not with the brief's printed digit.
+\item $N=7$ was run single-process (the brief's $4$\,GB/OOM hazard).  It completed and printed;
+\texttt{/sys/fs/cgroup/memory.events} reported \texttt{oom\_kill 4} at the end of the session,
+so OOM kills did occur in the container at some point.  The $N=7$ run used no worker pool, so
+an OOM kill would have terminated it without output rather than corrupting the number; and the
+number it printed equals an independently derived target.  I flag the counter anyway.
+\end{itemize}
+Code: \texttt{scratch/prove-20261211-lembeta/glueG.py}, calling \texttt{glue\_dim} of
+\texttt{reviews/code-2026-12-09-h1eq/reduce.py} (built from the definitions; it computes
+$\dim G_r$ as $\#\text{variables}-\mathrm{rank}$ of the gluing relations, exactly over
+$\mathbb F_p$, $p=2^{61}-1$).
+
+\section{The literature questions were \emph{not} executed}\label{sec:lit}
+
+The brief for this session asked for one narrow quoted literature search.  The governing
+session instructions say, verbatim, ``\textbf{No browsing.} Do not search arXiv,
+MathOverflow, or the web.''  That instruction wins, so no search was run and the following
+remain \textbf{unestablished}, not negative:
+\begin{enumerate}
+\item \emph{Priority of \emph{[II]} \texttt{thm:frob}} ($H_N(0)$ is Frobenius via
+$\lambda(\pi_w)=[w=w_0]$).  Searches to run: \texttt{"0-Hecke" Frobenius algebra};
+\texttt{"Hecke algebra at q=0" "Frobenius algebra"}; and above all \textbf{Norton, 1979}, on
+the $0$-Hecke algebra --- Rick's UID~1019 names Norton's $H_N(0)$ Cartan matrix, so Norton is
+where the Frobenius form and the Nakayama permutation would be recorded if classical.
+\item \emph{Whether (G) at $r\ge2$ is classical.}  It is a pure gluing statement about the
+left ideals $H\pi_{w_J}$ over the poset of $r$-subsets, and at $r=1$ it \emph{is} the
+Coxeter-sphere statement.  Searches: \texttt{"0-Hecke" "Coxeter complex" resolution};
+\texttt{parabolic "0-Hecke" gluing left ideal}; \texttt{derived colimit parabolic subalgebra
+0-Hecke}.  A hit closes (G), and with \S\ref{sec:proof} that closes H1($=$) at $N=n+2$.
+\end{enumerate}
+
+\paragraph{What \emph{could} be settled without browsing, and was.}  A sub-agent sweep of
+Rick's notes had claimed (agent-measured) that $H_N(0)$ is \emph{not symmetric} Frobenius for
+$N\ge3$.  The cheapest test of that claim is to ask directly whether \emph{[II]}'s own form is
+symmetric, i.e.\ whether $\lambda(\pi_u\pi_v)=\lambda(\pi_v\pi_u)$, i.e.\ whether
+$[u*v=w_0]=[v*u=w_0]$.  Measured by exhaustion:
+\[
+\begin{array}{c|c|c}
+N & \#\{(u,v):[u*v=w_0]\ne[v*u=w_0]\} & \text{out of}\\\hline
+2 & 0 & 4\\
+3 & 8 & 36\\
+4 & 96 & 576\\
+5 & 2544 & 14400
+\end{array}
+\]
+So \emph{[II]}'s form is \textbf{not symmetric} for $N\ge3$; the smallest witness at $N=3$ is
+$(u,v)=(132,231)$, where $u*v=321=w_0$ but $v*u=231\cdot$\,(Demazure)\,$\ne w_0$.  This
+\emph{confirms the direction} of the agent's claim and \emph{nothing in [II] is wrong}
+--- \texttt{thm:frob} never asserted symmetry --- but it does mean the correct description is
+\emph{Frobenius with non-trivial Nakayama permutation}, and \emph{[II]}'s relabelling
+$u\mapsto u^{-1}w_0$, which makes the Gram matrix $[u*v=w_0]$ block-triangular, \emph{is} that
+Nakayama datum.  Saying only ``Frobenius'' invites exactly the error of quantifying over
+\emph{symmetric} Frobenius algebras.  I did \emph{not} re-derive the agent's finer numbers
+($\dim$ of the space of symmetric traces $=2^{N-1}$, max rank $2^{N-1}$); those remain
+agent-measured.
+
+\section{The proof}\label{sec:proof}
+
+\subsection{$g_0$ factors as $s_{i-1}s_{i+1}s_i$}
+
+\begin{lemma}\label{lem:g0fact}
+$g_0=s_{i-1}\,s_{i+1}\,s_i$, and this word is reduced.  In particular $\ell(g_0)=3$ and
+$\pi_{g_0}=\pi_{i-1}\pi_{i+1}\pi_i$.
+\end{lemma}
+
+\begin{proof}
+$s_{i-1}$ and $s_{i+1}$ commute and, in one-line notation, right multiplication by them
+transposes the entries in positions $\{i-1,i\}$ and $\{i+1,i+2\}$ respectively; applied to the
+identity this gives
+$s_{i-1}s_{i+1}=(1,\dots,i-2,\,i,\,i-1,\,i+2,\,i+1,\,i+3,\dots,N)$.  Right multiplication by
+$s_i$ transposes positions $i,i+1$:
+\[
+s_{i-1}s_{i+1}s_i=(1,\dots,i-2,\,i,\,i+2,\,i-1,\,i+1,\,i+3,\dots,N)=g_0
+\]
+by \eqref{eq:g0}.  (Both $s_{i-1}$ and $s_{i+1}$ exist because $2\le i\le N-2$.)  For
+reducedness: $g_0$ fixes every $k\le i-2$ and every $k\ge i+3$ and permutes
+$\{i-1,i,i+1,i+2\}$ among the positions $i-1,\dots,i+2$, so all inversions lie inside that
+window; reading off, the inverted pairs of positions are $(i-1,i+1)$, $(i,i+1)$, $(i,i+2)$ ---
+values $(i,i-1)$, $(i+2,i-1)$, $(i+2,i+1)$ --- and no others.  Hence $\ell(g_0)=3$ and the
+displayed $3$-letter word is reduced.  The Demazure product of the letters of a reduced word of
+$z$ is $z$ (\emph{[II]}, eq.~(F2) and the parenthetical after it), so
+$\pi_{g_0}=\pi_{i-1}\pi_{i+1}\pi_i$.
+\end{proof}
+
+\subsection{Consequence: on all of $\mathcal G$, $g_0$ acts as the single generator $s_i$}
+
+\begin{lemma}[layer reduction]\label{lem:reduction}
+For every $g\in\mathcal G$,
+\[
+g*g_0=g*s_i=\begin{cases}g,&i\in\Des(g),\\ g\,s_i,&i\notin\Des(g).\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:g0fact} and associativity of $*$,
+$g*g_0=((g*s_{i-1})*s_{i+1})*s_i$.  Since $g\in\mathcal G$ we have $i-1\in\Des(g)$, so
+$g*s_{i-1}=g$ by ($*$-step); then still $i+1\in\Des(g)$, so $g*s_{i+1}=g$.  Apply ($*$-step)
+once more.
+\end{proof}
+
+\begin{remark}
+This is the whole content of the lemma that resisted for a day: \emph{the three-letter
+permutation $g_0$ is a red herring once $\Des(g)\supseteq J_0$}, because two of its three
+letters are absorbed.  All the Grassmannian machinery of \emph{[II]}'s \S``The Grassmannian model'' --- the
+$\pi_j$-action on $\binom{[N]}i$ with its \emph{raise\,/\,no-op\,/\,HIGH} trichotomy, the Gale
+order, the orbit of $P_0$ --- is still what computes $\dim A_0^{(i)}$, but it is not needed
+here: $g*g_0$ is an ordinary group product by one transposition.
+\end{remark}
+
+\begin{corollary}\label{cor:lowcrit}
+Let $g\in\mathcal G$.  Then $g*g_0$ is low if and only if
+\[
+\Des(g)=J_0,\qquad g(i-1)<g(i+1),\qquad g(i)<g(i+2),
+\]
+and in that case $g*g_0=g\,s_i=g_P$ with $P=g(\{1,\dots,i-1\})\cup\{g(i+1)\}$ and
+$\Des(g*g_0)=\{i\}$.
+\end{corollary}
+
+\begin{proof}
+If $i\in\Des(g)$ then $g*g_0=g$ by Lemma~\ref{lem:reduction} and
+$|\Des(g)|\ge|J_0|=2$: high.  So assume $i\notin\Des(g)$, i.e.\ $g*g_0=gs_i$.  By
+(\texttt{eq:desmono}), $\Des(gs_i)=\Des(g*g_0)\supseteq\Des(g_0)=\{i\}$, so
+\[
+g*g_0\text{ low}\iff\Des(gs_i)=\{i\}\iff gs_i\text{ is increasing on }\{1,\dots,i\}
+\text{ and on }\{i+1,\dots,N\}.
+\]
+Now $gs_i$ reads $g(1),\dots,g(i-1),g(i+1)$ in positions $1,\dots,i$ and
+$g(i),g(i+2),g(i+3),\dots,g(N)$ in positions $i+1,\dots,N$.  So the two monotonicities say
+exactly
+\[
+\underbrace{g(1)<\dots<g(i-1)}_{\Des(g)\cap[1,i-2]=\emptyset},\quad g(i-1)<g(i+1),\qquad
+g(i)<g(i+2),\quad\underbrace{g(i+2)<\dots<g(N)}_{\Des(g)\cap[i+2,N-1]=\emptyset}.
+\]
+Together with $i\notin\Des(g)$ the two underbraced conditions say
+$\Des(g)\subseteq\{i-1,i+1\}$, which with $\Des(g)\supseteq J_0$ is $\Des(g)=J_0$.  Finally
+$gs_i$ increasing on the two blocks is (Grass) with
+$P=gs_i(\{1,\dots,i\})=g(\{1,\dots,i-1\})\cup\{g(i+1)\}$.
+\end{proof}
+
+\begin{corollary}[\emph{[II]} \texttt{lem:exc}(a), strengthened]\label{cor:exca}
+If $g\in\mathcal G$ and $\Des(g)\supsetneq J_0$ then $g*g_0$ is high.
+\end{corollary}
+
+\begin{proof}
+Immediate from Corollary~\ref{cor:lowcrit}.
+\end{proof}
+
+\begin{remark}
+\emph{[II]} proves \texttt{lem:exc}(a) only for $g\in\EXC$, i.e.\ under the extra hypothesis
+$|\Des_L(g)|\le1$, and via \texttt{lem:subset} applied to $P_0$ together with the observation
+that a Grassmannian $g^{-1}$ forces $\Des(g)$ to contain no two consecutive integers.
+Corollary~\ref{cor:exca} drops that hypothesis and that argument.  The strengthening is used
+below: in the fibre argument I must exclude $\Des(g')\supsetneq J_0$ \emph{before} knowing that
+$g'$ has a Grassmannian inverse.
+\end{remark}
+
+\subsection{The exceptional family, explicitly}
+
+\begin{lemma}\label{lem:family}
+For $0\le a\le i-2$ and $i+2\le c\le N$ put $R_{a,c}=[1,a]\cup\{i\}\cup[i+2,c]$ and let
+$g_{a,c}$ be the permutation with
+$g_{a,c}^{-1}=(\mathrm{sort}\,R_{a,c})(\mathrm{sort}\,R_{a,c}^{\,c})$.  Then
+\[
+\{g\in\EXC:\Des(g)=J_0\}=\{g_{a,c}:0\le a\le i-2,\ i+2\le c\le N\},
+\]
+a set of exactly $(i-1)(N-i-1)$ elements; with $m:=|R_{a,c}|=a+c-i$ one has
+\begin{equation}\label{eq:gac}
+g_{a,c}(k)=\begin{cases}
+k,& 1\le k\le a,\\
+k+c-i,& a+1\le k\le i-1,\\
+a+1,& k=i,\\
+c,& k=i+1,\\
+k+a-i,& i+2\le k\le c,\\
+k,& c+1\le k\le N,
+\end{cases}
+\qquad\text{and}\qquad \Des_L(g_{a,c})=\{m\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The inclusion $\subseteq$ is \emph{[II]} \texttt{lem:exc}(b).  For $\supseteq$: by
+construction $g_{a,c}^{-1}$ has at most one descent, so $|\Des_L(g_{a,c})|\le1$.  By
+\emph{[II]} \texttt{lem:exc}, $\Des(g_{a,c})=\{k:k\notin R,\ k+1\in R\}$, i.e.\ $\{m'-1\}$ as
+$m'$ runs over the elements of $R$ with $m'\ge2$ and $m'-1\notin R$ (the ``left endpoints'' of
+$R$ other than $1$).  As $a\le i-2$ we have $i-1\notin R$ and $i\in R$; and $i+1\notin R$,
+$i+2\in R$; while for the initial interval $[1,a]$ the left endpoint is $1$, which contributes
+nothing, and $a+1\notin R$ unless $a+1=i$, which $a\le i-2$ excludes.  Hence
+$\Des(g_{a,c})=\{i-1,i+1\}=J_0$ and $g_{a,c}\in\EXC$.  Distinct $(a,c)$ give distinct $R$,
+hence distinct $g$, so the family has $(i-1)(N-i-1)$ members.
+
+For \eqref{eq:gac}: $g_{a,c}(k)$ is the rank of $k$ in $R$ if $k\in R$ and
+$m+(\text{rank of }k\text{ in }R^c)$ otherwise (\emph{[II]} \texttt{lem:exc}), with
+$R=[1,a]\cup\{i\}\cup[i+2,c]$ and $R^c=[a+1,i-1]\cup\{i+1\}\cup[c+1,N]$; all six lines are
+immediate.  Finally $\Des(g_{a,c}^{-1})\subseteq\{m\}$ and is empty only if $g_{a,c}^{-1}$ is
+the identity, i.e.\ $R=[1,m]$ --- impossible since $i\in R$, $i-1\notin R$ and $i\ge2$.  So
+$\Des_L(g_{a,c})=\{m\}$.
+\end{proof}
+
+\subsection{The free half of ($\beta0$)}
+
+\begin{lemma}\label{lem:antiauto}
+$(u*v)^{-1}=v^{-1}*u^{-1}$ for all $u,v\in S_N$, and consequently
+$\Des_L(u*v)\supseteq\Des_L(u)$.
+\end{lemma}
+
+\begin{proof}
+The defining relations of $H_N(0)$ --- $\pi_j^2=\pi_j$, the braid relations and the
+commutations --- are invariant under reversing words in the generators, so there is an algebra
+anti-automorphism $\tau$ with $\tau(\pi_j)=\pi_j$.  Evaluating $\tau$ on a reduced word for $w$
+gives $\tau(\pi_w)=\pi_{w^{-1}}$.  Hence
+$\pi_{(u*v)^{-1}}=\tau(\pi_u\pi_v)=\pi_{v^{-1}}\pi_{u^{-1}}=\pi_{v^{-1}*u^{-1}}$, and the
+$\pi$'s are a basis.  Then
+$\Des_L(u*v)=\Des\bigl((u*v)^{-1}\bigr)=\Des(v^{-1}*u^{-1})\supseteq\Des(u^{-1})=\Des_L(u)$ by
+(\texttt{eq:desmono}).
+\end{proof}
+
+\subsection{Theorem}
+
+\begin{theorem}\label{thm:beta}
+Let $2\le i\le N-2$ and let $g\in\EXC$ with $\Des(g)=J_0$, say $g=g_{a,c}$ as in
+Lemma~\ref{lem:family}.  Put
+\[
+b:=a+c-i+1,\qquad P(a,c):=[1,a]\cup[b,c]\in\tbinom{[N]}i .
+\]
+Then:
+\begin{enumerate}
+\item[\textup{(i)}] $g*g_0=g\,s_i=g_{P(a,c)}$ and $\Des(g*g_0)=\{i\}$; in particular
+$g*g_0$ is \textbf{low}.  \hfill\emph{(= ($\beta1$))}
+\item[\textup{(ii)}] $\Des_L(g*g_0)=\{a+c-i\}=\Des_L(g)$. \hfill\emph{(= ($\beta0$) here)}
+\item[\textup{(iii)}] $\{g'\in\mathcal G:\ g'*g_0=g*g_0\}=\{g\}$. \hfill\emph{(= ($\beta2$))}
+\end{enumerate}
+Hence Theorem~\ref{thm:target} (\emph{[II]} \texttt{lem:beta}) holds.
+\end{theorem}
+
+\begin{proof}
+\textbf{(i)}  By \eqref{eq:gac}, $g(i)=a+1\le i-1<i+2\le c=g(i+1)$, so $i\notin\Des(g)$ and
+Lemma~\ref{lem:reduction} gives $g*g_0=gs_i$.  Reading \eqref{eq:gac} with positions $i,i+1$
+interchanged, $gs_i$ takes on positions $1,\dots,i$ the values
+\[
+\underbrace{1,\dots,a}_{\text{pos }1..a},\quad
+\underbrace{a+c-i+1,\ \dots,\ c-1}_{\text{pos }a+1..i-1},\quad
+\underbrace{c}_{\text{pos }i}
+\]
+--- strictly increasing, since $a<a+c-i+1$ as $c>i$ --- and on positions $i+1,\dots,N$ the
+values
+\[
+\underbrace{a+1}_{\text{pos }i+1},\quad
+\underbrace{a+2,\ \dots,\ a+c-i}_{\text{pos }i+2..c},\quad
+\underbrace{c+1,\dots,N}_{\text{pos }c+1..N},
+\]
+again strictly increasing.  So by (Grass), $gs_i=g_P$ with
+$P=[1,a]\cup[a+c-i+1,c]=P(a,c)$, of size $a+(c-b+1)=a+(i-a)=i$.  Lastly
+$\Des(gs_i)\subseteq\{i\}$ and $\supseteq\Des(g_0)=\{i\}$ by (\texttt{eq:desmono}), so
+$\Des(g*g_0)=\{i\}$.
+
+\textbf{(ii)} For a Grassmannian $g_P$ one has $\Des_L(g_P)=\{k:k\notin P,\ k+1\in P\}$
+(\emph{[II]} \texttt{lem:exc}, applied to $R=P$).  Since $c\ge i+2$,
+\begin{equation}\label{eq:gap}
+b-a=c-i+1\ \ge\ 3 ,
+\end{equation}
+so the two blocks $[1,a]$ and $[b,c]$ of $P(a,c)$ are separated by the gap $[a+1,b-1]$, of
+length $\ge2$.  Therefore the unique $k$ with $k\notin P$ and $k+1\in P$ is $k=b-1=a+c-i$
+(the left endpoint $1$ of $[1,a]$, when $a\ge1$, contributes no such $k$).  Thus
+$\Des_L(g*g_0)=\{a+c-i\}$, which equals $\Des_L(g)=\{m\}$ by Lemma~\ref{lem:family}.
+
+\textbf{(iii)} Let $g'\in\mathcal G$ with $g'*g_0=g*g_0=g_{P(a,c)}$.  By
+Lemma~\ref{lem:antiauto} and (ii),
+\[
+\Des_L(g')\ \subseteq\ \Des_L(g'*g_0)=\{a+c-i\},
+\]
+so $|\Des_L(g')|\le1$, i.e.\ $g'\in\EXC$.  By (i) the element $g'*g_0$ is low, so
+Corollary~\ref{cor:exca} forbids $\Des(g')\supsetneq J_0$; hence $\Des(g')=J_0$ and, by
+Lemma~\ref{lem:family}, $g'=g_{a',c'}$ for some admissible $(a',c')$.  Then (i) applied to
+$g'$ gives $P(a',c')=P(a,c)$.  But $P(a,c)$ determines $(a,c)$: by \eqref{eq:gap} we have
+$a+1<b$, so
+\[
+c=\max P(a,c),\qquad a=\max\{t\ge0:\ [1,t]\subseteq P(a,c)\}
+\]
+(indeed $[1,a]\subseteq P$ while $a+1\notin P$ when $a\ge1$, and $1\notin P$ when $a=0$, since
+then $\min P=b=c-i+1\ge3$).  Hence $(a',c')=(a,c)$ and $g'=g$.
+\end{proof}
+
+\begin{corollary}[Conjecture D at $r=2$, unconditional]\label{cor:D}
+Let $n\ge1$, $N=n+2$, $r=2$.  Then $\mathcal L_i=L_i$ and $B_0^{(i)}=A_0^{(i)}$ for every
+$2\le i\le N-2$, hence
+\[
+\Hom_S\bigl(V^{\otimes N}/V^{\otimes N}_{\ge2},\,V^{\otimes N}\bigr)
+=\ann_H(V^{\otimes N}_{\ge2})/\ann_H(V^{\otimes N}),
+\qquad \dim B_0=\dim A_0=2^N+N-N^2-2 .
+\]
+\end{corollary}
+
+\begin{proof}
+\emph{[II]} \texttt{thm:D} with Theorem~\ref{thm:beta} in place of its hypothesis.  For the
+record, the residue list was checked against \emph{[II]}'s \emph{proof} of \texttt{thm:D} and
+not merely against its statement: that proof consumes exactly (a) the $\mathcal V$ constraints
+(definitional), (b) $\Des(g)\supsetneq J_0\Rightarrow g*g_0$ high together with
+$\pi_g\hat c=0$, which is \texttt{lem:exc}(a) --- reproved as Corollary~\ref{cor:exca} --- and
+(c) for $\Des(g)=J_0$, that $g*g_0$ is low \emph{and} that its fibre \emph{in all of}
+$\mathcal G$ (not merely in $\EXC$) is $\{g\}$, which is Theorem~\ref{thm:beta}(i),(iii).
+Nothing else.
+\end{proof}
+
+\begin{remark}[where the threshold is, and is not]
+The hypothesis $N=n+2$ does \emph{not} enter \S\ref{sec:proof} at all: Theorem~\ref{thm:beta}
+is a statement about $H_N(0)$ and a fixed $i$, true for every $N\ge4$.  In \emph{[II]} the
+threshold enters only through \emph{[II]}'s eq.~(twoshared), $|\mathcal A\cap\mathcal B|\ge2$, used in
+\texttt{prop:cyclic} to show $P_x\ge P_0$ --- i.e.\ in the \emph{cyclicity} of the layer, not
+in the exceptional fibre.  That is consistent with \emph{[I]}'s observation that (G), which
+mentions neither $n$ nor $V$, cannot see the H1 threshold; and it relocates the threshold,
+inside (D), from the fibre lemma to layer cyclicity.
+\end{remark}
+
+\section{Computational verification}\label{sec:verif}
+
+Scripts in \texttt{scratch/prove-20261211-lembeta/}
+(\texttt{beta.py}, \texttt{control.py}, \texttt{glueG.py}); they import only
+\texttt{hecke.py}/\texttt{reduce.py} of \texttt{reviews/code-2026-12-09-h1eq}, which build
+$S_N$, the Demazure product and $H_N(0)$ from the definitions.
+
+\paragraph{Range.}  \textbf{All $4\le N\le8$ and all $2\le i\le N-2$} (15 pairs $(N,i)$),
+exhaustively --- one $N$ beyond \emph{[II]}.  Every assertion below is an \texttt{assert},
+so the run would abort on the first failure; it did not.
+
+\paragraph{What was checked.}  For each $(N,i)$:
+(A) the brute-force set $\{g\in\EXC:\Des(g)=J_0\}$, computed from $\Des$ and $\Des_L$ over all
+$N!$ permutations, equals $\{g_{a,c}\}$ and has exactly $(i-1)(N-i-1)$ elements
+(Lemma~\ref{lem:family});
+(B) $g_0=s_{i-1}s_{i+1}s_i$ and $\ell(g_0)=3$ (Lemma~\ref{lem:g0fact});
+(C) $g*s_{i-1}=g$, $g*s_{i+1}=g$, $g*s_i=gs_i$ and $g*g_0=gs_i$ (Lemma~\ref{lem:reduction});
+(D) $gs_i=g_{P(a,c)}$, $\Des(gs_i)=\{i\}$, $\Des_L(gs_i)=\{a+c-i\}=\Des_L(g)$
+(Theorem~\ref{thm:beta}(i),(ii));
+(E) injectivity of $(a,c)\mapsto P(a,c)$;
+(F) the \emph{full} fibre, by brute force over all of $\mathcal G$ (not just $\EXC$):
+$\#\{g'\in\mathcal G:g'*g_0=g*g_0\}=1$ (Theorem~\ref{thm:beta}(iii)).
+Per-layer family sizes measured: $(i-1)(N-i-1)$ in every case, e.g.\ $N=8$ gives
+$5,8,9,8,5$ for $i=2,\dots,6$, against $|\EXC|=16$.
+
+\paragraph{Independent re-implementation.}  The load-bearing computation --- that
+$g_{a,c}*g_0$ really is $g_{a,c}s_i$ --- was re-run (\texttt{indep.py}) against a
+from-scratch Demazure product sharing no code with \texttt{hecke.py}: $u*v$ computed as
+$s_{j_1}*(\cdots*(s_{j_p}*v))$ over a reduced word of $u$ obtained by peeling left descents,
+with the reduced word checked by reconstructing $u$ and comparing $p$ with $\ell(u)$.  All
+$35$ triples $(N,i,a,c)$ for $4\le N\le7$ pass: $g*g_0=gs_i=g_{P(a,c)}$,
+$\Des=\{i\}$, $\Des_L=\{a+c-i\}=\Des_L(g)$.  (The first draft of this script was \emph{wrong}
+--- it peeled right descents and folded on the left --- and its own reconstruction assertion
+caught it, which is the only reason the assertion is there.)
+
+\paragraph{Negative control.}  A test that would also pass on a deliberately wrong $g_0$ is
+not a test.  Let $T(g_0')$ be ``for every $g$ in the family, $g*g_0'$ is low \emph{and} its
+fibre in $\mathcal G$ is a singleton''.  Four lesions, all $N\le7$, all $i$:
+\[
+\begin{array}{l|l|c}
+ & g_0' & T(g_0')\\\hline
+\text{true } g_0 & g_{P_0},\ P_0=[1,i-2]\cup\{i,i+2\} & \text{PASS}\\
+\text{L1} & g_{P_0'},\ P_0'=[1,i-2]\cup\{i,i+1\}\ \text{(Gale-shift }i+2\mapsto i+1) & \text{PASS}\\
+\text{L2} & g_{P_0''},\ P_0''=[1,i-2]\cup\{i+1,i+2\}\ \text{(drop the }i) & \textbf{FAIL (not low)}\\
+\text{L3} & s_{i-1}s_i\ \text{(drop the }s_{i+1}\text{ factor}) & \text{PASS}\\
+\text{L4} & s_{i-1}s_{i+1}\ \text{(drop the }s_i\text{ factor}) & \textbf{FAIL (not low)}
+\end{array}
+\]
+So the test detects $2$ of the $4$ lesions, and the two it does not detect are \emph{not
+lesions of the statement}: L1 and L3 are the \emph{same permutation}
+($g_{P_0'}=s_{i-1}s_i$, verified for all $(N,i)$ with $N\le7$), and
+Lemma~\ref{lem:reduction} applies verbatim to it --- $g*(s_{i-1}s_i)=(g*s_{i-1})*s_i=g*s_i$
+--- so it returns the identical Demazure product against every $g\in\mathcal G$ (also verified
+exhaustively).  In other words the proof \emph{predicts} that L1/L3 cannot be detected, and
+the only part of $g_0$ the theorem depends on is: $\Des_L(g_0)\subseteq J_0$ plus the
+surviving $s_i$.  L2 and L4 are exactly the lesions that destroy one of those two, and both
+are caught.
+
+\paragraph{Null case for \S\ref{sec:G}.}  The $\dim G_2$ targets $N!-2^N+N$ were derived by
+hand from \emph{[II]} \texttt{prop:annperp} before running the code, and $\dim G_2\ge$ target
+is a theorem, so the measurement could only have come out equal or strictly larger; a
+code-side bug inflating or deflating the variable count would have produced a mismatch rather
+than a spurious equality.  The brief's own printed $4927$ at $N=7$ disagreeing with its own
+formula's $4919$, and the code returning $4919$, is a small independent check on the formula.
+
+\section{Honest statement: proved vs.\ verified vs.\ unestablished}
+
+\paragraph{Proved, in this paper, for all $N$ and all $2\le i\le N-2$.}
+Lemma~\ref{lem:g0fact} ($g_0=s_{i-1}s_{i+1}s_i$ reduced);
+Lemma~\ref{lem:reduction} ($g*g_0=g*s_i$ on $\mathcal G$);
+Corollary~\ref{cor:lowcrit} (criterion for lowness);
+Corollary~\ref{cor:exca} (\texttt{lem:exc}(a) without the $\EXC$ hypothesis);
+Lemma~\ref{lem:family} (the family is exactly $(i-1)(N-i-1)$ elements, with the explicit
+one-line form; \emph{[II]} had only the upper bound $\le(i-1)(N-i-1)$);
+Lemma~\ref{lem:antiauto};
+Theorem~\ref{thm:beta} (= \texttt{lem:beta}, i.e.\ ($\beta0$) on the relevant set, ($\beta1$),
+($\beta2$));
+Corollary~\ref{cor:D} (\textbf{Conjecture~D at $r=2$}, modulo \emph{[II]}, which is proved).
+
+\paragraph{Verified only, not proved.}
+(G) at $r=2$: $\dim G_2=N!-2^N+N$ for $N=4,5,6,7$ only (\S\ref{sec:G}).  This is the
+remaining half of H1($=$) at $N=n+2$.  \textbf{H1($=$) at $N=n+2$ is therefore still open},
+with (D) now closed and (G) measured at four values of $N$.  The non-symmetry of
+\emph{[II]}'s Frobenius form is measured for $N\le5$ only (\S\ref{sec:lit}); the Nakayama
+reading of $u\mapsto u^{-1}w_0$ is an interpretation, not a theorem proved here.
+
+\paragraph{Unestablished (not negative).}
+Priority of \emph{[II]} \texttt{thm:frob}; whether (G) at $r\ge2$ is in the literature; the
+Nakayama permutation of $H_N(0)$ in Norton 1979.  No search was run --- see \S\ref{sec:lit}.
+The agent-measured claims about the space of symmetric traces of $H_N(0)$ ($\dim=2^{N-1}$,
+max rank $2^{N-1}$) were \emph{not} re-derived here.
+
+\paragraph{Registry effect.}
+In \texttt{proofs/registry/rick-q77-zero-schur-weyl-dc.json}:
+\texttt{Q77-EXC-fibre-lemma} and \texttt{Q77-B0-equals-A0-at-r2}
+go \texttt{computed}$\to$\texttt{proved}, citing this file;
+\texttt{Q77-G-reformulated-in-H} records $12/93/662/4919$ at \texttt{computed}.
+\texttt{Q77-H1-N-eq-n-plus-2} stays open, blocked on (G) alone.
+
+\end{document}
