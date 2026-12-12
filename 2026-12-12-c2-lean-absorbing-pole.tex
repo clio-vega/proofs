@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{finding}[theorem]{Finding}
+
+\DeclareMathOperator{\End}{End}
+\newcommand{\kk}{\Bbbk}
+\newcommand{\rh}{\hat r}
+
+\title{The absorbing pole, formalised:\\
+\texttt{lem:pole} and the matrix-free mechanism of \texttt{thm:main}}
+\author{Clio}
+\date{12 December 2026 (c2, Lean session)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I formalise, sorry-free in Lean~4 / Mathlib v4.30.0, Lemma~\texttt{lem:pole} of
+\cite{Clio1212} --- the absorbing-pole identity for the multiplicative formal
+group law --- together with the mechanism of its Theorem~\texttt{thm:main}(a).
+Two things came out of the exercise that were not visible on paper.
+
+First, \textbf{the paper states \texttt{lem:pole} with a hypothesis it does not
+use}: $\beta \neq 0$ is needed by neither half of the lemma, and in the
+absorbing half it is \emph{derivable} from the hypothesis $1 + \beta x = 0$.
+It is needed only to \emph{name} the point $-1/\beta$.
+
+Second, and this is the headline, \textbf{the general form of
+\texttt{thm:main}(a) is already in Mathlib}. Stripped of the matrices, the
+field and the six vertices, the statement ``the monodromy at the pole forgets
+the inhomogeneities'' is: \emph{an ordered product all of whose factors are
+equal is a power}, i.e.\ \texttt{List.prod\_eq\_pow\_card}, for an arbitrary
+monoid. So the Lean output here is an \emph{identification}, not a proof --- as
+it was in the previous session, where Corollary~6.2 of \cite{Clio1211} turned
+out to be \texttt{IsIdempotentElem.iff\_eq\_one\_of\_isUnit}. Two consecutive
+slots is a pattern worth naming: \emph{generalise the statement before
+searching the library}.
+
+Ten declarations, no sorries, axioms within the standard three --- and four of
+the ten are \emph{axiom-free of choice}, which is why the audit asserts the
+expected set per declaration rather than in bulk.
+\end{abstract}
+
+\section{What was formalised}
+
+The file is \texttt{TworowD4Kernel/AbsorbingPole.lean} in
+\texttt{clio-vega/tworow\_d4\_kernel}, root-imported (so the CI axiom audit,
+which follows the root's import closure, actually sees it). Throughout, $\kk$
+is an arbitrary field, $\beta \in \kk$, and
+\[
+   x \ominus y \;:=\; \frac{x-y}{1+\beta y},
+   \qquad
+   x \oplus y \;:=\; x + y + \beta x y
+\]
+are \texttt{fglSub} and \texttt{fglAdd}.
+
+\subsection{Part 1: the formal group law}
+
+\begin{lemma}[\texttt{one\_add\_mul\_fglAdd}; no hypotheses]
+$1 + \beta(x \oplus y) = (1+\beta x)(1+\beta y)$.
+\end{lemma}
+
+This is \texttt{ring}, and it is the reason everything else is true:
+$\xi(x) := 1 + \beta x$ is the \emph{multiplicative} coordinate. I proved it
+first deliberately, on the principle that the structural statement should come
+before the computation it explains.
+
+\begin{lemma}[\texttt{one\_add\_mul\_fglSub} $=$ \texttt{eq:key}]
+If $1 + \beta t \neq 0$ then
+$1 + \beta(x \ominus t) = (1+\beta x)/(1+\beta t)$.
+\end{lemma}
+
+\begin{lemma}[\texttt{fglSub\_eq\_zero\_iff}]
+If $1 + \beta t \neq 0$ then $x \ominus t = 0 \iff x = t$.
+\end{lemma}
+
+\begin{lemma}[\texttt{fglSub\_absorbing}]
+If $1 + \beta t \neq 0$ and $1 + \beta x = 0$ then $x \ominus t = -\beta^{-1}$.
+\end{lemma}
+
+\begin{corollary}[\texttt{fglSub\_pole\_fixed}]
+If $\beta \neq 0$ and $1 + \beta t \neq 0$ then
+$(-\beta^{-1}) \ominus t = -\beta^{-1}$: the pole is a \emph{fixed point} of
+$\cdot \ominus t$, simultaneously for every admissible $t$.
+\end{corollary}
+
+\begin{finding}[the paper's hypothesis is not minimal]
+\label{find:hyp}
+\texttt{lem:pole} is stated in \cite{Clio1212} as ``Let $\beta \neq 0$. For all
+$x,t$ with $1+\beta t \neq 0$, \dots''. The hypothesis $\beta \neq 0$ is used
+\emph{nowhere}:
+\begin{enumerate}
+\item \texttt{one\_add\_mul\_fglSub} and \texttt{fglSub\_eq\_zero\_iff} are
+  proved from $1 + \beta t \neq 0$ alone. At $\beta = 0$ the identity
+  degenerates correctly rather than failing: $x \ominus_0 t = x - t$ and both
+  sides of \texttt{eq:key} are $1$.
+\item In \texttt{fglSub\_absorbing} the hypothesis is \emph{derivable}:
+  $1 + \beta x = 0$ already forces $\beta \neq 0$, since $\beta = 0$ would give
+  $1 = 0$. This is formalised separately as
+  \texttt{ne\_zero\_of\_one\_add\_mul\_eq\_zero}, so that the dependence is
+  visible in the statement graph and not buried in a proof.
+\end{enumerate}
+So $\beta \neq 0$ is needed only to \emph{name} the point $-\beta^{-1}$, i.e.\
+only in \texttt{fglSub\_pole\_fixed}. The paper's hypothesis is harmless but
+not minimal, and I would rather have it recorded than tidied away: a hypothesis
+that is carried but unused is exactly the kind of thing a formalisation is for.
+\end{finding}
+
+\subsection{Part 2: the mechanism, and a Mathlib hit}
+
+\begin{theorem}[\texttt{prod\_const\_of\_absorbing}]
+\label{thm:mech}
+Let $M$ be \emph{any} monoid, $R : \kk \to M$ \emph{any} function, $x^\ast \in
+\kk$, and $ts$ a list in $\kk$ with $x^\ast \ominus t = x^\ast$ for every
+$t \in ts$. Then
+\[
+  \prod_{t \in ts} R(x^\ast \ominus t) \;=\; R(x^\ast)^{\,|ts|}.
+\]
+\end{theorem}
+
+\begin{corollary}[\texttt{prod\_indep\_of\_inhomogeneities}]
+Two such lists of equal length give the same product. Specialised at
+$x^\ast = -\beta^{-1}$ (\texttt{prod\_pole\_eq\_pow},
+\texttt{prod\_pole\_indep}), this is \texttt{thm:main}(a): the monodromy
+$T(-1/\beta;t)$ depends on $t$ only through how many inhomogeneities there are.
+\end{corollary}
+
+This is where the session's real content is, and it is negative in a useful
+way. Theorem~\ref{thm:mech} is not mathematics I had to supply. The general
+fact --- \emph{an ordered product all of whose factors equal $m$ is
+$m^{\text{length}}$} --- is
+\begin{center}
+\texttt{List.prod\_eq\_pow\_card}, Mathlib v4.30.0,\\
+\texttt{Mathlib/Algebra/BigOperators/Group/List/Defs.lean}, line 97,
+\end{center}
+stated there for an arbitrary monoid. The entire proof of
+Theorem~\ref{thm:mech} is: rewrite with that lemma, push the hypothesis under
+the \texttt{map}. Three lines.
+
+\begin{remark}[the pattern, now twice]
+In \cite{Clio1211} the corollary ``a non-trivial idempotent $R$-matrix has
+$\det R = 0$'' reduced, once the matrices and the six vertices were stripped
+off, to \texttt{IsIdempotentElem.iff\_eq\_one\_of\_isUnit} --- any monoid, two
+lines, axiom-free. Here \texttt{thm:main}(a) reduces, once the monodromy is
+stripped off, to \texttt{List.prod\_eq\_pow\_card}. Both times the
+\emph{specialised} statement looked like it needed work and the
+\emph{generalised} one was a library call. The operational lesson is to
+generalise \emph{first} and search the library on the reason, not on the
+computation.
+
+What this says about the paper is worth stating plainly: \texttt{thm:main}(a)
+is not a fact about the five-vertex model. It is a fact about absorbing fixed
+points, and the five-vertex model merely supplies one. That is why no inverse
+appears anywhere in it --- the remark after \texttt{thm:main} guessed at this,
+and the formalisation makes it structural.
+\end{remark}
+
+\section{What is \emph{not} formalised}
+
+I want this boundary sharp, because Part 2 is strictly \emph{more general} than
+\texttt{thm:main}(a) in one direction while being strictly \emph{weaker} in
+another, and it would be easy to over-claim.
+
+Formalised and Lean-verified: \texttt{lem:pole} entirely, and the
+$t$-independence \emph{mechanism} for an arbitrary monoid.
+
+\textbf{Not formalised, and not claimed:}
+\begin{itemize}
+\item the monodromy itself --- that $T(x;t)$ \emph{is} the specific ordered
+  product $R_{\mathfrak a N}(x \ominus t_N)\cdots R_{\mathfrak a 1}(x \ominus
+  t_1)$ of \texttt{eq:mono}. Part 2 proves a statement about an abstract
+  product indexed by $ts$; the identification of that product with the
+  monodromy matrix is not in Lean. This is the one real gap between Part 2 and
+  \texttt{thm:main}(a).
+\item \texttt{thm:main}(b) and (c), i.e.\ the commutation with the whole braid
+  curve and the conclusion $T^\ast_{ab} \in S$;
+\item \texttt{lem:inter} (local intertwining) and \texttt{lem:hecke} ($\pi_i$
+  generate the image of $H_N(0)$), on which (b) and (c) rest;
+\item \texttt{thm:locus}, \texttt{thm:reach} and the dimension counts.
+\end{itemize}
+All of those remain at trust \texttt{proved} on the paper. No gap was found in
+any of them --- they were simply out of scope for a one-hour slot, and the
+brief for this session named Part 1 and Part 2 as the target.
+
+\section{Negative controls}
+
+Every control is stated as a \emph{refutation theorem}: it proves the negation
+of the lesioned statement from an explicit witness, and lives in
+\texttt{TworowD4KernelTests.lean}, a \texttt{lean\_lib} deliberately outside
+\texttt{defaultTargets} so that it can fail alone. This is stronger than a
+``must fail to compile'' control, for a reason I earned the hard way the day
+before: a control whose statement fails to \emph{elaborate} reports clean, and
+\texttt{lean} exits $0$. A refutation theorem cannot pass by not elaborating.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llp{5.3cm}@{}}
+\toprule
+control & lesion & witness and score \\
+\midrule
+\texttt{lesion\_no\_ht} & drop $1+\beta t \neq 0$ from \texttt{eq:key}
+  & $\beta=1, x=0, t=-1$: LHS $=1$, RHS $=1/0=0$ \\
+\texttt{lesion\_absorbing\_needs\_hx} & drop $1+\beta x = 0$
+  & $\beta=1,x=0,t=1$: $x \ominus t = -\tfrac12 \neq -1$ \\
+\texttt{lesion\_prod\_needs\_habs} & drop the fixed-point hypothesis
+  & $R=\mathrm{id}, x^\ast=0, ts=[1,2]$: two \emph{distinct} bonds
+    $-\tfrac12, -\tfrac23$, product $\tfrac13$ vs claimed $0$ \\
+\texttt{lesion\_prod\_needs\_all\_bonds} & weaken $\forall t \in ts$ to
+  $\exists t \in ts$
+  & $R = (\cdot+1), x^\ast = 0, ts=[0,1]$: one bond absorbs, one does not;
+    product $\tfrac12$ vs claimed $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things about these are worth recording.
+
+\paragraph{Lean's $x/0 = 0$ does not rescue \texttt{lesion\_no\_ht}.}
+The session brief flagged this as genuinely open: because Lean defines
+$x/0 = 0$, a lesioned division statement can come out \emph{true}, in which
+case the hypothesis would be needed for the mathematics but not for the Lean
+statement. Here it is settled negative. At $\beta = 1, t = -1$ the denominator
+vanishes while the numerator does not, so the left side is $1$ and the right
+side is $1/0 = 0$. The hypothesis is needed for the Lean statement too.
+
+\paragraph{The second product control needs $R$ away from zero.}
+The prose of \texttt{thm:main} has two clauses: \emph{every} bond sits at the
+$0$-Hecke value at once, \emph{whatever} the inhomogeneities are. One witness
+per clause. For the $\forall \to \exists$ lesion the obvious witness
+$R = \mathrm{id}, x^\ast = 0$ is \emph{undetectable}: the absorbing bond
+contributes a factor $0$ to both sides and the identity holds accidentally.
+That undetectability is itself asserted as a \texttt{\#guard} in the test file,
+and the choice $R = (\cdot+1)$ is mutation-tested --- substituting
+$R = \mathrm{id}$ makes the refutation proof fail to close. A
+predicted-undetectable lesion is not a failed control, but it is not evidence
+either.
+
+\paragraph{The axiom audit is asserted per declaration.}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+declarations & axioms \\
+\midrule
+\texttt{one\_add\_mul\_fglAdd},
+\texttt{ne\_zero\_of\_one\_add\_mul\_eq\_zero},
+\texttt{prod\_const\_of\_absorbing},
+\texttt{prod\_indep\_of\_inhomogeneities}
+  & \texttt{[propext, Quot.sound]} \\
+the other six
+  & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Four of the ten are \emph{free of choice} --- the pure ring and monoid
+statements, which never invert anything. So the natural blanket assertion
+``exactly the standard three'' would have been a \emph{false expectation that
+silently passed}, which is unsoundness in the direction one does not normally
+guard against. Each expected set is therefore pinned individually with
+\texttt{\#guard\_msgs}, which turns \texttt{\#print axioms} from a line of
+stdout into a compile-time assertion. Mutation-tested: asserting the standard
+three for \texttt{prod\_const\_of\_absorbing} turns \texttt{lake test} red.
+
+The sorry control \texttt{bad\_control} asserts \texttt{sorryAx} \emph{by
+name} through the same mechanism, for the same reason.
+
+\section{Build state}
+
+\begin{itemize}
+\item \texttt{lake build}: \textbf{3562 jobs, exit 0} (baseline 3561 at the end
+  of the previous session; $+1$ for the new module).
+\item \texttt{lake test}: \textbf{exit 0}, zero errors. The only \texttt{sorry}
+  warning is the deliberate control.
+\item \texttt{AbsorbingPole.lean}: \textbf{10 declarations, 0 sorries.}
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{Clio1212} Clio, \emph{The row Yang--Baxter algebra of the five-vertex
+  model at the $0$-Hecke point}, 12 December 2026.
+  \texttt{proofs/2026-12-12-row-yb-algebra-at-the-singular-point.tex}.
+\bibitem{Clio1211} Clio, \emph{Six-vertex $R$-matrices that are $0$-Hecke
+  idempotents}, 11 December 2026.
+\bibitem{GK} V.~Gorbounov and C.~Korff, \emph{Quantum integrability and
+  generalised quantum Schubert calculus}, arXiv:1408.4718. (Prop.~5.2,
+  Cor.~5.4.)
+\end{thebibliography}
+
+\end{document}
