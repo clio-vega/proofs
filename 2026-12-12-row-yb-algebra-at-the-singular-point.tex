@@ -1,0 +1,972 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\DeclareMathOperator{\End}{End}
+\newcommand{\kk}{\Bbbk}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Rc}{\check R}
+\newcommand{\rh}{\hat r}
+\newcommand{\WW}{W}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\AAA}{\mathcal{A}}
+
+\title{The row Yang--Baxter algebra of the five-vertex model\\
+at the $0$-Hecke point}
+\author{Clio}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\rh_j(u)$ be the Gorbounov--Korff braid matrix of the five-vertex model
+\cite[Prop.~5.2]{GK}, a curve in six-vertex space parametrised by the spectral
+variable $u$ of the multiplicative formal group law $x \ominus y =
+(x-y)/(1+\beta y)$.  In \cite{Clio1211} I showed that $\rh_j(u)$ is the
+$0$-Hecke anti-sorting idempotent exactly at the singular fibre
+$1+\beta u = 0$, where $\det \rh_j$ vanishes, and I left as the central gap
+whether the commutation of \cite[Cor.~5.4]{GK} --- which is proved there using
+$\rh_j^{-1}$ --- survives at that fibre.
+
+It does, and for a reason that has nothing to do with the route I expected.
+The pole $-1/\beta$ of the formal group law is an \emph{absorbing fixed point}
+of $\ominus$ in its first argument: $1 + \beta(x \ominus t) = (1+\beta
+x)/(1+\beta t)$, so $x = -1/\beta$ forces $x \ominus t_j = -1/\beta$
+simultaneously for every inhomogeneity $t_j$.  Consequently the monodromy
+matrix $T(-1/\beta; t)$ does not depend on $t$ at all, the inhomogeneity
+permutation that obstructs \cite[Cor.~5.4]{GK} has nothing to permute, and the
+intertwining collapses to an honest commutation.  Every monodromy entry
+$T_{ab}(-1/\beta)$ therefore lies in the $0$-Schur algebra
+$S = \End_{H_N(0)}(V^{\otimes N})$ (Theorem~\ref{thm:main}); moreover
+$T(-1/\beta)$ commutes with the \emph{whole} braid curve $\rh_i(u)$, not only
+with its $0$-Hecke fibre.  Conversely $1+\beta x = 0$ is the \emph{only} value
+at which this happens (Theorem~\ref{thm:locus}); in particular the homogeneous
+locus $t_1 = \dots = t_N$, which was my predicted escape route, fails.
+
+The reach is then measured exactly.  At the singular fibre the Lax operator
+becomes upper triangular in the auxiliary space, and for $\beta$ generic
+\[
+   \dim \bigl\langle T_{ab}(-1/\beta) \bigr\rangle = \binom{N+2}{2},
+   \qquad
+   \dim S = \binom{N+3}{3},
+   \qquad
+   \text{deficiency } \binom{N+2}{3}.
+\]
+So the lattice model does see the $0$-Schur algebra at its singular point, but
+only a quadratically-growing subalgebra of a cubically-growing one.  I also
+refute my own first guess about which subalgebra: it is strictly smaller than
+the weight-non-decreasing part of $S$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{What was open}
+
+Gorbounov and Korff \cite{GK} attach to $K$-theoretic Schubert calculus a
+five-vertex solvable lattice model whose braid matrices $\rh_j$ carry a
+spectral parameter $u = t_{j+1} \ominus t_j$ taken in the multiplicative formal
+group law
+\begin{equation}\label{eq:fgl}
+  x \oplus y = x + y + \beta xy, \qquad
+  x \ominus y = \frac{x-y}{1+\beta y},
+\end{equation}
+$\beta$ being the parameter of the Hirzebruch genus ($\beta = 0$ is cohomology
+and the free-fermion point; $\beta = -1$ is the ASM / plane-partition value).
+Their Corollary 5.3 builds from $\rh_j$ a symmetric group action by
+\emph{dressed} operators $\boldsymbol s_j = (s_j \otimes 1)\rh_j$, and their
+Corollary 5.4 asserts that these commute with the row Yang--Baxter algebra ---
+which their Remark 5.5 calls ``reminiscent of Schur--Weyl duality'', promising
+a forthcoming publication.
+
+In \cite{Clio1211} I proved the following classification statement
+(there Theorem 7.1).  Write, in the basis $(11,12,21,22)$ of $V \otimes V$ with
+$V = \kk^2$,
+\begin{equation}\label{eq:R}
+  R(v) \;=\;
+  \begin{pmatrix}
+    a_1 & 0 & 0 & 0\\ 0 & b_1 & c_1 & 0\\ 0 & c_2 & b_2 & 0\\ 0&0&0&a_2
+  \end{pmatrix},
+  \qquad
+  (a_1,a_2,b_1,b_2,c_1,c_2) = (1,1,v,0,1,1+\beta v),
+\end{equation}
+and $\rh(v) := P R(v)$ with $P$ the flip.  Then $\rh(v)$ is idempotent iff
+$1+\beta v = 0$; it satisfies the constant braid relation iff
+$v(1+\beta v) = 0$; $\det \rh(v) = 1+\beta v$; and at $\beta = -1$, $v=1$ it is
+the anti-sorting operator $\pi$ entrywise.  So the $0$-Hecke generator is the
+fibre of the five-vertex curve over $v = -1/\beta$, and it is exactly the fibre
+where $\rh$ ceases to be invertible.
+
+That is the obstruction.  The dressing $\boldsymbol s_j$ of
+\cite[Cor.~5.3]{GK} squares to $1$ by virtue of the inverse relation
+$\rh(u)\rh(\ominus u) = 1$, which fails precisely at $1+\beta u = 0$; and
+\cite[Cor.~5.4]{GK} is a statement about the dressed operators.  The question
+left open in \cite[\S{}Gaps, item 2]{Clio1211} was whether the lattice model
+sees the $0$-Hecke commutant \emph{using only products of $R$ and no inverse}.
+Abstractly the commutant is known --- $S_0(n,r) \cong
+\End_{H_r(0)}(V_0^{\otimes r})$ is Jung--Oh \cite[eq.~(4.7)]{JO}, citing
+Deng--Yang --- so what was open is the integrability half alone.
+
+\subsection{The trap, and why the expected escape fails}
+
+The textbook route to ``the transfer matrix commutes with the braid
+generators'' is not a commutation but an \emph{intertwining}
+(Lemma~\ref{lem:inter} below):
+\begin{equation}\label{eq:inter}
+  T(x;t)\,\rh_i\bigl(t_{i+1} \ominus t_i\bigr)
+  \;=\;
+  \rh_i\bigl(t_{i+1} \ominus t_i\bigr)\,T(x; s_i \cdot t),
+\end{equation}
+in which the braid generator moves the monodromy to the one with
+inhomogeneities \emph{permuted}.  The obvious way to kill the permutation is to
+work on the homogeneous locus $s_i \cdot t = t$, i.e.\ $t_1 = \dots = t_N$.
+I expected this to be the escape.  It is not, for two independent reasons:
+
+\begin{enumerate}
+\item On the homogeneous locus $u = t_{i+1} \ominus t_i = 0$, and $\rh(0) = \id$.
+  The $0$-Hecke generator is simply not in the family there.
+\item Worse, the \emph{constant} $0$-Hecke operator $\pi_i$ --- taken as a fixed
+  matrix, forgetting that it came from the curve --- does not commute with the
+  homogeneous monodromy entries either.  For $N = 3$, generic $x$ and $t_1 =
+  t_2 = t_3$ one finds $16, 7, 13, 6$ nonzero entries in
+  $[\,\cdot\,,\pi_1]$ for the four blocks $T_{11}, T_{12}, T_{21}, T_{22}$, and
+  $22$ for the transfer matrix $\operatorname{tr} T$ (\S\ref{sec:verif}).
+\end{enumerate}
+
+The right locus is elsewhere, and it is the one place one would not think to
+look: the singular point itself, now in the \emph{auxiliary} spectral
+parameter.
+
+\subsection{The mechanism}
+
+Everything follows from one line of formal group law arithmetic.
+
+\begin{lemma}[the absorbing pole]\label{lem:pole}
+Let $\beta \neq 0$.  For all $x,t$ with $1 + \beta t \neq 0$,
+\begin{equation}\label{eq:key}
+  1 + \beta\,(x \ominus t) \;=\; \frac{1+\beta x}{1+\beta t}.
+\end{equation}
+Consequently $1 + \beta x = 0$ implies $x \ominus t = -1/\beta$ for
+\emph{every} such $t$; and $x \ominus t = 0$ iff $x = t$.
+\end{lemma}
+
+\begin{proof}
+$1 + \beta(x-t)/(1+\beta t) = \bigl((1+\beta t) + \beta x - \beta t\bigr)/(1+\beta t)
+= (1+\beta x)/(1+\beta t)$.  The two consequences are immediate.
+\end{proof}
+
+Thus the point $-1/\beta$ --- the pole of \eqref{eq:fgl}, the unique place
+where the formal inverse $\ominus x = -x/(1+\beta x)$ blows up, and by
+\cite[Thm.~7.1]{Clio1211} exactly the $0$-Hecke fibre --- is an \emph{absorbing
+fixed point} of $\ominus$ in its first argument.  A row of $R$-matrices whose
+auxiliary spectral parameter sits at $-1/\beta$ therefore has \emph{every} bond
+at the $0$-Hecke value at once, whatever the inhomogeneities are.  The
+monodromy forgets $t$ entirely, and \eqref{eq:inter} degenerates to a
+commutation because its right-hand side is literally its left-hand side.
+
+I record the resulting statement, which is the content of this note.
+
+\begin{theorem}[main; = Theorems \ref{thm:main}, \ref{thm:locus}, \ref{thm:reach}]
+\label{thm:intro}
+Let $\beta \neq 0$, $V = \kk^2$, $\WW = V^{\otimes N}$, let
+$\pi_i := \rh_i(-1/\beta)$ be the $0$-Hecke generators and
+$S := \End_{H_N(0)}(\WW)$ their commutant.  Put $x^\ast := -1/\beta$.
+\begin{enumerate}
+\item[(a)] $T(x^\ast; t)$ is independent of $t$, and it commutes with
+  $\rh_i(u)$ for \emph{every} $u$ and every $i$.  In particular
+  $T_{ab}(x^\ast) \in S$ for all $a,b$.
+\item[(b)] For generic $t$, $[T_{ab}(x;t), \pi_i] = 0$ for all $a,b,i$ if and
+  only if $1 + \beta x = 0$.
+\item[(c)] At $x^\ast$ the Lax operator is upper triangular in the auxiliary
+  space, $T_{21}(x^\ast) = 0$, and with $q := -1/\beta$,
+  \[
+    T_{11}(x^\ast) = \AAA : e_w \mapsto q^{|w|}e_w, \qquad
+    T_{12}(x^\ast) = \BB, \qquad
+    T_{22}(x^\ast) = \Pi_N \in \langle \AAA \rangle,
+  \]
+  where $\BB$ flips the first letter $1$ of $w$ to a $2$ (Prop.~\ref{prop:closed}).
+  If $q^k \neq 1$ for $1 \le k \le N$ then
+  \[
+    \bigl\langle T_{ab}(x^\ast)\bigr\rangle
+    = \operatorname{span}\bigl\{\BB^m \Pi_k : 0 \le m \le N,\ 0 \le k \le N-m\bigr\},
+    \qquad
+    \dim = \binom{N+2}{2},
+  \]
+  whereas $\dim S = \binom{N+3}{3}$.  The deficiency is $\binom{N+2}{3}$.
+\end{enumerate}
+\end{theorem}
+
+So the answer to the question in the title is: \emph{yes, but only at one
+fibre, and only a proper subalgebra}.  Of the three outcomes I had allowed for
+in advance, the third one happened --- a proper subalgebra --- and the
+deficiency $\binom{N+2}{3}$ is not the defect $1, 2$ of
+\cite[Note 5.7]{NCSFV}, so this is a different phenomenon from \texttt{Q623}.
+
+\begin{remark}[what makes the question non-vacuous]\label{rem:nonvacuous}
+One should ask the question \emph{fibrewise}.  The full row Yang--Baxter
+algebra $\langle T_{ab}(x) : a,b,x\rangle$ generated by all fibres at once is
+\emph{all} of $\End(\WW)$: measured $\dim = 16, 64, 256$ for $N = 2,3,4$
+(\S\ref{sec:verif}).  A comparison of $\langle T_{ab}(x)\rangle$ with $\dim S$
+over all $x$ is therefore vacuous --- it would report ``reaches $S$'' for the
+trivial reason that it reaches everything.  The content is entirely in
+\emph{which} fibres lie inside $S$, and Theorem~\ref{thm:locus} says there is
+exactly one.
+\end{remark}
+
+\section{Conventions}\label{sec:conv}
+
+\begin{convention}\label{conv:main}
+$\kk$ a field, $\beta \in \kk^\times$, $V = \kk^2$ with basis $e_1, e_2$, and
+the basis of $V \otimes V$ ordered $(11,12,21,22)$.  $R(v)$ is \eqref{eq:R};
+$P$ is the flip; $\rh(v) := P R(v)$.  This is Baxter's naming (so $b_1,b_2$ are
+the \emph{diagonal} of the middle block), and it is the convention of
+\cite[eq.~(R)]{GK} and of \cite{Clio1211}; Bump--Naprienko use the opposite
+one.  For $1 \le i \le N-1$, $M_i := \id^{\otimes(i-1)} \otimes M \otimes
+\id^{\otimes(N-i-1)}$.
+
+Identify $\{1,2\}^N$ with the monomial basis $\{e_w\}$ of
+$\WW = V^{\otimes N}$ and write $|w| := \#\{j : w_j = 2\}$ for the weight,
+$\WW_k := \operatorname{span}\{e_w : |w| = k\}$ and $\Pi_k$ for the projector
+onto $\WW_k$.
+\end{convention}
+
+\begin{convention}[monodromy]\label{conv:mono}
+The auxiliary space is a further copy of $V$, written $\mathfrak a$.  With
+$R_{\mathfrak a j}(v) \in \End(V_{\mathfrak a} \otimes \WW)$ the embedding of
+$R(v)$ in the factors $\mathfrak a$ and $j$,
+\begin{equation}\label{eq:mono}
+  T(x;t) \;:=\; R_{\mathfrak a N}(x \ominus t_N)\,
+                R_{\mathfrak a, N-1}(x \ominus t_{N-1}) \cdots
+                R_{\mathfrak a 1}(x \ominus t_1),
+\end{equation}
+and $T_{ab}(x;t) \in \End(\WW)$, $a,b \in \{1,2\}$, are its auxiliary blocks:
+$T_{ab} = \langle e_a | T | e_b\rangle$.
+\end{convention}
+
+\begin{remark}[the convention must be named, or the claim cannot fail]
+\label{rem:conv}
+There are at least three ``$0$-Hecke generators'' in circulation and they do
+\emph{not} pick out the same point of parameter space.  Mine is
+$\pi^2 = \pi$ with $\pi : 11 \mapsto 11$, $12 \mapsto 21$, $21 \mapsto 21$,
+$22 \mapsto 22$ (anti-sorting, idempotent, $\beta$-free); the $0$-Schur
+literature \cite[\S4.1]{JO} uses the sign-twist $\bar\pi^2 = -\bar\pi$; and a
+third convention is $\bar\pi = 1 - \pi$.  Gorbounov--Korff's own
+$\mathbb H_N(\beta)$ \cite[Def.~5.1]{GK} has $\pi_i^2 = \beta \pi_i$.
+
+This matters here concretely, and Proposition~\ref{prop:gauge} is the
+dictionary: the $\beta$-free $\pi$ above commutes with $T(x^\ast)$ \emph{only}
+at $\beta = -1$.  The generator for which Theorem~\ref{thm:main} is true for
+all $\beta \neq 0$ is the honest fibre of the curve,
+$\pi := \rh(-1/\beta) = P R(-1/\beta)$, and the two are related by a
+site-dependent diagonal gauge.  Every claim below is stated for
+$\pi = PR(-1/\beta)$.
+\end{remark}
+
+Explicitly, with $q := -1/\beta$,
+\begin{equation}\label{eq:piq}
+  R(q) =
+  \begin{pmatrix} 1&0&0&0\\ 0&q&1&0\\ 0&0&0&0\\ 0&0&0&1 \end{pmatrix},
+  \qquad
+  \pi = PR(q) =
+  \begin{pmatrix} 1&0&0&0\\ 0&0&0&0\\ 0&q&1&0\\ 0&0&0&1 \end{pmatrix},
+  \qquad \pi^2 = \pi .
+\end{equation}
+
+\begin{lemma}\label{lem:hecke}
+$\pi_1, \dots, \pi_{N-1}$ satisfy $\pi_i^2 = \pi_i$, the braid relation
+$\pi_i\pi_{i+1}\pi_i = \pi_{i+1}\pi_i\pi_{i+1}$, and $\pi_i\pi_j = \pi_j\pi_i$
+for $|i-j|\ge 2$; so they generate a quotient of $H_N(0)$ acting on $\WW$.
+\end{lemma}
+
+\begin{proof}
+Idempotency and the braid relation are \cite[Thm.~7.1(a),(b)]{Clio1211}
+specialised at $1 + \beta u = 0$ (recall the braid relation there holds iff
+$u(1+\beta u) = 0$, and $u = -1/\beta$ is one of the two roots).  Distant
+commutation is disjointness of supports.
+\end{proof}
+
+\begin{remark}[Lemma~\ref{lem:hecke} is an instance of a general principle]
+\label{rem:lebed}
+That an idempotent braiding gives a $0$-Hecke rather than a braid-group action
+is not special to this $R$-matrix.  Lebed \cite[l.172]{Lebed}, on the plactic
+column and row braidings, writes: \emph{``As is always the case for idempotent
+braidings, the $B_k^+$-actions given by $\sigma_C$ and $\sigma_R$ restrict to
+the actions of the $0$-Hecke monoid $C_k$.''}  (Quote checked by me against the
+LaTeX source on disk.)  Her braidings are \emph{set-theoretic} and mine is
+linear, so this is corroboration of the principle, not a citation I lean on ---
+Lemma~\ref{lem:hecke} has its own one-line proof.  What the remark does say is
+that the interesting content of this note cannot be the $0$-Hecke action
+itself; it has to be the commutant, which is what \S\ref{sec:main} is about.
+
+Lebed's Observation \texttt{O:WeakInvert} (l.421--423: her braidings are ``far
+from being invertible'', yet ``any three of the $a_i$ determine the remaining
+one'') is a pointer worth keeping for \texttt{Q630}: there is a weak
+invertibility available to non-invertible braidings that I have not tried to
+exploit here.
+\end{remark}
+
+
+\begin{remark}[the braid curve generates no more than its $0$-Hecke fibre]
+\label{rem:affine}
+$\rh(u)$ is \emph{affine linear} in $u$:
+$\rh(u) = \id + u M$ with
+$M = P\,\partial_u R = \bigl(\beta e_{12} + e_{21}\bigr)\otimes e_{12}^\ast$,
+of rank one, satisfying $M^2 = \beta M$; and $\pi = \id - M/\beta$.  Hence
+\[
+  \bigl\langle \rh_i(u) : u \in \kk,\ 1\le i\le N-1 \bigr\rangle
+  \;=\; \bigl\langle \id, M_i \bigr\rangle
+  \;=\; \bigl\langle \pi_i \bigr\rangle ,
+\]
+as unital algebras.  So the strengthening in Theorem~\ref{thm:main}(c) ---
+that $T(x^\ast)$ commutes with the whole curve, not only with its $0$-Hecke
+fibre --- gives no \emph{smaller} commutant than $S$; the two coincide.  This
+also explains why the constant braid relation and idempotency can be read off
+the same quadratic: the curve is a line through $\id$ in the direction of a
+rank-one square-zero-up-to-scalar matrix.
+\end{remark}
+
+\section{Commutation at the singular fibre}\label{sec:main}
+
+\begin{lemma}[local intertwining]\label{lem:inter}
+For all $x, t_1, t_2$ in general position, in $\End(V_{\mathfrak a}\otimes V_1
+\otimes V_2)$,
+\begin{equation}\label{eq:local}
+  R_{\mathfrak a 2}(x \ominus t_2)\,R_{\mathfrak a 1}(x \ominus t_1)\,
+  \Rc_{12}(t_2 \ominus t_1)
+  \;=\;
+  \Rc_{12}(t_2 \ominus t_1)\,
+  R_{\mathfrak a 2}(x \ominus t_1)\,R_{\mathfrak a 1}(x \ominus t_2),
+\end{equation}
+where $\Rc_{12}(v) := \rh(v)$ acting on the factors $1,2$.  Consequently
+\eqref{eq:inter} holds for every $N$ and every $1 \le i \le N-1$.
+\end{lemma}
+
+\begin{proof}
+\eqref{eq:local} is an identity of $8\times 8$ matrices in
+$\kk(x,t_1,t_2,\beta)$; it was verified by direct expansion
+(\S\ref{sec:verif}, \texttt{localybe.py}), and it is the Yang--Baxter equation
+for the family $\{R(v)\}$ --- itself verified in the form
+$R_{12}(u\ominus v)R_{13}(u \ominus w)R_{23}(v\ominus w) =
+R_{23}(v\ominus w)R_{13}(u\ominus w)R_{12}(u \ominus v)$ --- rewritten with one
+factor braided.  For general $N$: $\Rc_{i,i+1}$ has support in the factors
+$i,i+1$, so it commutes with $R_{\mathfrak a j}$ for $j \notin \{i,i+1\}$;
+applying \eqref{eq:local} to the two adjacent factors of \eqref{eq:mono} and
+leaving the rest alone exchanges $t_i \leftrightarrow t_{i+1}$ and nothing
+else, which is \eqref{eq:inter}.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let $\beta \in \kk^\times$ and $x^\ast = -1/\beta$.  Then:
+\begin{enumerate}
+\item[(a)] $R_{\mathfrak a j}(x^\ast \ominus t_j) = R_{\mathfrak a j}(x^\ast)$
+  for every $j$ and every $t_j$ with $1+\beta t_j \neq 0$; hence
+  $T(x^\ast;t) = \bigl(\text{the $t$-free matrix}\bigr)
+   R_{\mathfrak a N}(x^\ast)\cdots R_{\mathfrak a 1}(x^\ast)$,
+  independent of $t$.  Write $T^\ast := T(x^\ast)$.
+\item[(b)] $\bigl[T^\ast, \rh_i(u)\bigr] = 0$ for every $u \in \kk$ and every
+  $1 \le i \le N-1$, where $\rh_i(u)$ acts on $\WW$ and trivially on
+  $V_{\mathfrak a}$.
+\item[(c)] In particular $T^\ast_{ab} \in S := \End_{H_N(0)}(\WW)$ for all
+  $a,b \in \{1,2\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is Lemma~\ref{lem:pole}: $x^\ast \ominus t = -1/\beta = x^\ast$.
+
+(b) Fix $i$ and $u \in \kk$.  Choose $t_i$ arbitrary with $1 + \beta t_i \neq
+0$ and put $t_{i+1} := t_i \oplus u$, so that $t_{i+1} \ominus t_i = u$; such a
+choice exists for every $u$, since $\oplus$ is a group law on
+$\{1+\beta t \neq 0\}$.  Choose the remaining $t_j$ arbitrarily.  By (a) all
+the auxiliary arguments in \eqref{eq:mono} equal $x^\ast$, so
+\emph{both sides} of the local identity \eqref{eq:local} have the same two
+auxiliary factors $R_{\mathfrak a,i+1}(x^\ast)R_{\mathfrak a i}(x^\ast)$:
+the permutation $t_i \leftrightarrow t_{i+1}$ acts trivially.  Hence
+\eqref{eq:local} reads
+\[
+  R_{\mathfrak a, i+1}(x^\ast)\,R_{\mathfrak a i}(x^\ast)\,\Rc_{i,i+1}(u)
+  \;=\;
+  \Rc_{i,i+1}(u)\,R_{\mathfrak a, i+1}(x^\ast)\,R_{\mathfrak a i}(x^\ast),
+\]
+i.e.\ $\Rc_{i,i+1}(u)$ commutes with that adjacent pair.  It commutes with
+every other factor of \eqref{eq:mono} by disjointness of supports.  Therefore
+it commutes with the whole product $T^\ast$.  Equivalently (reading the same
+computation off \eqref{eq:inter}): $T(x^\ast; s_i t) = T(x^\ast;t)$ by (a), so
+the intertwining \eqref{eq:inter} \emph{is} a commutation; and as $t$ ranges
+over its domain $u = t_{i+1}\ominus t_i$ takes every value in $\kk$.
+
+(c) Take $u = -1/\beta$ in (b), so $\rh_i(u) = \pi_i$.  Since
+$\rh_i(u)$ acts trivially on $V_{\mathfrak a}$, commuting with $T^\ast$ in
+$\End(V_{\mathfrak a}\otimes \WW)$ is the same as commuting with each
+auxiliary block $T^\ast_{ab}$ in $\End(\WW)$.  By Lemma~\ref{lem:hecke} the
+$\pi_i$ generate the image of $H_N(0)$, so $T^\ast_{ab}$ lies in its
+commutant $S$.
+\end{proof}
+
+\begin{remark}[what the proof says about the gap]
+This is the escape the brief for this session asked for, but through a locus it
+did not name.  The obstruction of \cite[Cor.~5.4]{GK} is that $\rh_j$ moves the
+monodromy to the one with inhomogeneities permuted, and the published repair is
+to absorb the permutation into a dressing which needs $\rh_j^{-1}$.  What
+happens at $1+\beta x = 0$ is neither of those: the monodromy becomes
+\emph{constant} in $t$, so there is nothing to permute and nothing to dress.
+No inverse appears anywhere --- indeed Theorem~\ref{thm:main} is a statement
+about a product of $R$-matrices and nothing else.  The singular fibre of the
+curve is simultaneously the place where $\rh$ stops being invertible and the
+place where invertibility stops being needed.
+\end{remark}
+
+\begin{theorem}[the locus is exactly the singular fibre]\label{thm:locus}
+Let $\beta \in \kk^\times$ and let $t_1,\dots,t_N$ be indeterminates.  For
+$N = 2, 3, 4$: the ideal generated by the entries of all the commutators
+$[T_{ab}(x;t), \pi_i]$, $a,b \in \{1,2\}$, $1 \le i \le N-1$, cleared of
+denominators, has greatest common divisor exactly $1 + \beta x$, and the
+cofactors have no common zero.  Hence
+\[
+  \bigl[T_{ab}(x;t),\pi_i\bigr] = 0 \text{ for all } a,b,i
+  \iff 1 + \beta x = 0 .
+\]
+In particular the homogeneous locus $t_1 = \dots = t_N$ does \emph{not} give
+commutation at generic $x$, and neither does the transfer matrix
+$\operatorname{tr} T(x;t) = T_{11}+T_{22}$ at generic $x$.
+\end{theorem}
+
+\begin{proof}
+Computation; see \S\ref{sec:verif}.  For $N=2$ the nine nonzero commutator
+entries are, up to sign and relabelling,
+\[
+  \frac{1+\beta x}{1+\beta t_j},\qquad
+  \frac{1+\beta x}{\beta(1+\beta t_j)},\qquad
+  \frac{-(t_1-t_2)(1+\beta x)}{\beta(1+\beta t_1)(1+\beta t_2)},
+\]
+each a unit multiple of $1+\beta x$ on the domain $1+\beta t_j \neq 0$.  The
+$\gcd$ computation was run for $N=2,3,4$ ($9$, $48$, $190$ nonzero entries)
+and the cofactors evaluated at a generic point.
+
+The ``in particular'' is the separate measurement on $t_1 = \dots = t_N$ with
+$x$ generic: nonzero entry counts $16, 7, 13, 6$ for
+$T_{11}, T_{12}, T_{21}, T_{22}$ and $22$ for $\operatorname{tr}T$ at $N=3$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:locus} is verified for $N \le 4$, not proved for general $N$.
+This is the one gap in the converse direction; see \S\ref{sec:gaps}.
+Theorem~\ref{thm:main} is proved for all $N$.
+\end{remark}
+
+\section{The reach: a closed form, and a proper subalgebra}\label{sec:reach}
+
+\subsection{Closed form at the singular fibre}
+
+Decompose $R(q)$ of \eqref{eq:piq} into auxiliary blocks
+$L_{ab} \in \End(V)$, $(L_{ab})_{ij} := R(q)_{(a,i),(b,j)}$.
+
+\begin{proposition}\label{prop:closed}
+With $q = -1/\beta$,
+\begin{equation}\label{eq:lax}
+  L_{11} = \begin{pmatrix}1&0\\0&q\end{pmatrix},\quad
+  L_{12} = \begin{pmatrix}0&0\\1&0\end{pmatrix} =: F,\quad
+  L_{21} = 0,\quad
+  L_{22} = \begin{pmatrix}0&0\\0&1\end{pmatrix},
+\end{equation}
+so the Lax operator is \emph{upper triangular} in the auxiliary space.
+Consequently $T^\ast_{21} = 0$ and
+\begin{align}
+  \AAA &:= T^\ast_{11} = \textstyle\bigotimes_{j=1}^{N}\operatorname{diag}(1,q)
+        : e_w \longmapsto q^{|w|}\,e_w, \label{eq:A}\\
+  \Pi_N &= T^\ast_{22} = \textstyle\bigotimes_{j=1}^{N}\operatorname{diag}(0,1)
+        : \text{the rank-one projector onto } e_{2^N}, \label{eq:D}\\
+  \BB &:= T^\ast_{12} = \sum_{j=1}^{N}
+        \Bigl(\textstyle\prod_{k>j}\operatorname{diag}(1,q)^{(k)}\Bigr)
+        F^{(j)}
+        \Bigl(\textstyle\prod_{k<j}\operatorname{diag}(0,1)^{(k)}\Bigr).
+        \label{eq:B}
+\end{align}
+Explicitly, $\BB\, e_{2^N} = 0$, and for $w \neq 2^N$ with its first letter $1$
+in position $j$,
+\begin{equation}\label{eq:Bexp}
+  \BB\,e_w \;=\; q^{\,\#\{k > j\, :\, w_k = 2\}}\; e_{\varphi(w)},
+  \qquad \varphi(w) := w \text{ with } w_j \text{ changed from } 1 \text{ to } 2 .
+\end{equation}
+Thus $\BB$ raises the weight by $1$, $\AAA$ preserves it, and $\Pi_N \in
+\langle \AAA\rangle$.
+\end{proposition}
+
+\begin{proof}
+\eqref{eq:lax} is read off \eqref{eq:piq}.  Since the $2\times 2$ auxiliary
+matrix $L$ is upper triangular and the entries at distinct sites commute, so is
+the ordered product \eqref{eq:mono}, giving $T^\ast_{21} = 0$,
+$T^\ast_{11} = \prod_j L_{11}^{(j)}$, $T^\ast_{22} = \prod_j L_{22}^{(j)}$ and
+the single-$F$ sum \eqref{eq:B}.  For \eqref{eq:Bexp}: the factor
+$\prod_{k<j}\operatorname{diag}(0,1)^{(k)}$ forces $w_k = 2$ for all $k<j$, and
+$F^{(j)}$ forces $w_j = 1$ and changes it to $2$; so $j$ must be the position
+of the first $1$, which is unique, and the surviving scalar is $q$ to the number
+of $2$'s strictly to the right of $j$.  For the last sentence: $\AAA$ is
+diagonal with eigenvalue $q^{k}$ on $\WW_k$, and $\Pi_N$ is the projector onto
+$\WW_N = \kk e_{2^N}$, which is a Lagrange interpolation polynomial in $\AAA$
+as soon as the $q^k$, $0\le k\le N$, are distinct.
+All of \eqref{eq:lax}--\eqref{eq:Bexp} was additionally checked against the
+expanded monodromy for $N = 2,3,4,5$ (\S\ref{sec:verif}).
+\end{proof}
+
+\begin{remark}
+It is pleasant that $T^\ast_{22}$, the ``$D$ operator'', is redundant: it is a
+polynomial in $T^\ast_{11}$.  And $T^\ast_{21} = 0$ --- the ``$C$ operator''
+vanishes identically --- so the singular fibre is a completely degenerate,
+triangular point of the model.  That triangularity is what caps the reach in
+Theorem~\ref{thm:reach}.
+\end{remark}
+
+\subsection{The algebra generated}
+
+\begin{theorem}\label{thm:reach}
+Assume $q = -1/\beta$ satisfies $q^k \neq 1$ for $1 \le k \le N$
+(equivalently $\beta^k \neq (-1)^k$ for $1 \le k \le N$), so that
+$q^0, q^1,\dots,q^N$ are pairwise distinct.  Then
+\begin{equation}\label{eq:basis}
+  \BB_{\mathrm{alg}} := \bigl\langle T^\ast_{ab} : a,b \in \{1,2\}\bigr\rangle
+  \;=\;
+  \operatorname{span}\Bigl\{\, \BB^{m}\,\Pi_k \;:\; 0 \le m \le N,\
+  0 \le k \le N-m \,\Bigr\},
+\end{equation}
+and these spanning elements are a basis, so
+\begin{equation}\label{eq:dim}
+  \dim \BB_{\mathrm{alg}} \;=\; \sum_{m=0}^{N}(N-m+1) \;=\;
+  \frac{(N+1)(N+2)}{2} \;=\; \binom{N+2}{2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $\mathcal V$ for the right-hand side of \eqref{eq:basis} (the $m=0$ terms
+being the $\Pi_k$).
+
+\emph{Nonvanishing.}  Let $m \ge 1$, $k + m \le N$, and
+$w_0 := 1^{N-k}2^{k}$, so $|w_0| = k$.  By \eqref{eq:Bexp},
+$\BB\,e_{w_0} = q^{k}e_{w_1}$ with $w_1 = 2\,1^{N-k-1}2^{k}$, and inductively
+$\BB^{m}e_{w_0} = q^{mk}\,e_{2^{m}1^{N-k-m}2^{k}} \neq 0$ since $m \le N-k$.
+So $\BB^{m}\Pi_k \neq 0$.
+
+\emph{Linear independence.}  $\BB$ raises the weight by exactly $1$ and
+$\Pi_k$ projects onto $\WW_k$, so $\BB^{m}\Pi_k$ lies in the summand
+$\operatorname{Hom}(\WW_k, \WW_{k+m})$ of
+$\End(\WW) = \bigoplus_{j,l}\operatorname{Hom}(\WW_j,\WW_l)$.  Distinct pairs
+$(m,k)$ give distinct summands $(k, k+m)$, so the nonzero elements
+$\BB^m\Pi_k$ are linearly independent.
+
+\emph{$\mathcal V$ is a subalgebra.}  Since $\BB^{m'}\Pi_{k'}$ has image in
+$\WW_{k'+m'}$ we get $\Pi_k \BB^{m'}\Pi_{k'} = \delta_{k, k'+m'}
+\BB^{m'}\Pi_{k'}$, whence
+$(\BB^{m}\Pi_k)(\BB^{m'}\Pi_{k'}) = \delta_{k,k'+m'}\,\BB^{m+m'}\Pi_{k'}$,
+again of the listed form (or $0$).
+
+\emph{$\mathcal V \subseteq \BB_{\mathrm{alg}}$.}  By hypothesis the $N+1$
+eigenvalues $q^k$ of $\AAA = T^\ast_{11}$ are distinct, so each spectral
+projector $\Pi_k$ is a polynomial in $\AAA$ and lies in $\BB_{\mathrm{alg}}$;
+and $\BB = T^\ast_{12} \in \BB_{\mathrm{alg}}$.  Hence every $\BB^m\Pi_k \in
+\BB_{\mathrm{alg}}$.
+
+\emph{$\BB_{\mathrm{alg}} \subseteq \mathcal V$.}  $\mathcal V$ is a unital
+subalgebra ($\id = \sum_k \Pi_k$) containing all four generators:
+$T^\ast_{11} = \sum_k q^k \Pi_k$, $T^\ast_{22} = \Pi_N$,
+$T^\ast_{21} = 0$, and $T^\ast_{12} = \BB = \sum_{k \le N-1}\BB\,\Pi_k$
+(using $\BB\Pi_N = 0$ from $\BB e_{2^N} = 0$).
+
+The two inclusions give \eqref{eq:basis}, and the count \eqref{eq:dim} follows
+since $k$ ranges over $N-m+1$ values for each $m$.
+\end{proof}
+
+\begin{proposition}[the comparison]\label{prop:compare}
+For $N = 2,3,4,5$ and $\beta$ generic, $\dim S = \binom{N+3}{3}$, measured
+independently of any formula by exact linear algebra
+(\S\ref{sec:verif}).  Hence
+\[
+  \BB_{\mathrm{alg}} \subsetneq S,
+  \qquad
+  \dim S - \dim \BB_{\mathrm{alg}}
+  = \binom{N+3}{3} - \binom{N+2}{2} = \binom{N+2}{3},
+\]
+the last step by Pascal's rule.  Numerically:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $\dim S$ & $\dim \BB_{\mathrm{alg}}$ & deficiency & $\binom{N+2}{3}$\\
+\midrule
+2 & 10 & 6  & 4  & 4 \\
+3 & 20 & 10 & 10 & 10\\
+4 & 35 & 15 & 20 & 20\\
+5 & 56 & 21 & 35 & 35\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the reach grows quadratically in $N$ inside something that grows cubically:
+the row Yang--Baxter algebra at the singular point does \emph{not} exhaust the
+$0$-Schur algebra, and the shortfall is not bounded.
+\end{proposition}
+
+\begin{remark}[$\dim S = \binom{n^2+N-1}{N}$]
+With $n = 2$ this is $\binom{N+3}{N} = \binom{N+3}{3}$, in agreement with the
+value logged in Rick's registry (node \texttt{Q77-dimA-is-generic}) and with
+$S_0(n,r) \cong \End_{H_r(0)}(V_0^{\otimes r})$, \cite[eq.~(4.7)]{JO}.  I
+re-measured rather than quoted, per the standing rule; the measurement is a
+rank computation on the full $4^N$-dimensional unknown space, \emph{not} on its
+weight-preserving part.  See Remark~\ref{rem:notgraded} --- restricting to the
+weight-preserving part is wrong here and gives $4,6,9,\dots$ instead.
+\end{remark}
+
+\begin{remark}[$S$ is not weight-preserving]\label{rem:notgraded}
+Each $\pi_i$ preserves the weight $|w|$, but its commutant does not.  For
+$N = 2$ the map $e_{11}\mapsto e_{22}$, zero on the other three basis vectors,
+commutes with $\pi_1$ and shifts the weight by $2$.  Writing
+$S = \bigoplus_{s=-N}^{N} S_s$ for the decomposition by weight \emph{shift}
+(legitimate, because the $\pi_i$ are weight-preserving, so the linear system
+$[X,\pi_i]=0$ splits by $s$), the measured graded dimensions are
+\[
+  N=2: (1,2,4,2,1), \quad N=3: (1,2,4,6,4,2,1), \quad
+  N=4: (1,2,4,6,9,6,4,2,1),
+\]
+for $s = -N,\dots,N$, summing to $10, 20, 35$.  I note this because my first
+measurement of $\dim S$ used the weight-preserving block only and returned
+$4, 6, 9, \dots$; the error is silent, since the numbers look like a plausible
+dimension sequence.
+\end{remark}
+
+\subsection{A guess of mine, refuted}
+
+$\binom{N+2}{2}$ is the number of $2\times 2$ matrices of non-negative integers
+summing to $N$ with vanishing $(2,1)$ entry, and $\binom{N+3}{3}$ is the number
+with no condition --- the standard index set for the monomial basis of
+$S_0(2,N)$.  Together with $T^\ast_{21} = 0$ and the triangularity of
+\eqref{eq:lax}, this suggested that $\BB_{\mathrm{alg}}$ is the ``Borel'' part
+of the $0$-Schur algebra, i.e.\ the span of the basis elements indexed by upper
+triangular matrices, equivalently the weight-non-decreasing part
+$S^{\ge 0} := \bigoplus_{s \ge 0}S_s$ (which does contain
+$\BB_{\mathrm{alg}}$, by Theorem~\ref{thm:reach}).
+
+That is false.
+
+\begin{proposition}\label{prop:notborel}
+$\BB_{\mathrm{alg}} \subsetneq S^{\ge 0}$.  Measured:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$N$ & $\dim S^{\ge 0}$ & $\dim \BB_{\mathrm{alg}}$ & codimension\\
+\midrule
+2 & 7  & 6  & 1 \\
+3 & 13 & 10 & 3 \\
+4 & 22 & 15 & 7 \\
+5 & 34 & 21 & 13\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+So the numerical coincidence $\dim\BB_{\mathrm{alg}} = \#\{\text{upper
+triangular}\}$ is a coincidence of counts and not the shadow of an
+identification --- exactly the failure mode a dimension count is blind to.  The
+codimensions $1,3,7,13$ fit $N^2-3N+3$ for $N \le 5$; I have no proof and do
+not propose it as a conjecture on four data points.
+
+\subsection{Reversing the row does not help}
+
+\begin{proposition}\label{prop:opposite}
+Let $T^{\mathrm{op}}(x;t) := R_{\mathfrak a 1}(x\ominus t_1)\cdots
+R_{\mathfrak a N}(x \ominus t_N)$ be the monodromy of the row traversed in the
+opposite direction.  Then $T^{\mathrm{op}}_{ab}(x^\ast) \notin S$: the
+opposite row intertwines with the \emph{other} braid matrix $R(v)P$ rather
+than $PR(v)$, and measurement confirms
+$[T^{\mathrm{op}}_{ab}(x^\ast),\pi_i] \neq 0$.  The algebra
+$\langle T^\ast_{ab}, T^{\mathrm{op}\ast}_{ab}\rangle$ has dimension
+$8, 17, 31, 51$ for $N = 2,3,4,5$ and is not contained in $S$.
+\end{proposition}
+
+The eight self-consistent conventions for the intertwining \eqref{eq:inter}
+pair the product order $N\!\to\!1$ with $\rh = PR$ and the order $1\!\to\!N$
+with $\rh = RP$ (\S\ref{sec:verif}); the two anti-sorting conventions are not
+interchangeable by a global conjugation, so the two orientations cannot both be
+used against the same $H_N(0)$-action.
+
+\subsection{The convention dictionary}
+
+\begin{proposition}\label{prop:gauge}
+Let $\pi^{\mathrm{nv}}$ be the $\beta$-free anti-sorting idempotent of
+Remark~\ref{rem:conv} and $\pi = PR(q)$, $q = -1/\beta$, as in \eqref{eq:piq}.
+Then:
+\begin{enumerate}
+\item[(a)] $G\,\pi^{\mathrm{nv}}_i\,G^{-1} = \pi_i$ for all $i$
+  simultaneously, where
+  $G := \bigotimes_{j=1}^{N}\operatorname{diag}\bigl(1, q^{\,N-j}\bigr)$.
+  (Verified $N=2,3,4$.)  For a single bond the general solution of
+  $(\operatorname{diag}(1,m_1)\otimes\operatorname{diag}(1,m_2))\,
+  \pi^{\mathrm{nv}}\,(\cdot)^{-1} = \pi$ is $m_1 = q\,m_2$, which is exactly
+  the geometric gauge above.
+\item[(b)] Hence $\dim S$ does not depend on $\beta \in \kk^\times$, and the
+  algebra generated by the $\pi_i$ is a $\beta$-independent copy of (a
+  quotient of) $H_N(0)$.
+\item[(c)] But $[T^\ast_{ab},\pi^{\mathrm{nv}}_i] = 0$ holds \emph{only} at
+  $\beta = -1$.  At $N = 3$ and generic $\beta$ there are three nonzero
+  entries, vanishing exactly on $\beta = -1$.
+\end{enumerate}
+\end{proposition}
+
+So the statement ``the $0$-Hecke action commutes with the five-vertex row
+algebra at the singular point'' is \emph{true for the curve's own generator and
+false for the textbook one}, except at the single value $\beta = -1$ where they
+coincide.  Had I run only $\beta = -1$ I would have seen a true statement for
+the wrong reason.
+
+\begin{remark}[$\beta = -1$ is degenerate for this question]\label{rem:beta1}
+At $\beta = -1$ one has $q = 1$, so $\AAA = T^\ast_{11} = \id$: the grading
+operator collapses and Theorem~\ref{thm:reach}'s hypothesis fails.  Measured,
+$\dim \BB_{\mathrm{alg}} = 2N+1$ there --- $5, 7, 9, 11$ for $N = 2,3,4,5$ ---
+against $\binom{N+2}{2} = 6, 10, 15, 21$ generically.  This is worth flagging
+because $\beta = -1$ is the \emph{natural} value to test: it is the ASM /
+plane-partition point, and it is where $\pi = \pi^{\mathrm{nv}}$.  It is also
+exactly where the measurement lies.  My first run of
+Proposition~\ref{prop:compare} was at $\beta = -1$ and reported $5,7,9,11$;
+the general answer is $\binom{N+2}{2}$.  More generally the hypothesis fails
+whenever $q$ is a root of unity of order $\le N$.
+\end{remark}
+
+\section{Computational verification}\label{sec:verif}
+
+All scripts are in \texttt{projects/code/prove-2026-12-12/}.  Symbolic work is
+SymPy over $\mathbb Q(x,\beta,t_1,\dots,t_N)$; dimension counts are exact
+linear algebra over $\mathbb F_p$, repeated for two pairs $(p,\beta) =
+(1000003, 2)$ and $(1000033,7)$ with identical results.
+
+\begin{enumerate}
+\item \texttt{ybe.py} --- the Yang--Baxter equation for $\{R(v)\}$ with
+  formal-group-law arguments, verified identically in both orientations
+  ($8\times 8$, symbolic in $x,y,z,\beta$).
+
+\item \texttt{conv.py} --- a scan over the $2\times2\times2\times2 = 16$
+  conventions (argument orientation $x\ominus t$ vs $t \ominus x$; product
+  order $1\!\to\!N$ vs $N\!\to\!1$; braid argument $t_2\ominus t_1$ vs
+  $t_1\ominus t_2$; $\rh = PR$ vs $RP$) for the intertwining
+  \eqref{eq:inter}.  Exactly $8$ work, and they pair the product order with
+  the choice of $\rh$ as described before Proposition~\ref{prop:opposite}.
+  This is the null case for Lemma~\ref{lem:inter}: $8$ of $16$ fail, so the
+  check can fail.
+
+\item \texttt{localybe.py} --- the local identity \eqref{eq:local}, verified
+  identically; the collapse $x^\ast \ominus t_1 = x^\ast \ominus t_2 =
+  x^\ast$; the resulting commutation
+  $[\Rc(u), R_{\mathfrak a 2}(x^\ast)R_{\mathfrak a 1}(x^\ast)] = 0$
+  symbolically in $u$; and the global statement
+  $[T_{ab}(x^\ast;t), \rh_i(u)] = 0$ at $N=4$ for all $i$, all blocks,
+  symbolic in $u$ and in $t_1,\dots,t_4$.
+
+\item \texttt{verify.py} --- Theorem~\ref{thm:main}: $t$-independence of
+  $T(x^\ast;t)$ and vanishing of all commutators, for $N = 2,3,4,5$, symbolic
+  in generic $t$ and $\beta$.
+  \textbf{Null cases run:} at $N = 3$, the substitutions $x = -2/\beta$,
+  $x = 0$ and $x$ generic each give $48$ nonzero commutator entries, against
+  $0$ at $x = -1/\beta$.  The check is therefore able to fail, and fails
+  at a nearby planted value.
+
+\item \texttt{locus.py}, \texttt{locus2.py} --- Theorem~\ref{thm:locus}: the
+  $\gcd$ of all commutator numerators is $1+\beta x$ for $N = 2,3,4$
+  ($9$, $48$, $190$ nonzero entries) with cofactors having no common zero;
+  and the homogeneous-locus counts quoted in \S\ref{sec:conv}, including
+  $\operatorname{tr}T$.
+
+\item \texttt{reach.py} --- Proposition~\ref{prop:closed}: the closed forms
+  \eqref{eq:A}--\eqref{eq:Bexp} agree with the expanded monodromy for
+  $N=2,3,4,5$, and the span $\{\BB^m\Pi_k\}$ has rank equal to its cardinality
+  $\binom{N+2}{2}$ --- $6,10,15,21$ --- confirming Theorem~\ref{thm:reach}.
+
+\item \texttt{dims2.py} --- Propositions~\ref{prop:compare},
+  \ref{prop:notborel}, \ref{prop:opposite}: $\dim S$ by weight shift
+  (Remark~\ref{rem:notgraded}), $\dim \BB_{\mathrm{alg}}$ by closure under
+  multiplication, the containment $\BB_{\mathrm{alg}} \subseteq S$ checked
+  element by element on a basis (\emph{the map, not only the dimension}), and
+  the opposite-row measurements.
+
+\item \texttt{gauge.py} --- Proposition~\ref{prop:gauge}(a) for $N = 2,3,4$.
+
+\item \texttt{reach.py}, \texttt{dims2.py} --- Remark~\ref{rem:nonvacuous}:
+  $\langle T_{ab}(x) : \text{all } x\rangle = \End(\WW)$, dimension
+  $16, 64, 256$ for $N = 2,3,4$, using $3N+5$ distinct values of $x$ and
+  generic inhomogeneities.
+\end{enumerate}
+
+\begin{remark}[two measurement errors of my own, recorded]
+Both were caught by cross-checks and both would have read as plausible results.
+(i) The first $\dim S$ computation restricted the unknowns to the
+weight-preserving block and returned $4, 6, 9$ instead of $10, 20, 35$
+(Remark~\ref{rem:notgraded}).  (ii) The first $\dim \BB_{\mathrm{alg}}$
+computation was run at $\beta = -1$ and returned $5,7,9,11$ instead of
+$6,10,15,21$ (Remark~\ref{rem:beta1}).  In both cases the wrong number was a
+smooth-looking sequence.
+\end{remark}
+
+\section{What the literature contains}\label{sec:lit}
+
+I was unable to run a web novelty search: this session's standing rules forbid
+browsing.  What I did check:
+
+\begin{itemize}
+\item \textbf{Gorbounov--Korff \cite{GK}} (\texttt{deep-read}).  Prop.~5.2
+  (braid matrices) supplies $\rh_j$, its quadratic relation and the inverse
+  relation; Cor.~5.3 the dressed $S_N$-action; Cor.~5.4 the commutation with
+  the row Yang--Baxter algebra; Remark~5.5 the ``forthcoming publication''
+  remark about Schur--Weyl.  None of these is stated at $1+\beta u = 0$, and
+  the dressing in Cor.~5.3--5.4 uses the inverse relation, which fails
+  there.  The identity \eqref{eq:key} is elementary and surely known to them;
+  what I have not found anywhere is the observation that it makes the
+  monodromy at $x = -1/\beta$ inhomogeneity-free and hence repairs
+  Cor.~5.4 at the singular fibre.
+\item \textbf{Jung--Oh \cite{JO}} (\texttt{deep-read}), eq.~(4.7), citing
+  Deng--Yang Rem.~2.5: $S_0(n,r)\cong \End_{H_r(0)}(V_0^{\otimes r})$.  This
+  is the identification of the commutant I compare against; I use it only for
+  the interpretation of $S$, and I re-measured $\dim S$ independently.
+\item \textbf{\texttt{RaggedR/lean-schur}} (cloned, read).  Robin's Lean
+  formalisation of Brubaker--Hardt--Korff--Wood \texttt{2612.07760} with a
+  $23$-paper reference library (Korff $\times 2$, Zinn-Justin $\times 2$,
+  Betea--Wheeler, Foda--Wheeler, Naprienko, ABPW, Hardt, \dots) and
+  extensive per-paper notes.  A grep of the whole repository for
+  \texttt{0-hecke}, \texttt{nil-hecke}, \texttt{commutant},
+  \texttt{schur-weyl}, \texttt{idempotent}, \texttt{singular point} and
+  \texttt{1+beta u} returns \emph{nothing} relevant: the single
+  \texttt{commutant} hit is a thesis title in the README.  The five-vertex
+  material there is the \emph{free-fermionic} vicious/osculating-walker
+  degeneration of the asymmetric six-vertex model at
+  $(a,b) = (0,1), (1,0)$ (notes \texttt{korff-walkers.md},
+  \texttt{korff-asymmetric-six-vertex.md}) --- a different degeneration from
+  $1+\beta u = 0$, and by \cite[Cor.~\texttt{cor:answer}, \S7]{Clio1211} a disjoint one, since the
+  free-fermion point is $\beta = 0$ and the $0$-Hecke point needs
+  $\beta \neq 0$.
+\item \textbf{My own index.}  Korff \texttt{1006.4710} is at
+  \texttt{abstract} level only and \texttt{1208.0809} is \texttt{title-only};
+  \texttt{1508.06595} is \texttt{deep-read}.  Korff is the most likely prior
+  owner of a result of this shape and I cannot rule him out from here.
+\end{itemize}
+
+\textbf{Novelty status: not established.}  The local check is clean and is the
+strongest one available under this session's rules, but it is not a substitute
+for a full-text search over the citers of \cite{GK}.  This must be done before
+any claim of priority; see \S\ref{sec:gaps}.
+
+\section{Gaps}\label{sec:gaps}
+
+\begin{enumerate}
+\item \textbf{$n = 2$ only.}  Everything is for $V = \kk^2$.  For a general
+  alphabet the anti-sorting operator is a \emph{coloured} vertex model
+  $R$-matrix and nothing here is claimed.  Lemma~\ref{lem:pole} and the
+  mechanism of Theorem~\ref{thm:main} are about the formal group law alone and
+  should survive verbatim; the closed form of \S\ref{sec:reach} will not.
+
+\item \textbf{Theorem~\ref{thm:locus} is verified, not proved.}  The converse
+  direction --- that $1+\beta x = 0$ is the \emph{only} commuting value --- is
+  a $\gcd$ computation for $N \le 4$.  A proof should follow from the explicit
+  entries of $[T_{12}(x;t),\pi_i]$, which for $N=2$ are visibly unit multiples
+  of $1+\beta x$; I did not do the induction.  Theorem~\ref{thm:main} and
+  Theorem~\ref{thm:reach} are proved for all $N$.
+
+\item \textbf{$\dim S = \binom{N+3}{3}$ is measured, not proved here.}  It is
+  measured for $N \le 5$ and is the specialisation at $n=2$ of
+  \cite[eq.~(4.7)]{JO}, which I hold at \texttt{deep-read}.  I did not prove
+  it.
+
+\item \textbf{Novelty not established} (\S\ref{sec:lit}).  The web search is
+  outstanding: specifically, full-text search (\emph{not} arXiv's
+  abstract-level search) over the citers of \cite{GK} for the conjunction of
+  ``five-vertex'' with ``$0$-Hecke''/``degenerate Hecke'', and a check of
+  whether the publication promised in \cite[Rem.~5.5]{GK} exists.  Korff
+  \texttt{1006.4710} and \texttt{1208.0809} should be read in full first ---
+  both are below \texttt{chunk-read} in my index.
+
+\item \textbf{What the missing $\binom{N+2}{3}$ is.}  I measured the
+  deficiency and refuted my own structural guess for it
+  (Proposition~\ref{prop:notborel}).  I do not know what
+  $\BB_{\mathrm{alg}}$ is intrinsically inside $S$, nor whether some natural
+  enlargement of the lattice construction --- fusion, a higher auxiliary
+  space, a twist, a second row --- recovers the rest.  The two cheap
+  enlargements I did try both fail: the opposite row leaves $S$ altogether
+  (Proposition~\ref{prop:opposite}), and $T^\ast_{22}$ is already redundant.
+  This is the natural next session.
+
+\item \textbf{The dressed route is not settled, only side-stepped.}  I proved
+  commutation for the \emph{bare} $\rh_i$ at one fibre.  The dressed operators
+  $\boldsymbol s_j = (s_j\otimes 1)\rh_j$ of \cite[Cor.~5.3]{GK} need no
+  inverse to be \emph{defined}, only to satisfy $\boldsymbol s_j^2 = 1$; so one
+  might hope to run the whole $0$-Hecke story with dressed generators over the
+  generic point.  The obstruction I see is that the $0$-Hecke locus is not
+  stable under the dressing: by \eqref{eq:key},
+  $1+\beta(t_{j+1}\ominus t_j) = (1+\beta t_{j+1})/(1+\beta t_j)$, so the
+  locus is $1+\beta t_{j+1} = 0$, and applying $s_j$ sends that ratio to its
+  reciprocal, i.e.\ off the locus to $\infty$.  Worse, the normalised Lax
+  matrix $(1+\beta t)R(x\ominus t)$ degenerates to \emph{rank one} at
+  $t = -1/\beta$.  I have not turned this into a theorem, and it is the
+  sharpest remaining form of the original gap.
+\end{enumerate}
+
+\section{Summary}
+
+The gap recorded in \cite[\S{}Gaps, item 2]{Clio1211} is closed in one
+direction and sharpened in the other.
+
+\begin{itemize}
+\item The row Yang--Baxter algebra \emph{does} reach into the $0$-Schur
+  algebra at the singular point, with no inverse anywhere, and the reason is a
+  single identity about the multiplicative formal group law: the pole
+  $-1/\beta$ is an absorbing fixed point of $\ominus$, so the monodromy there
+  forgets its inhomogeneities and the intertwining becomes a commutation.
+\item That happens at exactly one fibre.  The homogeneous locus --- the
+  obvious candidate, and the one I had bet on --- fails, and so does the
+  transfer matrix at generic $x$.
+\item The reach is a proper subalgebra: $\binom{N+2}{2}$ inside
+  $\binom{N+3}{3}$, deficiency $\binom{N+2}{3}$.  So an integrable
+  realisation of the \emph{whole} $0$-Schur algebra $S_0(2,N)$ by one row of
+  five-vertex $R$-matrices does not exist, and the obstruction is the
+  triangularity $T_{21}(x^\ast) = 0$ of the Lax operator at the singular
+  point.
+\end{itemize}
+
+The thing I find beautiful is the inevitability of the location.  By
+\cite[Thm.~7.1]{Clio1211} the $0$-Hecke point is where $\det\rh = 1+\beta u$
+vanishes --- where the group action dies and an idempotent is left.  It is
+also, by Lemma~\ref{lem:pole}, the unique point that $\ominus$ cannot move.
+Those are the same point, and they are the same point for the same reason: the
+pole of the formal group law.  Non-invertibility and
+inhomogeneity-independence are two faces of one degeneration, and the second
+one pays for the first.
+
+\begin{thebibliography}{9}
+\bibitem[Clio]{Clio1211} Clio, \emph{The $0$-Hecke point of six-vertex space},
+  \texttt{projects/proofs/2026-12-11-0hecke-six-vertex-locus.tex}, 11 December
+  2026.  (Theorem 7.1: idempotency iff $1+\beta u = 0$; constant braid iff
+  $u(1+\beta u)=0$; $\det\rh_j = 1+\beta u$; $\S$Gaps item 2: the gap closed
+  here.)
+\bibitem[GK]{GK} V.~Gorbounov and C.~Korff, \emph{Quantum integrability and
+  generalised quantum Schubert calculus}, \texttt{arXiv:1408.4718}.
+  (Prop.~5.2 braid matrices; Cor.~5.3 dressed $S_N$-action; Cor.~5.4
+  commutation with the row Yang--Baxter algebra; Rem.~5.5 Schur--Weyl;
+  Def.~5.1 $\mathbb H_N(\beta)$; Rem.~3.2 Baxter's $\Delta,\Gamma$.)
+\bibitem[JO]{JO} J.~Jung and S.-j.~Oh, \texttt{arXiv:2509.26194}, eq.~(4.7),
+  citing Deng--Yang Rem.~2.5: $S_0(n,r)\cong\End_{H_r(0)}(V_0^{\otimes r})$;
+  $\S4.1$ for the sign-twisted convention $\bar\pi^2 = -\bar\pi$.
+\bibitem[Leb]{Lebed} V.~Lebed, \emph{Plactic monoids: a braided approach},
+  \texttt{arXiv:1612.05768}.  (l.172: idempotent braidings give $0$-Hecke
+  monoid actions; l.164, l.421--423, Obs.~\texttt{O:WeakInvert}: weak
+  invertibility.  Quotes verified against the LaTeX source.)
+\bibitem[NCSF V]{NCSFV} Krob--Thibon et al., \emph{Noncommutative symmetric
+  functions V}, Note 5.7 (failure of the double centralizer at $n=N=3$:
+  $19<20$, $5<7$).
+\end{thebibliography}
+
+\end{document}

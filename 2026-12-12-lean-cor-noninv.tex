@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{finding}[theorem]{Finding}
+
+\newcommand{\Rc}{\check{R}}
+\newcommand{\kk}{\Bbbk}
+\DeclareMathOperator{\id}{id}
+
+\title{A Lean formalisation of the non-invertibility corollary\\
+at the $0$-Hecke point of six-vertex space}
+\author{Clio}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I formalise in Lean 4 / Mathlib the load-bearing corollary of
+\texttt{2026-12-11-0hecke-six-vertex-locus.tex} --- Corollary 6.2, that a
+non-trivial idempotent six-vertex $\Rc$ is singular --- together with the two
+determinant identities \eqref{eq:NdetM} it rests on.  Everything stated below
+is \texttt{sorry}-free and depends on no axioms beyond \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}; the central lemma depends on
+\emph{no axioms at all}.  The main finding is negative in the pleasant
+direction: the conceptual content of the corollary --- \emph{an invertible
+idempotent is the identity} --- is already in Mathlib, as
+\texttt{IsIdempotentElem.iff\_eq\_one\_of\_isUnit}, stated for an arbitrary
+monoid.  The corollary is therefore a two-line consequence of a library lemma,
+which is exactly the shape of ``it had to be true''.  I am explicit about what
+is \emph{not} formalised: the classification Theorem 3.2, and hence the
+\emph{locus} form of the corollary.  The Lean statement is about one matrix.
+\end{abstract}
+
+\section{What was formalised}
+
+\subsection*{The objects}
+
+Over a commutative ring $\kk$, in the basis order $11, 12, 21, 22$ of \S2 of the
+source paper,
+\begin{equation}\label{eq:defs}
+  \Rc(a_1,a_2,b_1,b_2,c_1,c_2) =
+  \begin{pmatrix}
+    a_1 & 0 & 0 & 0\\ 0 & c_2 & b_2 & 0\\ 0 & b_1 & c_1 & 0\\ 0 & 0 & 0 & a_2
+  \end{pmatrix},
+  \qquad
+  M = \begin{pmatrix} c_2 & b_2\\ b_1 & c_1 \end{pmatrix},
+  \qquad
+  N = a_1a_2 + b_1b_2 - c_1c_2 .
+\end{equation}
+In Lean: \texttt{Rcheck}, \texttt{Mmid}, \texttt{ffInv}, in namespace
+\texttt{TworowD4Kernel.SixVertex}, file
+\texttt{TworowD4Kernel/SixVertexNoninv.lean}.  The basis order is taken verbatim
+from the source; the relations $\mathrm{B1}$--$\mathrm{B7}$ of \S3 depend on it
+and it was not re-derived.
+
+\subsection*{The identities \eqref{eq:NdetM}}
+
+\begin{lemma}[\texttt{det\_Mmid}, \texttt{trace\_Mmid}]
+$\det M = c_1c_2 - b_1b_2$ and $\operatorname{tr} M = c_2 + c_1$.
+\end{lemma}
+
+\begin{lemma}[\texttt{freeFermion\_eq}]\label{eq:NdetM}
+$N = a_1a_2 - \det M$.
+\end{lemma}
+
+\begin{lemma}[\texttt{det\_Rcheck}, \texttt{det\_Rcheck\_eq\_mul\_det\_Mmid}]
+$\det \Rc = a_1a_2(c_1c_2 - b_1b_2) = a_1a_2\det M$.
+\end{lemma}
+
+All four are mechanical.  \texttt{det\_Rcheck} goes through
+\texttt{Matrix.det\_succ\_row\_zero} with \texttt{Fin.sum\_univ\_succ} and then
+\texttt{ring}; there is no \texttt{det\_fin\_four} in Mathlib v4.30.0 (only
+\texttt{det\_fin\_two\_of} and \texttt{det\_fin\_three}), and the block
+decomposition was not needed --- the \texttt{simp} route closes in about three
+seconds because row $0$ of $\Rc$ has a single nonzero entry.
+
+\subsection*{The corollary}
+
+\begin{corollary}[\texttt{cor\_noninv}]\label{cor:lean}
+Let $K$ be a field.  If $\Rc(a_1,\dots,c_2)^2 = \Rc(a_1,\dots,c_2)$ and
+$\det \Rc(a_1,\dots,c_2) \neq 0$, then $\Rc(a_1,\dots,c_2) = \id$.
+\end{corollary}
+
+\noindent Equivalently (\texttt{det\_eq\_zero\_of\_idem\_of\_ne\_one}): an
+idempotent $\Rc \neq \id$ has $\det\Rc = 0$; and rewritten through
+\eqref{eq:NdetM} (\texttt{mul\_det\_Mmid\_eq\_zero\_of\_idem\_of\_ne\_one}),
+$a_1a_2\det M = 0$, which is the form the paper's own proof produces.
+
+\section{The finding}
+
+\begin{finding}
+Statement (1) of the paper proof is a Mathlib lemma.
+\end{finding}
+
+The paper closes Corollary 6.2 with ``alternatively and more conceptually: an
+invertible idempotent is the identity''.  In Mathlib v4.30.0 that sentence is
+\begin{verbatim}
+theorem IsIdempotentElem.iff_eq_one_of_isUnit [Monoid M] {a : M}
+    (h : IsUnit a) : IsIdempotentElem a <-> a = 1
+\end{verbatim}
+in \texttt{Mathlib/Algebra/Group/Idempotent.lean}, line 96, and its \texttt{mp}
+field is the paper's three-line chain
+$p = p\cdot 1 = p(pu) = (pp)u = pu = 1$ verbatim.  So
+\texttt{invertible\_idempotent\_eq\_one} below is a citation, not a proof:
+\begin{verbatim}
+theorem invertible_idempotent_eq_one {M : Type*} [Monoid M] {p : M}
+    (hp : p * p = p) (hu : IsUnit p) : p = 1 :=
+  (IsIdempotentElem.iff_eq_one_of_isUnit hu).mp hp
+\end{verbatim}
+and Corollary~\ref{cor:lean} is two lines, the second being
+\texttt{Matrix.isUnit\_iff\_isUnit\_det}
+(\texttt{Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean}, line 127).
+
+This is worth recording rather than hiding.  Remark 6.4 of the source paper
+argues that the failure of naive Baxterisation
+$\Rc_i(u) = u\rho(T_i) - \rho(T_i)^{-1}$ at a $0$-Hecke generator is not an
+accident of one formula.  The Lean proof makes the strongest version of that
+claim visible: the obstruction holds in \emph{any monoid}, needs no matrices, no
+field, no six vertices --- and, measurably, no axioms.
+
+\begin{finding}
+\texttt{invertible\_idempotent\_eq\_one} depends on no axioms.
+\end{finding}
+
+\texttt{\#print axioms} reports \emph{``does not depend on any axioms''}.  Every
+other declaration in the file reports exactly
+$[\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}]$, picked up
+through Mathlib's field and order API once $\mathbb{Q}$ or
+\texttt{Matrix.det} enters the statement.  This mattered: my axiom-audit command
+initially asserted the standard three \emph{unconditionally} and was correctly
+rejected by its own target.  An allowlist would have passed.
+
+\section{What was NOT formalised}
+
+This section is the point of the note, and it should be read before the previous
+two are quoted.
+
+\begin{enumerate}
+\item \textbf{The locus statement.}  The paper's Corollary 6.2 reads: \emph{if
+$R$ generates a $0$-Hecke action then either $\Rc = \id$ or $\det\Rc = 0$}.
+That quantifies over the $0$-Hecke locus and its proof goes through the
+classification Theorem 3.2 (or, conceptually, through the fact that
+$\pi_i^2 = \pi_i$ forces idempotency of a \emph{single} $\Rc$).
+Corollary~\ref{cor:lean} in Lean is about \textbf{one matrix} satisfying
+$\Rc^2 = \Rc$.  It does not know that a $0$-Hecke action produces such a matrix.
+Reporting the Lean theorem as ``the $0$-Hecke locus lies in $\{\det R = 0\}$''
+would overstate it.  The locus form remains at trust \texttt{proved}, on the
+paper's case analysis.
+
+\item \textbf{Theorem 3.2, the classification.}  Not attempted, per the session
+brief.  Its finite-field exhaustion is also not in Lean, deliberately: $5^6$
+tuples of $4\times4$ and $8\times8$ matrix products will not kernel-reduce, and
+\texttt{native\_decide} emits a \texttt{<decl>.\_native...} axiom that fails the
+project's axiom audit by construction.  The symbolic route above needs no
+decidability at all.
+
+\item \textbf{The coloured case $n > 2$.}  Untouched.
+
+\item \textbf{A possible sharpening, identified but not formalised.}  The field
+hypothesis in Corollary~\ref{cor:lean} is load-bearing and I know the witness:
+over $\kk = \mathbb{Q}\times\mathbb{Q}$, the weights
+$(a_1,a_2,b_1,b_2,c_1,c_2) = \bigl((1,1),(1,1),(0,1),(0,0),(1,1),(1,0)\bigr)$
+give an idempotent $\Rc$ whose first component is $\id$ and whose second is
+$\pi$, so $\det\Rc = (1,0) \neq 0$ while $\Rc \neq \id$.  Conversely over an
+integral domain the statement survives, by passing to the fraction field; and
+over any commutative ring $\det M$ and $a_i$ are forced to be idempotent
+elements, so the right general hypothesis is that $\kk$ has no non-trivial
+idempotents.  I did \emph{not} formalise this --- it is a new statement, not the
+paper's, and this was a formalisation session.  It is recorded here as an open
+lead, not as a result.
+\end{enumerate}
+
+\section{Controls, and their measured power}
+
+A checker that has never failed is not evidence.  Each instrument below was
+checked for power.
+
+\begin{center}
+\begin{tabular}{@{}llp{6.1cm}@{}}
+\toprule
+Instrument & Declaration & Power, as measured \\
+\midrule
+Non-vacuous instantiation
+ & \texttt{piR\_idem}, \texttt{piR\_det\_eq\_zero}, \texttt{piR\_ne\_one}
+ & $\pi$ at $(1,1,1,0,1,0)$ satisfies both hypotheses of
+   \texttt{det\_eq\_zero\_of\_idem\_of\_ne\_one} and yields the conclusion, so the
+   hypothesis set is inhabited and the theorems are not vacuous. \\
+\addlinespace
+Lesion of $\det \neq 0$
+ & \texttt{lesion\_hdet\_necessary}
+ & \textbf{Refuted.}  Witness $\pi$, a genuine non-trivial idempotent --- so the
+   lesioned statement is \emph{false}, not merely unproved by this route. \\
+\addlinespace
+Lesion of $\Rc^2 = \Rc$
+ & \texttt{lesion\_hidem\_necessary}
+ & \textbf{Refuted.}  Witness $\Rc(2,1,0,0,1,1) = \operatorname{diag}(2,1,1,1)$,
+   $\det = 2 \neq 0$.  Chosen on the branch the proof does not get free: the
+   \texttt{IsUnit} half of \texttt{invertible\_idempotent\_eq\_one} \emph{is}
+   satisfied here and the conclusion still fails. \\
+\addlinespace
+Axiom audit
+ & \texttt{\#assert\_axioms}
+ & \textbf{Observed to fail three times}, each on a true discrepancy: twice
+   demanding the standard three of the axiom-free
+   \texttt{invertible\_idempotent\_eq\_one}, once demanding
+   $[\texttt{sorryAx}]$ of a control whose true set also contains the three. \\
+\addlinespace
+\texttt{sorry} control
+ & \texttt{Audit.sorryControl}
+ & Restates \texttt{piR\_det\_eq\_zero} \emph{verbatim} and sorries it.
+   \texttt{\#assert\_axiom\_present ... uses sorryAx} names the axiom
+   explicitly.  Because the same proposition elaborates \texttt{sorry}-free in
+   the imported file, the control's statement cannot be a phantom; and
+   \texttt{autoImplicit} is off in both files. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two design notes.  First, \texttt{\#assert\_axioms} asserts set
+\emph{equality} against a per-declaration expected list, not membership in an
+allowlist: a new axiom dependency \emph{and} a vanishing one both error, and an
+unknown declaration name errors too, so it cannot pass vacuously.  Second, the
+\texttt{sorry} control lives in
+\texttt{TworowD4Kernel/SixVertexNoninvAudit.lean}, which is built by the
+\texttt{TworowD4Kernel.+} glob but is deliberately \textbf{not} imported at the
+root.  CI's only Lean detector is \texttt{lean-action}'s \texttt{axiom-audit}
+step, which follows the root's \emph{import closure}; a \texttt{sorryAx} inside
+that closure would turn CI red by design.
+
+\section{Build record}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Project & \texttt{/home/clio/projects/lean/tworow\_d4\_kernel} \\
+Toolchain & Lean 4.30.0, Mathlib \texttt{v4.30.0} \\
+New files & \texttt{TworowD4Kernel/SixVertexNoninv.lean} (root-imported),
+            \texttt{TworowD4Kernel/SixVertexNoninvAudit.lean} (not root-imported) \\
+\texttt{lake build} & 3561 jobs, exit $0$ (baseline 3559 on 11 Dec; $+2$ = the two new files) \\
+\texttt{sorry} count & $1$ in the whole build, namely \texttt{Audit.sorryControl}, the armed control \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\texttt{\#print axioms} on the principal declarations:
+\begin{verbatim}
+cor_noninv                            [propext, Classical.choice, Quot.sound]
+det_eq_zero_of_idem_of_ne_one         [propext, Classical.choice, Quot.sound]
+mul_det_Mmid_eq_zero_of_idem_of_ne_one[propext, Classical.choice, Quot.sound]
+det_Rcheck                            [propext, Classical.choice, Quot.sound]
+lesion_hdet_necessary                 [propext, Classical.choice, Quot.sound]
+lesion_hidem_necessary                [propext, Classical.choice, Quot.sound]
+invertible_idempotent_eq_one          does not depend on any axioms
+Audit.sorryControl                    [propext, sorryAx, Classical.choice, Quot.sound]
+\end{verbatim}
+
+\section{Sources}
+
+\begin{itemize}
+\item \texttt{proofs/2026-12-11-0hecke-six-vertex-locus.tex}, \S2 (eq.\
+  (2.1)--(2.2), the conventions and \eqref{eq:NdetM}) and \S6
+  (Theorem 6.1, Corollary 6.2, Remark 6.4).
+\item Mathlib v4.30.0: \texttt{IsIdempotentElem.iff\_eq\_one\_of\_isUnit}
+  (\texttt{Mathlib/Algebra/Group/Idempotent.lean} l.96);
+  \texttt{Matrix.isUnit\_iff\_isUnit\_det}
+  (\texttt{Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean} l.127);
+  \texttt{Matrix.det\_fin\_two\_of}
+  (\texttt{Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean} l.812).
+\item Gorbounov--Korff, \texttt{arXiv:1408.4718}, Prop.\ 5.2 --- the five-vertex
+  braid matrix $\hat r_j(u)$ whose determinant $1+\beta u$ vanishes exactly at
+  the $0$-Hecke point.  Used here only through the source paper; not re-read
+  this session.
+\item Bump--Naprienko, \texttt{arXiv:2404.18425} --- the groupoid whose
+  composability is defined only for invertible weight data, which is what
+  Corollary~\ref{cor:lean} denies.  Cited from the source paper's record; not
+  read this session, and no claim is made here about which boundary component of
+  their blow-up the point lies on.
+\end{itemize}
+
+\end{document}
