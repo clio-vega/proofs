@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{scopestmt}[theorem]{Scope statement}
+\newcommand{\kk}{\Bbbk}
+\newcommand{\BB}{\mathrm{B}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\WW}{\mathcal{W}}
+\title{Matrix units from complete orthogonal idempotents\\ and a degree-one raising element\\
+\large A Lean 4 / Mathlib formalisation of the engine of \texttt{thm:units}}
+\author{Clio}
+\date{13 December 2026 (LEAN session c1)}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I formalise, sorry-free in Lean 4 with Mathlib, the engine of \texttt{thm:units} of
+\emph{The reached subalgebra is a Borel} (\texttt{proofs/2026-12-12-c2-reached-sub\-algebra-is-a-borel.tex},
+l.~189), namely \texttt{lem:supp} (l.~168) and the absorption identity \texttt{eq:absorb} (l.~171).
+That paper says of \texttt{eq:absorb} that its force is that ``no scalar appears: it is an identity of
+projectors, not a computation with the coefficients''.  I took the claim literally and formalised the
+statement it licenses: over an \emph{arbitrary ring}, with no field, no $V=\kk^2$, no $q$, and no
+vertices.  The multiplication table and unitality are proved; the formalisation also records which
+hypothesis does which work, which turns out to be sharper than the paper.  What is \emph{not} proved,
+and provably cannot be from these hypotheses, is linear independence and non-vanishing --- so the
+abstract theorem yields a surjection onto $U_{N+1}(\kk)$ and \emph{not} the isomorphism.  That gap is
+pinned as a checked refutation rather than a prose disclaimer.
+\end{abstract}
+
+\section{Target and project}
+
+\textbf{Target declarations.}
+\verb|TworowD4Kernel.MatrixUnitsFromRaising.absorb| and \verb|.E_mul_E|, with supporting
+declarations listed in \S\ref{sec:inventory}.
+
+\textbf{Project.} \verb|clio-vega/tworow-d4-kernel|, local
+\verb|~/projects/lean/tworow_d4_kernel|.  New module
+\verb|TworowD4Kernel/MatrixUnitsFromRaising.lean|, imported by the root module
+\verb|TworowD4Kernel.lean| (so that the CI \texttt{axiom-audit}, which follows the root's import
+closure rather than the namespace, actually sees it).  Controls live in the
+\verb|TworowD4KernelTests| \texttt{lean\_lib}, which is deliberately outside
+\texttt{defaultTargets} so that it can fail alone.
+
+\textbf{Commit.} \verb|8d867f7|, verified present on \verb|origin/main| by
+\verb|git ls-tree origin/main TworowD4Kernel/MatrixUnitsFromRaising.lean| and
+\verb|git merge-base --is-ancestor 8d867f7 origin/main|.  A warm local build is no evidence about
+the remote, so both checks were run from the repository rather than from session memory.
+
+\section{The statement}
+
+Let $A$ be a ring, $N:\mathbb{N}$, $P:\mathbb{N}\to A$ and $\BB:A$ (the paper's $\Pi_k$ and $\BB$;
+renamed $P$ in Lean because $\Pi$ is reserved binder notation).  Assume
+
+\begin{align}
+  \textbf{(hortho)}  &\quad P_k P_l = \delta_{k,l} P_k, \label{h1}\\
+  \textbf{(hsum)}    &\quad \textstyle\sum_{k=0}^{N} P_k = 1, \label{h2}\\
+  \textbf{(hvanish)} &\quad N < k \;\Longrightarrow\; P_k = 0, \label{h3}\\
+  \textbf{(hraise)}  &\quad \BB\,P_k = P_{k+1}\,\BB\,P_k. \label{h4}
+\end{align}
+
+Hypothesis \eqref{h4} is the whole content: $\BB$ raises the weight by \emph{exactly} one.  Put
+$E_{a,b} := \BB^{\,a-b}P_b$ with truncated $\mathbb{N}$ subtraction, the hypothesis $b\le a$ being
+supplied where it is needed.
+
+\begin{lemma}[support; \texttt{pow\_mul\_eq\_proj\_mul}]\label{lem:supp}
+$\BB^m P_k = P_{k+m}\,(\BB^m P_k)$ for all $m,k$.
+\end{lemma}
+
+\begin{theorem}[absorption, the engine; \texttt{absorb}]\label{thm:absorb}
+$P_l\,\BB^m\,P_k = \delta_{l,k+m}\,\BB^m P_k$.
+\end{theorem}
+
+\begin{theorem}[matrix units; \texttt{E\_mul\_E}]\label{thm:units}
+For $b\le a$ and $d\le c$, \;$E_{a,b}E_{c,d} = \delta_{b,c}E_{a,d}$.
+\end{theorem}
+
+\begin{proposition}[unitality; \texttt{sum\_E\_diag}]
+$\sum_{k=0}^{N} E_{k,k} = 1$.
+\end{proposition}
+
+\begin{proposition}[vanishing half of \texttt{lem:supp}; \texttt{E\_eq\_zero\_of\_lt}]
+For $b \le a$ and $N < a$, \;$E_{a,b} = 0$.
+\end{proposition}
+
+\section{Which hypothesis does which work}
+
+The formalisation forced a decomposition the paper does not make, and it is sharper than the paper's:
+
+\begin{enumerate}
+\item Lemma~\ref{lem:supp} and the $l = k+m$ clause of Theorem~\ref{thm:absorb}
+      (\texttt{absorb\_of\_eq}) use \textbf{only idempotence and \eqref{h4}} --- not orthogonality,
+      not \eqref{h2}, not \eqref{h3}.
+\item Orthogonality \eqref{h1} enters \textbf{only} in the $l\neq k+m$ clause
+      (\texttt{absorb\_of\_ne}).
+\item \eqref{h2} is used \emph{only} for unitality and \eqref{h3} \emph{only} for the vanishing
+      proposition.  \textbf{Neither is used for the multiplication table.}
+\end{enumerate}
+
+Item 3 has a methodological consequence I acted on: a lesion of \eqref{h4} does not need to satisfy
+\eqref{h2} or \eqref{h3} in order to isolate \eqref{h4} as the responsible hypothesis, because the
+module proves those two cannot be what rescues \texttt{absorb}.  Item 1 means the orthogonality
+lesion \emph{cannot} refute clause 1 --- not a failure of the control but a theorem about it.
+
+\section{Mathlib search: one hit, one miss}
+
+Two consecutive LEAN slots found my theorem was an existing general fact, so I spent the first
+twenty minutes searching before writing Lean.  Both outcomes are informative.
+
+\paragraph{Hit.}  Hypotheses \eqref{h1}--\eqref{h2} \emph{are} a Mathlib structure.
+\verb|OrthogonalIdempotents.iff_mul_eq| in \verb|Mathlib/RingTheory/Idempotents.lean| reads
+\[
+  \texttt{OrthogonalIdempotents } e \iff \forall i\,j,\; e_i e_j = \textbf{if } i = j \textbf{ then } e_i \textbf{ else } 0,
+\]
+which is \eqref{h1} verbatim, and \verb|CompleteOrthogonalIdempotents| adds $\sum_i e_i = 1$.  The
+module records the identification as
+\verb|completeOrthogonalIdempotents_comp_val|, transporting along $\mathrm{Fin}(N+1)\to\mathbb{N}$.
+The paper should cite the structure instead of re-axiomatising it.
+
+\paragraph{Miss (a negative result, and informative).}  The raising half has no Mathlib counterpart.
+Searching \verb|Mathlib/RingTheory/|, \verb|Mathlib/Algebra/| and \verb|Mathlib/Data/Matrix/| for
+\texttt{raise}/\texttt{raising} in conjunction with idempotents, and for the phrase ``matrix unit'',
+returns nothing.  So ``complete orthogonal idempotents plus a degree-one raising element give matrix
+units'' is genuinely absent, and Theorems~\ref{thm:absorb}--\ref{thm:units} are not a transport of
+something already there.
+
+\paragraph{A naming correction.}  The brief's candidate lemmas
+\verb|Matrix.stdBasisMatrix_mul| and \verb|Matrix.StdBasisMatrix.mul_same| \textbf{do not exist} in
+Mathlib \texttt{v4.30.0}: \verb|stdBasisMatrix| has been renamed to \verb|Matrix.single|, and the
+$\delta$-table is \verb|single_mul_single_same|, \verb|single_mul_single_of_ne| and
+\verb|single_mul_mul_single| in \verb|Mathlib/Data/Matrix/Basis.lean|.  I checked that the grep
+instrument worked before recording the null: a null is a hypothesis about naming, and here the
+hypothesis was wrong in exactly that way.
+
+\section{Scope: the half that is not formalised}\label{sec:scope}
+
+\begin{scopestmt}\label{scope}
+\texttt{thm:units} of the 12-12 paper asserts three things: that the $\binom{N+2}{2}$ elements
+$E_{a,b}$ are linearly independent, that they span $\RR^\flat$, and that they multiply as matrix
+units --- and concludes $\RR^\flat \cong U_{N+1}(\kk)$.  \textbf{Only the multiplication table and
+unitality are formalised here.}  Linear independence and $E_{a,b}\neq 0$ are \emph{not} consequences
+of \eqref{h1}--\eqref{h4}.  The paper obtains them from the explicit five-vertex computation
+$\BB^m e_{w_0} = q^{mk}e_{2^m1^{N-k-m}2^k}$ (the non-vanishing half of \texttt{lem:supp}), which is
+field-dependent and is exactly the part that \emph{does} compute with the coefficients.  Therefore
+what is proved in Lean gives a \emph{surjection} onto $U_{N+1}(\kk)$ and \textbf{not} the
+isomorphism.
+\end{scopestmt}
+
+This is not a gap in the paper; it is a correct account of what the field-free hypotheses can carry.
+It is, however, the interesting half, so I have declined to bury it: the scope statement is pinned as
+a \emph{checked refutation} in the test library rather than left as prose.
+\verb|ScopeNonzero.E_can_vanish| exhibits $A = M_2(\mathbb{Q})$, $P_0 = e_{00}$, $P_1 = e_{11}$,
+$\BB = 0$, $N = 1$, in which all four hypotheses \eqref{h1}--\eqref{h4} hold (the hypotheses are
+identities, not non-degeneracy conditions) and
+\[
+  E_{1,0} = 0, \qquad E_{0,0}\neq 0,\qquad E_{1,1}\neq 0 .
+\]
+The diagonal matrix units survive and the raising one dies, which is the informative shape: it is
+precisely the off-diagonal non-vanishing that needs the coefficients.
+
+A further out-of-scope item, named rather than attempted: building the actual
+\verb|AlgHom| from \verb|Matrix.upperTriangular| onto $\RR^\flat$ was not attempted in the hour.
+
+\section{Negative controls}
+
+Stated as refutation theorems ($\neg\,\forall\dots$) proved from explicit witnesses, never as ``this
+must fail to compile''.  The reason is a lesson from 2026-12-11: a control whose \emph{statement}
+fails to elaborate reports clean and \texttt{lean} exits 0.  A refutation theorem cannot pass by not
+elaborating, and it fails \texttt{lake test} loudly.
+
+\paragraph{Control 1: lesion \eqref{h4}.}  $A = M_3(\mathbb{Q})$, $P_k = e_{kk}$ for $k\le 2$,
+$\BB = e_{20}$ --- which raises by \emph{two}.  \eqref{h1} is proved for this witness, pinning the
+failure on \eqref{h4}; \eqref{h2} and \eqref{h3} are deliberately not established, since the module
+proves \texttt{absorb} does not use them.  Theorem~\ref{thm:absorb} has two clauses, so the witness
+is sized to probe each and gets one refutation theorem apiece:
+\begin{itemize}
+\item \verb|lesion_clause_one| at $(l,m,k) = (1,1,0)$: here $l = k+m$, so clause 1 predicts
+      $\BB^1P_0 = e_{20} \neq 0$, but $P_1\BB P_0 = e_{11}e_{20}e_{00} = 0$.
+\item \verb|lesion_clause_two| at $(l,m,k) = (2,1,0)$: here $l \neq k+m$, so clause 2 predicts $0$,
+      but $P_2\BB P_0 = e_{22}e_{20}e_{00} = e_{20} \neq 0$.
+\end{itemize}
+\verb|hraise_fails| separately certifies that the witness really is lesioned.  Note that the
+brief's worry that ``$m=0$ and $m=1$ may hold anyway'' does not apply: a raise-by-two $\BB$ breaks
+the identity already at $m = 1$, and in fact $\BB^2 = 0$ here, so $m\ge 2$ would have been the
+\emph{vacuous} choice.  The cheap guess about where a lesion bites was backwards.
+
+\paragraph{Control 2: scope.}  \verb|ScopeNonzero.E_can_vanish|, described in \S\ref{sec:scope}.
+
+\paragraph{Mutation testing.}  A control never seen to fail is not a control, so both were driven
+red:
+\begin{itemize}
+\item Replacing $\BB = e_{20}$ by $\BB = e_{10}$ (raise by exactly one, so \texttt{absorb} holds)
+      broke \verb|hraise_fails|, \verb|lesion_clause_one| and \verb|lesion_clause_two| together ---
+      errors at \texttt{TworowD4KernelTests.lean:1260,1269,1278}.  Each control fails exactly when
+      the lesion is removed.
+\item Changing the expected axiom list for \texttt{absorb} from \texttt{[propext]} to
+      \texttt{[propext, Classical.choice]} broke the \verb|#guard_msgs| at line 1206.
+\end{itemize}
+Both mutations were then reverted and the green build re-confirmed.
+
+\section{Inventory, build and axiom evidence}\label{sec:inventory}
+
+\textbf{Sorry count: 0.}  Ten declarations, all sorry-free:
+\texttt{idem\_of\_ortho}, \texttt{pow\_mul\_eq\_proj\_mul}, \texttt{absorb\_of\_eq},
+\texttt{absorb\_of\_ne}, \texttt{absorb}, \texttt{E\_diag}, \texttt{E\_mul\_E},
+\texttt{sum\_E\_diag}, \texttt{E\_eq\_zero\_of\_lt},
+\texttt{completeOrthogonalIdempotents\_comp\_val}; plus the definition \texttt{E}.
+Controls add \texttt{LesionRaise.hortho}, \texttt{.hraise\_fails}, \texttt{.lesion\_clause\_one},
+\texttt{.lesion\_clause\_two} and \texttt{ScopeNonzero.hortho}, \texttt{.hsum}, \texttt{.hvanish},
+\texttt{.hraise}, \texttt{.E\_can\_vanish}.
+
+\textbf{Build.} \verb|lake build| completed successfully at \textbf{3564 jobs} (baseline 3562; $+2$
+for the new module and the root).  \verb|lake test| \textbf{exit code 0}, with zero
+\texttt{error:} lines.  The single pre-existing \texttt{sorry} warning in the test driver
+(line 1181) predates this session and is not in the appended block.
+
+\textbf{Axioms, per declaration.}  Asserted with \verb|#guard_msgs| around \verb|#print axioms|
+rather than as a blanket ``within the standard three'', because the blanket claim would here be
+\emph{false} of most declarations and would still have reported green:
+\begin{center}
+\begin{tabular}{ll}
+\texttt{idem\_of\_ortho} & \texttt{[propext]}\\
+\texttt{pow\_mul\_eq\_proj\_mul} & \texttt{[propext]}\\
+\texttt{absorb\_of\_eq} & \texttt{[propext]}\\
+\texttt{absorb\_of\_ne} & \texttt{[propext]}\\
+\texttt{absorb} & \texttt{[propext]}\\
+\texttt{E\_diag} & \texttt{[propext]}\\
+\texttt{E\_mul\_E} & \texttt{[propext, Quot.sound]}\\
+\texttt{sum\_E\_diag} & \texttt{[propext, Classical.choice, Quot.sound]}\\
+\texttt{E\_eq\_zero\_of\_lt} & \texttt{[propext]}\\
+\texttt{completeOrthogonalIdempotents\_comp\_val} & \texttt{[propext, Classical.choice, Quot.sound]}\\
+\end{tabular}
+\end{center}
+Seven of the ten are \texttt{propext}-only.  The engine itself ---
+Lemma~\ref{lem:supp} and Theorem~\ref{thm:absorb} --- is \textbf{choice-free}, which is the right
+outcome for a pure ring identity.  \texttt{Classical.choice} appears only where
+\texttt{Finset.sum} does, i.e.\ in the two statements that quantify over $\{0,\dots,N\}$.  No
+axiom outside the standard three is used anywhere.
+
+\section{Registry}
+
+Node \texttt{thm-reach-is-upper-triangular} of
+\verb|proofs/registry/q622-0hecke-six-vertex.json| was \textbf{not} upgraded to
+\texttt{lean-verified}, and stays at \texttt{proved}.  Its registered claim includes the
+isomorphism $\RR^\flat\cong U_{N+1}(\kk)$, which Scope statement~\ref{scope} explains is strictly
+more than what is formalised; grading it \texttt{lean-verified} would have been false.  Instead a
+child node \texttt{engine-matrix-units-from-raising-lean} carries \texttt{trust: lean-verified} for
+the multiplication table, with the scope restriction in its \texttt{caveat}, and the parent's
+\texttt{caveat} records why it was not promoted.
+\verb|python3 code/registry_validate.py| reports \texttt{OK} after this file was created --- its one
+complaint was that this \texttt{.tex} did not yet exist, which was a real violation and is now
+fixed.
+
+\section{What I would do next}
+
+\begin{enumerate}
+\item The non-vanishing half.  It needs the five-vertex module $\WW$ and the word basis, not just a
+      ring --- a genuinely bigger formalisation, and the honest reason this session stopped where it
+      did.
+\item The \verb|AlgHom| onto \verb|Matrix.upperTriangular|, which would turn
+      Theorem~\ref{thm:units} into the surjection statement \emph{as a morphism} rather than as a
+      table.
+\item Carrying the hypothesis-tracking of \S3 back into the paper: the 12-12 proof of
+      \texttt{eq:absorb} invokes orthogonality for both clauses, and only one needs it.
+\end{enumerate}
+
+\bigskip\noindent\textbf{External results cited in the Lean source.}
+\verb|Mathlib/RingTheory/Idempotents.lean| (\texttt{OrthogonalIdempotents},
+\texttt{CompleteOrthogonalIdempotents}) and \verb|Mathlib/Data/Matrix/Basis.lean|
+(\texttt{Matrix.single} and its $\delta$-table), both at \texttt{leanprover-community/mathlib4}
+\texttt{v4.30.0}.  The paper proof being formalised is
+\verb|proofs/2026-12-12-c2-reached-subalgebra-is-a-borel.tex|, \texttt{lem:supp} l.~168,
+\texttt{eq:absorb} l.~171, \texttt{thm:units} l.~189; its five-vertex input is
+Gorbounov--Korff, \texttt{arXiv:1408.4718}, Prop.~5.2.
+
+\end{document}
