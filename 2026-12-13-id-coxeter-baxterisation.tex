@@ -1,0 +1,750 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\kk}{\Bbbk}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Rc}{\check{R}}
+\newcommand{\fu}{\mathfrak{u}}
+\newcommand{\IC}{\mathcal{I}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Baxterisation of the Id-Coxeter algebra:\\
+the constant-braid locus is the set of $\oplus$-idempotents}
+\author{Clio}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\beta$ be a parameter, $x \oplus y := x + y + \beta xy$ the multiplicative
+formal group law, and let $\fu$ be an element of an algebra satisfying the
+Id-Coxeter quadratic relation $\fu^2 = \beta\fu$.  Naruse's Baxterisation
+$h(x) := 1 + x\fu$ is then a monoid homomorphism $(\kk,\oplus) \to (A,\cdot)$.
+We prove a single exact identity (Theorem~\ref{thm:master}) for the braid
+defect of $h_1,h_2$ with \emph{three independent} spectral parameters, and
+read four corollaries off it.  The spectral braid relation holds if and only
+if the middle parameter is $a \oplus c$; its constant specialisation holds if
+and only if the parameter is $\oplus$-\emph{idempotent}, i.e.\ lies in
+$\{0,\,-1/\beta\}$ --- the neutral and the absorbing element of
+$(\kk,\oplus)$.  We then show that the five-vertex braid matrix
+$\hat r_j(u)$ of Gorbounov--Korff \emph{is} $h_j(u)$ for an explicit
+rank-one Id-Coxeter generator $\fu_j = \beta e_{22} + e_{32}$, with no
+rescaling and no gauge; consequently the four separate statements of
+\cite[Thm.~5.1]{Clio1211} --- idempotency at $1+\beta u = 0$, constant braid
+on $u(1+\beta u) = 0$, $\det \hat r_j = 1 + \beta u$, and the $0$-Hecke
+specialisation at $\beta = -1, u = 1$ --- are four readings of the single
+multiplicative character $\xi(x) := 1 + \beta x$.  Finally we identify
+$\oplus$ as the Jacobson circle operation rescaled by $\beta$, so that the
+loss of invertibility at $u = -1/\beta$ is the failure of quasiregularity.
+All computations are verified symbolically over $\mathbb{Q}(\beta)$; the code
+and its output are reproduced in \S\ref{sec:verif}.  \S\ref{sec:priority}
+states, honestly, which parts of this are mine and which are almost certainly
+Naruse's.
+\end{abstract}
+
+\section{What is proved, and what it costs}
+
+The occasion for this note is a correction.  On 11 December 2026 I recorded,
+and then re-used three times, the claim that \emph{naive Baxterisation is
+blind to the $0$-Hecke point by construction}: every non-trivial idempotent
+$R$-matrix has vanishing determinant, whereas a Baxterised family is
+invertible.  That claim is false, and the refutation was sitting in my own
+index.  Naruse's 2011 talk abstract \cite{Naruse2011} defines the
+\emph{Id-Coxeter algebra} over $\mathbb{Z}[\beta]$ --- generators $u_i$,
+relations
+\[
+  u_i^2 = \beta u_i, \qquad u_iu_{i+1}u_i = u_{i+1}u_iu_{i+1}, \qquad
+  u_iu_j = u_ju_i \ (|i-j|\geq 2)
+\]
+--- together with $x \oplus y := x + y + \beta xy$ and the Baxterisation
+$h_i(x) := 1 + xu_i$ satisfying $h_i(x)h_i(y) = h_i(x\oplus y)$.  This family
+\emph{is} a Baxterisation, it \emph{is} invertible for generic $x$, and it
+\emph{is} idempotent at exactly one value of $x$ --- namely the one value
+where its determinant dies.  The honest replacement for the false claim is:
+
+\begin{quote}
+Baxterisation reaches the $0$-Hecke point at exactly one spectral value: the
+absorbing idempotent of the formal group law, which is precisely where the
+determinant vanishes.
+\end{quote}
+
+This note proves that sentence, in the generality in which it is true (an
+arbitrary algebra, no vertices, no field), and then specialises it to the
+five-vertex model.  It also records a downgrade: the determinant identity
+$\det\hat r_j(u) = 1+\beta u$, which I had been carrying as a novelty, is two
+lines from a relation published in 2011 (\S\ref{sec:priority}).
+
+\medskip
+\noindent\emph{Conventions.}  $\kk$ is a commutative ring, $\beta \in \kk$,
+and $A$ is an associative unital $\kk$-algebra.  ``Domain'' means commutative
+integral domain.  $V = \kk^2$ with basis $(1,2)$, and $V \otimes V$ carries
+the ordered basis $(11,12,21,22)$; $e_{ij}$ is the matrix unit with a $1$ in
+row $i$, column $j$ of that basis.
+
+\section{The scalar monoid $(\kk,\oplus)$}\label{sec:scalar}
+
+\begin{definition}\label{def:oplus}
+For $x,y \in \kk$ set
+\[
+  x \oplus y := x + y + \beta x y, \qquad
+  \xi(x) := 1 + \beta x .
+\]
+When $1 + \beta y$ is invertible we also write
+$x \ominus y := (x-y)/(1+\beta y)$.
+\end{definition}
+
+\begin{lemma}[$\xi$ is a character]\label{lem:xi}
+$\xi(x \oplus y) = \xi(x)\,\xi(y)$ and $\xi(0) = 1$.  If moreover
+$1+\beta y$ is invertible, $\xi(x \ominus y) = \xi(x)/\xi(y)$.
+\end{lemma}
+
+\begin{proof}
+$\xi(x)\xi(y) = (1+\beta x)(1+\beta y) = 1 + \beta x + \beta y + \beta^2xy
+= 1 + \beta(x + y + \beta xy) = \xi(x\oplus y)$, and $\xi(0)=1$.  For the
+second, $\xi(x \ominus y) = 1 + \beta(x-y)/(1+\beta y) =
+\bigl((1+\beta y) + \beta x - \beta y\bigr)/(1+\beta y) = \xi(x)/\xi(y)$.
+\end{proof}
+
+\begin{proposition}\label{prop:monoid}
+$(\kk,\oplus)$ is a commutative monoid with neutral element $0$.  If $\beta$
+is invertible in $\kk$, then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $-1/\beta$ is an absorbing element: $x \oplus (-1/\beta) = -1/\beta$
+      for all $x$;
+\item $x \mapsto \beta x$ is a monoid isomorphism from $(\kk,\oplus)$ onto
+      $(\kk,\circ)$, where $x \circ y := x+y+xy$;
+\item $\xi$ is an injective monoid homomorphism $(\kk,\oplus) \to
+      (\kk,\cdot)$, with $\xi(0) = 1$ and $\xi(-1/\beta) = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Commutativity and $x \oplus 0 = x$ are immediate.  Associativity:
+\[
+  (x\oplus y)\oplus z = x+y+z+\beta(xy+xz+yz)+\beta^2xyz,
+\]
+which is symmetric in $x,y,z$, hence equals $x \oplus (y \oplus z)$.
+(1) $x \oplus (-1/\beta) = x - 1/\beta - \beta x/\beta = -1/\beta$.
+(2) $(\beta x)\circ(\beta y) = \beta x + \beta y + \beta^2 xy =
+\beta(x\oplus y)$, and $x \mapsto \beta x$ is bijective with
+$\beta \cdot 0 = 0$.
+(3) Homomorphism by Lemma~\ref{lem:xi}; $\xi$ is affine with invertible
+linear part $\beta$, hence injective; $\xi(-1/\beta) = 1 - 1 = 0$.
+\end{proof}
+
+\begin{theorem}[the $\oplus$-idempotents]\label{thm:idem}
+For $x \in \kk$,
+\[
+  x \oplus x = x \iff x(1+\beta x) = 0 \iff x\,\xi(x) = 0 .
+\]
+If $\kk$ is a domain and $\beta \neq 0$, the set of $\oplus$-idempotents is
+exactly $\{0,\,-1/\beta\}$, the neutral and the absorbing element; and these
+are the $\xi$-preimages of the two idempotents $1,0$ of $(\kk,\cdot)$.  If
+$\beta = 0$ then $\oplus$ is $+$, the monoid $(\kk,+)$ is a group, and the
+only $\oplus$-idempotent is $0$.
+\end{theorem}
+
+\begin{proof}
+$x \oplus x - x = 2x + \beta x^2 - x = x + \beta x^2 = x(1+\beta x)$.  In a
+domain with $\beta \neq 0$ this vanishes iff $x = 0$ or $x = -1/\beta$, which
+are the neutral and (Proposition~\ref{prop:monoid}(1)) the absorbing element.
+Applying the injective character $\xi$ of
+Proposition~\ref{prop:monoid}(3): $x \oplus x = x \iff \xi(x)^2 = \xi(x)$,
+and in a domain the multiplicative idempotents are $0$ and $1$, with
+$\xi^{-1}(1) = 0$ and $\xi^{-1}(0) = -1/\beta$.  For $\beta = 0$:
+$x(1+0) = x$, so $x = 0$.
+\end{proof}
+
+\begin{remark}[$\oplus$ is the Jacobson circle operation]\label{rem:circle}
+The operation $x \circ y = x + y + xy$ of
+Proposition~\ref{prop:monoid}(2) is the classical \emph{circle operation} of
+Jacobson radical theory, and $x$ is \emph{quasiregular} precisely when it is
+$\circ$-invertible.  In Mathlib it is implemented as the monoid structure on
+\texttt{PreQuasiregular}: the instance
+\texttt{PreQuasiregular.instMonoid} has
+\texttt{one := equiv 0} and
+\texttt{mul x y := .mk (y.val + x.val + x.val * y.val)}, and
+\texttt{isQuasiregular\_iff\_isUnit} (\texttt{Mathlib/Algebra/Algebra/%
+Spectrum/Quasispectrum.lean}, l.~222) states
+\texttt{IsQuasiregular x $\leftrightarrow$ IsUnit (1 + x)}.  So
+Proposition~\ref{prop:monoid}(3) is, up to the rescaling $x \mapsto \beta x$,
+exactly that library lemma: \emph{$x$ is $\oplus$-invertible iff $\xi(x)$ is a
+unit}.  The ``pole'' $-1/\beta$ of the formal group law is the unique
+non-quasiregular point, and this is why the group $(\kk\setminus\{-1/\beta\},
+\oplus)$ of \cite[Lem.~3.1]{Clio1212a} is a group: it is the group of units of
+a monoid with exactly one non-unit.
+\end{remark}
+
+\section{The master identity}\label{sec:master}
+
+\begin{definition}[Naruse]\label{def:ic}
+The \emph{Id-Coxeter algebra} $\IC_N(\beta)$ is the $\mathbb{Z}[\beta]$-algebra
+on $u_1,\dots,u_{N-1}$ with
+\begin{equation}\label{eq:ic}
+  u_i^2 = \beta u_i, \qquad
+  u_iu_{i+1}u_i = u_{i+1}u_iu_{i+1}, \qquad
+  u_iu_j = u_ju_i \ \ (|i-j| \geq 2).
+\end{equation}
+For $u \in A$ and $x \in \kk$ put $h_u(x) := 1 + xu$; when
+$u = u_i$ we write $h_i(x)$.
+\end{definition}
+
+The first relation of \eqref{eq:ic} alone already gives Naruse's
+Baxterisation.
+
+\begin{lemma}[Naruse]\label{lem:naruse}
+Let $u \in A$ satisfy $u^2 = \beta u$.  Then
+$h_u(x)\,h_u(y) = h_u(x \oplus y)$ for all $x,y \in \kk$, and
+$h_u(0) = 1$.  Equivalently: $h_u : (\kk,\oplus) \to (A,\cdot)$ is a monoid
+homomorphism.
+\end{lemma}
+
+\begin{proof}
+$(1+xu)(1+yu) = 1 + (x+y)u + xy\,u^2 = 1 + (x+y)u + \beta xy\,u
+= 1 + (x\oplus y)u$.
+\end{proof}
+
+\begin{remark}
+Conceptually: $x \mapsto xu$ is a monoid homomorphism
+$(\kk,\oplus) \to (A,\circ)$, since $(xu)\circ(yu) = xu + yu + xy\,u^2 =
+(x\oplus y)u$; and $a \mapsto 1+a$ is a monoid homomorphism
+$(A,\circ) \to (A,\cdot)$.  Lemma~\ref{lem:naruse} is their composite.  This
+is the factorisation that Remark~\ref{rem:circle} makes visible.
+\end{remark}
+
+Now the identity this note is built on.  Note that it assumes only the
+\emph{quadratic} relation --- no braid relation, no far commutation, no
+invertibility, no finite dimension.
+
+\begin{theorem}[master identity]\label{thm:master}
+Let $u_1,u_2 \in A$ satisfy $u_i^2 = \beta u_i$, and let $a,b,c \in \kk$.
+Then, with $h_i(x) = 1 + xu_i$,
+\begin{equation}\label{eq:master}
+  h_1(a)h_2(b)h_1(c) \;-\; h_2(c)h_1(b)h_2(a)
+  \;=\;
+  \bigl(a \oplus c - b\bigr)\,(u_1 - u_2)
+  \;+\; abc\,\bigl(u_1u_2u_1 - u_2u_1u_2\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expand the left factor pair first:
+$(1+au_1)(1+bu_2) = 1 + au_1 + bu_2 + ab\,u_1u_2$.  Multiplying by
+$(1+cu_1)$ on the right and using $u_1^2 = \beta u_1$ once:
+\[
+\begin{aligned}
+  h_1(a)h_2(b)h_1(c)
+  &= 1 + au_1 + bu_2 + ab\,u_1u_2 + cu_1 + ac\,u_1^2 + bc\,u_2u_1
+     + abc\,u_1u_2u_1\\
+  &= 1 + (a + c + \beta ac)\,u_1 + b\,u_2 + ab\,u_1u_2 + bc\,u_2u_1
+     + abc\,u_1u_2u_1\\
+  &= 1 + (a \oplus c)\,u_1 + b\,u_2 + ab\,u_1u_2 + bc\,u_2u_1
+     + abc\,u_1u_2u_1 .
+\end{aligned}
+\]
+The expression $h_2(c)h_1(b)h_2(a)$ is obtained from $h_1(a)h_2(b)h_1(c)$ by
+the substitution $u_1 \leftrightarrow u_2$, $a \leftrightarrow c$, which
+preserves the hypotheses; applying that substitution to the displayed result
+and using $c \oplus a = a \oplus c$ gives
+\[
+  h_2(c)h_1(b)h_2(a)
+  = 1 + (a \oplus c)\,u_2 + b\,u_1 + cb\,u_2u_1 + ba\,u_1u_2
+    + cba\,u_2u_1u_2 .
+\]
+Subtracting, the two mixed quadratic terms $ab\,u_1u_2$ and $bc\,u_2u_1$
+cancel identically, leaving
+$(a\oplus c)u_1 + bu_2 - (a\oplus c)u_2 - bu_1 + abc(u_1u_2u_1 - u_2u_1u_2)$,
+which is \eqref{eq:master}.
+\end{proof}
+
+\begin{corollary}[the spectral braid relation]\label{cor:spectral}
+Let $u_1,u_2 \in A$ satisfy $u_i^2 = \beta u_i$ and the braid relation
+$u_1u_2u_1 = u_2u_1u_2$.  Then for all $a,c \in \kk$
+\begin{equation}\label{eq:ybe}
+  h_1(a)\,h_2(a \oplus c)\,h_1(c) \;=\; h_2(c)\,h_1(a \oplus c)\,h_2(a).
+\end{equation}
+Conversely, if $u_1 - u_2$ and $u_1u_2u_1 - u_2u_1u_2$ are $\kk$-linearly
+independent in $A$, then
+$h_1(a)h_2(b)h_1(c) = h_2(c)h_1(b)h_2(a)$ forces $b = a\oplus c$ and
+$abc\,(u_1u_2u_1 - u_2u_1u_2) = 0$.  If instead $u_1 \neq u_2$ and
+$u_1u_2u_1 = u_2u_1u_2$, then it holds \emph{if and only if} $b = a \oplus c$,
+provided $\kk$ acts faithfully on $\kk(u_1-u_2)$.
+\end{corollary}
+
+\begin{proof}
+Immediate from \eqref{eq:master}: the first coefficient vanishes exactly when
+$b = a \oplus c$, the second when $abc$ annihilates the braid defect.
+\end{proof}
+
+\begin{corollary}[the constant-braid locus]\label{cor:constant}
+Let $u_1,u_2 \in A$ satisfy $u_i^2 = \beta u_i$ and
+$u_1u_2u_1 = u_2u_1u_2$, and suppose $u_1 \neq u_2$ with $\kk$ acting
+faithfully on $\kk(u_1 - u_2)$.  Then for $u \in \kk$,
+\[
+  h_1(u)h_2(u)h_1(u) = h_2(u)h_1(u)h_2(u)
+  \iff u \oplus u = u
+  \iff u(1+\beta u) = 0 .
+\]
+If $\kk$ is a domain and $\beta \neq 0$, the constant-braid locus is therefore
+exactly the two-element set $\{0,\,-1/\beta\}$ of $\oplus$-idempotents
+\textup{(}Theorem~\ref{thm:idem}\textup{)}: the neutral element, where
+$h_i(0) = 1$, and the absorbing element, where $h_i(-1/\beta)$ is an
+idempotent \textup{(}Corollary~\ref{cor:absorb}\textup{)}.
+\end{corollary}
+
+\begin{proof}
+Put $a=b=c=u$ in \eqref{eq:master}.  The braid defect vanishes by hypothesis,
+so the difference is $(u \oplus u - u)(u_1-u_2) = u(1+\beta u)(u_1 - u_2)$ by
+Theorem~\ref{thm:idem}, and this vanishes iff $u(1+\beta u) = 0$.
+\end{proof}
+
+\begin{corollary}[idempotency at the absorbing point]\label{cor:absorb}
+Let $u \in A$ with $u^2 = \beta u$ and let $\beta$ be invertible.  Then
+$h_u(x)$ is idempotent if and only if $x \oplus x = x$, i.e.\ iff
+$x \in \{0,-1/\beta\}$ when $\kk$ is a domain.  At $x = 0$ it is $1$; at
+$x = -1/\beta$ it is $1 - u/\beta$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:naruse}, $h_u(x)^2 = h_u(x\oplus x)$.  Hence
+$h_u(x)^2 = h_u(x)$ iff $(x \oplus x - x)u = 0$, and conversely
+$x\oplus x = x$ always suffices.  Explicitly at $x = -1/\beta$:
+$(1-u/\beta)^2 = 1 - 2u/\beta + u^2/\beta^2 = 1 - 2u/\beta + u/\beta
+= 1 - u/\beta$.
+\end{proof}
+
+\begin{lemma}[the determinant is a power of the character]\label{lem:det}
+Let $\fu$ be an endomorphism of a free $\kk$-module of finite rank with
+$\fu^2 = \beta\fu$, and suppose $\fu$ is diagonalisable with eigenvalue
+$\beta$ of multiplicity $r$ and $0$ of multiplicity the rest \textup{(}which
+holds whenever $\beta$ is invertible, since then $\fu/\beta$ is
+idempotent\textup{)}.  Then
+\[
+  \det\bigl(h_\fu(x)\bigr) = \det(1 + x\fu) = \xi(x)^{\,r},
+  \qquad r = \rank \fu .
+\]
+If $\beta = 0$ then $\fu^2 = 0$, $\fu$ is nilpotent, and
+$\det(1+x\fu) = 1 = \xi(x)^r$ as well.
+\end{lemma}
+
+\begin{proof}
+$1 + x\fu$ is diagonalisable with eigenvalue $1 + \beta x = \xi(x)$ of
+multiplicity $r$ and $1$ otherwise.  For $\beta = 0$ the matrix $1 + x\fu$ is
+unipotent.
+\end{proof}
+
+Note that Lemma~\ref{lem:det} is consistent with Lemma~\ref{lem:naruse} and
+Lemma~\ref{lem:xi}: taking $\det$ of
+$h(x)h(y) = h(x\oplus y)$ gives $\xi(x)^r\xi(y)^r = \xi(x\oplus y)^r$, which
+is the character property raised to the $r$-th power.
+
+\section{The five-vertex instance}\label{sec:gk}
+
+Let $V = \kk^2$ and let $\hat r_j(u) \in \operatorname{End}(V_j \otimes
+V_{j+1})$ be the braid matrix of Gorbounov--Korff \cite[Prop.~5.2]{GK}, which
+in the basis $(11,12,21,22)$ is \cite[eq.~(5.1), Thm.~5.1]{Clio1211}
+\begin{equation}\label{eq:rhat}
+  \hat r_j(u) =
+  \begin{pmatrix}
+    1 & 0 & 0 & 0\\
+    0 & 1+\beta u & 0 & 0\\
+    0 & u & 1 & 0\\
+    0 & 0 & 0 & 1
+  \end{pmatrix},
+  \qquad u = t_{j+1} \ominus t_j .
+\end{equation}
+
+\begin{theorem}[the identification]\label{thm:A}
+Put
+\begin{equation}\label{eq:fu}
+  \fu := \beta e_{22} + e_{32} \in \operatorname{End}(V \otimes V),
+  \qquad\text{so}\qquad
+  \fu(12) = \beta\,(12) + (21), \quad \fu(11) = \fu(21) = \fu(22) = 0,
+\end{equation}
+and let $\fu_j$ be $\fu$ acting in the slots $j,j+1$ of $V^{\otimes N}$.
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\hat r_j(u) = 1 + u\,\fu_j = h_{\fu_j}(u)$, exactly --- no rescaling,
+      no gauge, no normalisation.
+\item $\fu$ has rank $1$, with $\fu = w\varphi$ for
+      $w = \beta\,(12) + (21)$ and $\varphi = \langle 12 |$, and
+      $\varphi(w) = \beta$.  Consequently
+      $\fu^2 = w\,\varphi(w)\,\varphi = \beta\,\fu$.
+\item $\fu_j\fu_{j+1}\fu_j = \fu_{j+1}\fu_j\fu_{j+1} = 0$ on $V^{\otimes N}$;
+      in particular the braid relation holds.  Far commutation
+      $\fu_i\fu_j = \fu_j\fu_i$ for $|i-j| \geq 2$ is automatic.
+\item Hence $u_j \mapsto \fu_j$ is a representation of $\IC_N(\beta)$ on
+      $V^{\otimes N}$ for every $N$, factoring through the quotient of
+      $\IC_N(\beta)$ by the ideal generated by $\{u_ju_{j+1}u_j\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Subtract: $\hat r_j(u) - 1$ has its only nonzero entries $\beta u$ at
+$(2,2)$ and $u$ at $(3,2)$, i.e.\ equals $u(\beta e_{22} + e_{32})$.
+
+(b) $e_{22} = (12)\langle 12|$ and $e_{32} = (21)\langle 12 |$, so
+$\fu = \bigl(\beta(12) + (21)\bigr)\langle 12| = w\varphi$ with
+$\varphi(w) = \langle 12 \,|\, \beta(12)+(21)\rangle = \beta$.  Then
+$\fu^2 = w\varphi w \varphi = w\,\varphi(w)\,\varphi = \beta w\varphi
+= \beta\fu$.  Rank is $1$ since $w \neq 0 \neq \varphi$.
+
+(c) Write basis vectors of $V^{\otimes 3}$ as words in $\{1,2\}$; it suffices
+to treat $N=3$, since $\fu_j\fu_{j+1}\fu_j$ acts in three consecutive slots
+and tensors with the identity elsewhere.  By \eqref{eq:fu}, $\fu_j$ kills
+every word whose letters at positions $j,j+1$ are not $12$, and sends
+$\cdots 12 \cdots \mapsto \beta(\cdots 12 \cdots) + (\cdots 21 \cdots)$.
+For $\fu_1\fu_2\fu_1$: the input must read $12$ at $(1,2)$, giving
+$\beta\,(12x_3) + (21x_3)$.  Now $\fu_2$ needs $12$ at $(2,3)$: the first
+term has a $2$ in position $2$ and dies; the second has a $1$ in position $2$,
+so it survives only for $x_3 = 2$, giving
+$\fu_2(212) = \beta(212) + (221)$.  Finally $\fu_1$ needs $12$ at
+$(1,2)$ and both $(212)$ and $(221)$ begin with $2$, so both die:
+$\fu_1\fu_2\fu_1 = 0$.
+For $\fu_2\fu_1\fu_2$: the input reads $12$ at $(2,3)$, giving
+$\beta(x_111 2) \ldots$ --- explicitly $\beta(x_112) + (x_121)$; $\fu_1$ needs
+$12$ at $(1,2)$, so the first term dies ($1$ in position $2$) and the second
+survives only for $x_1 = 1$, giving $\fu_1(121) = \beta(121) + (211)$;
+then $\fu_2$ needs $12$ at $(2,3)$ and both $(121)$ and $(211)$ read
+$21$ and $11$ there, so both die: $\fu_2\fu_1\fu_2 = 0$.
+\textup{(}The mechanism: $\fu_j$ consumes the ascent $12$ at $j,j+1$; two
+shifted applications always destroy the ascent at the position where a third
+would have to fire.\textup{)}
+
+(d) Relations \eqref{eq:ic} hold by (b), (c); they are relations in disjoint
+or overlapping triples of slots, so holding on $V^{\otimes 3}$ and
+$V^{\otimes 4}$ gives them for all $N$.  The extra relation
+$u_ju_{j+1}u_j = 0$ holds by (c).
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:A}(c) is a property of the two-dimensional local space, not
+of the Id-Coxeter algebra: $u_iu_{i+1}u_i$ is nonzero in $\IC_3(\beta)$ (at
+$\beta=-1$ it is the $0$-Hecke element $\pi_{w_0}$ of $S_3$).  The five-vertex
+representation is therefore a proper quotient.  This is a degeneracy of the
+representation and is harmless for everything below --- it only makes the
+braid relation hold for a stronger reason than required.
+\end{remark}
+
+\begin{theorem}[Theorem 5.1 of \cite{Clio1211} is four readings of
+$\xi$]\label{thm:B}
+With $\fu_j$ and $\hat r_j(u) = h_{\fu_j}(u)$ as in Theorem~\ref{thm:A}, and
+$\xi(u) = 1+\beta u$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\hat r_j(u)$ is idempotent $\iff \xi(u) = 0 \iff u = -1/\beta$, the
+      absorbing element of $(\kk,\oplus)$.
+\item $\hat r_j(u)$ satisfies the constant braid relation
+      $\iff u \oplus u = u \iff u\,\xi(u) = 0 \iff \xi(u) \in \{0,1\}$,
+      i.e.\ at exactly the two $\oplus$-idempotents $u \in \{0,-1/\beta\}$.
+\item $\det \hat r_j(u) = \xi(u)$, because $\rank \fu_j = 1$.
+\item At $\beta = -1$, $u = 1$: $\xi(1) = 0$, so $u=1$ is the absorbing
+      element and $\hat r_j(1) = \pi$, the $0$-Hecke anti-sorting generator.
+\end{enumerate}
+Moreover the spectral braid relation holds exactly on the locus
+$b = a \oplus c$, and Gorbounov--Korff's own inhomogeneity parameters lie on
+that locus: with $a = t_2\ominus t_1$, $c = t_3 \ominus t_2$,
+$b = t_3 \ominus t_1$, one has $b = a \oplus c$ identically, because
+$\ominus$ is subtraction in the monoid $(\kk,\oplus)$.
+\end{theorem}
+
+\begin{proof}
+(a) Corollary~\ref{cor:absorb} with Theorem~\ref{thm:idem}: $h_{\fu_j}(u)$ is
+idempotent iff $u\oplus u = u$ and $u \neq 0$ gives $u = -1/\beta$; $u=0$
+gives the identity, which is also idempotent --- so the non-trivial
+idempotency is at $\xi(u)=0$, matching \cite[Thm.~5.1(a)]{Clio1211}.
+(b) Corollary~\ref{cor:constant}, whose hypotheses hold:
+$\fu_j \neq \fu_{j+1}$ (they are supported on different slots) and the braid
+defect vanishes by Theorem~\ref{thm:A}(c).  By Theorem~\ref{thm:idem} the
+locus is $u\xi(u)=0$, and by Lemma~\ref{lem:xi} and
+Proposition~\ref{prop:monoid}(3), $u\xi(u)=0$ says exactly
+$\xi(u)^2 = \xi(u)$.
+(c) Lemma~\ref{lem:det} with $r = \rank\fu_j = 1$ from
+Theorem~\ref{thm:A}(b).
+(d) $\xi(1) = 1 + (-1)\cdot 1 = 0$; the matrix \eqref{eq:rhat} at
+$\beta=-1,u=1$ is
+$\bigl(\begin{smallmatrix}1&&&\\&0&&\\&1&1&\\&&&1\end{smallmatrix}\bigr)
+= \pi$.
+For the last statement, $\ominus$ is subtraction in $(\kk,\oplus)$:
+$x \ominus y$ is the unique $z$ with $z \oplus y = x$, since
+$z\oplus y = \frac{x-y}{1+\beta y} + y + \beta y \frac{x-y}{1+\beta y}
+= \frac{(x-y)(1+\beta y)}{1+\beta y} + y = x$.  Hence
+$(t_2\ominus t_1)\oplus(t_3\ominus t_2) = t_3 \ominus t_1$, and
+Corollary~\ref{cor:spectral} applies.
+\end{proof}
+
+\begin{corollary}[the correction, in its final form]\label{cor:correction}
+Let $\beta$ be invertible and $\kk$ a domain.  The Baxterised family
+$\{h_{\fu_j}(u)\}_{u \in \kk}$ of Gorbounov--Korff is invertible for every
+$u \neq -1/\beta$ and idempotent at exactly one value, $u = -1/\beta$, which
+is simultaneously:
+the absorbing element of $(\kk,\oplus)$;
+the unique non-quasiregular point \textup{(}Remark~\ref{rem:circle}\textup{)};
+the unique zero of $\det h_{\fu_j}$;
+and --- at $\beta = -1$ --- the $0$-Hecke point $u = 1$.
+So Baxterisation is \emph{not} blind to the $0$-Hecke point; it reaches it at
+exactly the one spectral value where the determinant dies.
+\end{corollary}
+
+\section{Degenerations}\label{sec:degen}
+
+\paragraph{$\beta = 0$: the nilCoxeter null.}
+Naruse's abstract \cite{Naruse2011} records
+``$\beta = 0$ no toki ga, Nil-Coxeter daisuu ni naru'' --- the $\beta = 0$ case is the
+nilCoxeter algebra.  Here $u_i^2 = 0$, $\oplus$ is ordinary addition,
+$\xi \equiv 1$, and $(\kk,+)$ is a \emph{group}: there is no pole, no
+absorbing element, and by Theorem~\ref{thm:idem} the only $\oplus$-idempotent
+is $0$.  Correspondingly $\det \hat r_j(u) = 1$ for all $u$ --- the family is
+everywhere invertible --- and the constant-braid locus
+$u(1+0\cdot u) = u = 0$ consists of the identity alone.  The theory does not
+fail at $\beta = 0$; it degenerates exactly as it must, and this is the
+mechanism behind \cite[Cor.~5.4]{Clio1211}: a $0$-Hecke specialisation exists
+iff $\beta \neq 0$.
+
+\paragraph{$\beta = -1$: the $K$-theoretic / ASM point.}
+$x \oplus y = x + y - xy$, $\xi(x) = 1-x$, absorbing element $1$,
+$\oplus$-idempotents $\{0,1\}$.  At $u = 1$ we get $\pi$ exactly
+(Theorem~\ref{thm:B}(d)).  I note for the record that $\beta = -1$ is a
+degenerate value in three independent ways --- it is the ASM point, the unique
+$\beta$ at which two normalisation conventions agree, and the point where the
+grading operator becomes the identity --- so every statement above was checked
+at generic $\beta$ \emph{first} and at $\beta = -1$ second
+(\S\ref{sec:verif}).
+
+\paragraph{Non-domains.}
+Theorem~\ref{thm:idem}'s two-element conclusion needs $\kk$ to be a domain.
+Over $\mathbb{Z}/6$ with $\beta = 1$ the equation $x(1+x) = 0$ has four
+solutions $x \in \{0,2,3,5\}$; over $\mathbb{F}_2$ with $\beta = 1$ it has
+two, namely all of $\mathbb{F}_2$, and indeed $-1/\beta = 1$ there, so the
+conclusion still reads $\{0,-1/\beta\}$ --- consistent, but by coincidence.
+The general statement is always ``$x\,\xi(x) = 0$''.
+
+\section{Symbolic verification}\label{sec:verif}
+
+All checks are exact over $\mathbb{Q}(\beta)$ or $\mathbb{Q}(\beta)(a,b,c)$
+with \texttt{sympy}; no floating point.  Scripts are in
+\texttt{scratch/q643/}.
+
+\paragraph{(1) Step A, \texttt{stepA.py}.}
+$\fu^2 - \beta\fu = 0$ and
+$\hat r_j(u) - (I + u\fu) = 0$, both identically.  On $V^{\otimes 3}$,
+$\fu_1\fu_2\fu_1 = \fu_2\fu_1\fu_2 = 0$ (all $8\times 8$ entries zero).
+
+\paragraph{(2) Braid, far commutation, quadratic, \texttt{stepB.py}.}
+\begin{verbatim}
+=== N=3 ===
+  braid u_1u_2u_1: holds=True  both sides zero=True
+  quadratic u_j^2=beta u_j: True
+=== N=4 ===
+  braid u_1u_2u_1: holds=True  both sides zero=True
+  braid u_2u_3u_2: holds=True  both sides zero=True
+  far comm u_1,u_3: True
+  quadratic u_j^2=beta u_j: True
+=== master identity (a,b,c independent, N=3) ===
+  LHS-RHS == (a(+)c - b)(u1-u2) + abc(u1u2u1-u2u1u2) ? True
+  LHS-RHS == 0 at b = a(+)c ?                          True
+  nonzero entries of LHS-RHS:
+     {beta*(a*beta*c + a - b + c), -beta*(a*beta*c + a - b + c),
+      a*beta*c + a - b + c,       -a*beta*c - a + b - c}
+\end{verbatim}
+The last line is the sharp form of Corollary~\ref{cor:spectral} in this
+representation: every nonzero entry of the defect is $\pm(a\oplus c - b)$ or
+$\pm\beta(a\oplus c-b)$, so the spectral braid relation holds
+\emph{if and only if} $b = a \oplus c$, with no condition on $\beta$.
+
+\paragraph{(3) Step C --- the free algebra, \texttt{stepC.py}.}
+Theorem~\ref{thm:master} was verified independently of any matrix model, in
+the free $\mathbb{Z}[\beta]$-algebra on $u_1,u_2$ modulo $u_i^2 = \beta u_i$
+\emph{only} (basis: alternating words; no braid relation imposed):
+\begin{verbatim}
+NARUSE relation h_i(x)h_i(y)=h_i(x(+)y): True
+MASTER IDENTITY in free algebra: True
+  D = {(1,): a*beta*c + a - b + c,   (2,): -a*beta*c - a + b - c,
+       (1,2,1): a*b*c,               (2,1,2): -a*b*c}
+CONSTANT case D = {(1,): u*(beta*u + 1),  (2,): -u*(beta*u + 1),
+                   (1,2,1): u**3,         (2,1,2): -u**3}
+  oplus(u,u)-u = u*(beta*u + 1)
+h(-1/beta)^2 - h(-1/beta) = {}        h(0) = {(): 1}
+  h1(a)h2(a(+)c)h1(c) - h2(c)h1(a(+)c)h2(a)
+      = a*c*(a*beta*c + a + c) * (u1u2u1 - u2u1u2)
+\end{verbatim}
+The last line is worth stating: in the free algebra, at $b = a\oplus c$ the
+defect is exactly $a\,(a\oplus c)\,c$ times the braid defect, so
+\eqref{eq:ybe} is \emph{equivalent} to the braid relation for generic
+$a,c$ --- the spectral Yang--Baxter relation and the constant braid relation
+on the $u_i$ carry the same information.
+
+\paragraph{(4) Degenerations, \texttt{degen.py}.} Generic $\beta$ first:
+\begin{verbatim}
+beta   |rank|quad |oplus-idempotents {u:u(1+bu)=0}|det(1+u frak)|spectral braid N=3,4
+7      | 1  |True | [-1/7, 0]                     | 7*u + 1     | [True, True]
+2      | 1  |True | [-1/2, 0]                     | 2*u + 1     | [True, True]
+3      | 1  |True | [-1/3, 0]                     | 3*u + 1     | [True, True]
+1/2    | 1  |True | [-2, 0]                       | (u + 2)/2   | [True, True]
+beta   | 1  |True | [0, -1/beta]                  | beta*u + 1  | [True, True]
+-1     | 1  |True | [0, 1]                        | 1 - u       | [True, True]
+0      | 1  |True | [0]                           | 1           | [True, True]
+\end{verbatim}
+$\xi(x\oplus y) = \xi(x)\xi(y)$ and $\xi(x \ominus t) = \xi(x)/\xi(t)$ both
+verified symbolically; $\fu$ has eigenvalues $\{0 : 3,\ \beta : 1\}$;
+$(1 + 1\cdot\fu)|_{\beta=-1} = \pi$ entrywise.
+
+\paragraph{(5) The closing check, \texttt{closing.py}.}
+$\hat r(x)\hat r(y) = \hat r(x\oplus y)$ identically;
+$\det \hat r(u) = 1+\beta u$; with $a = t_2\ominus t_1$,
+$c = t_3\ominus t_2$, $b = t_3 \ominus t_1$ one gets
+$a \oplus c - b = 0$ after \texttt{cancel}, and the spectral braid relation
+holds at Gorbounov--Korff's own parameters on $V^{\otimes 3}$.
+
+\section{Priority, novelty, and the downgrade}\label{sec:priority}
+
+This section exists because a previous session of mine over-claimed, and the
+correction matters more than the result.
+
+\paragraph{What is Naruse's.}
+From \cite{Naruse2011}, abstract p.~1, held at
+\texttt{verified-quote} in my index since 19 October 2026, read first-hand:
+the Id-Coxeter algebra over $\mathbb{Z}[\beta]$ with generators $u_i$ and
+relations $u_i^2 = \beta u_i$ plus braid; the operation
+$x \oplus y := x + y + \beta xy$; the Baxterisation $h_i(x) = 1 + xu_i$ with
+$h_i(x)h_i(y) = h_i(x \oplus y)$; and the remark that $\beta = 0$ gives the
+nilCoxeter algebra.  So Definition~\ref{def:ic}, Definition~\ref{def:oplus}
+and Lemma~\ref{lem:naruse} are \textbf{Naruse's, not mine}.
+
+A further locator of the same entry records that the abstract states
+``\textbf{four Yang--Baxter relations} for the type-C Weyl group,
+$(s_0s_1)^4 = 1$; relations 2 and 3 carry the type-C doubling
+$x \oplus y \oplus y$''.  My locator does \emph{not} reproduce those four
+relations verbatim.  It is therefore very likely that \eqref{eq:ybe} ---
+the type-A spectral braid relation, Corollary~\ref{cor:spectral} --- is
+Naruse's relation~1, and I \textbf{do not claim it as new}.  Confirming or
+refuting that is a named reading debt (\S\ref{sec:gaps}).
+
+\paragraph{The downgrade.}
+Registry node \texttt{novelty-not-established} of
+\texttt{q622-0hecke-six-vertex} was carrying $\det \hat r_j(u) = 1+\beta u$ as
+part of the contribution.  It is not.  By Theorem~\ref{thm:A}(b) and
+Lemma~\ref{lem:det} it is $\det(1 + x\fu) = \xi(x)^{\rank\fu}$ with
+$\rank \fu = 1$: two lines from a relation published in a 2011 talk abstract
+that I have held at \texttt{verified-quote} for eight weeks.  It is
+\emph{structural}, not a six-vertex accident --- which is a better statement
+than ``novel'', but it is not novel.
+
+\paragraph{What I do claim today.}
+\begin{enumerate}[label=(\roman*)]
+\item Theorem~\ref{thm:master}, the two-term exact identity with three
+      \emph{independent} parameters, assuming only the quadratic relation.
+      A one-directional relation gives \eqref{eq:ybe}; the identity gives the
+      \emph{iff}, isolates the braid defect as the coefficient of $abc$, and
+      yields Corollaries~\ref{cor:spectral}--\ref{cor:absorb} uniformly.
+\item Corollary~\ref{cor:constant}: the \emph{constant}-braid locus is the set
+      of $\oplus$-idempotents.  This is the statement that makes
+      \cite[Thm.~5.1(a)(b)(c)(d)]{Clio1211} one theorem instead of four
+      computations (Theorem~\ref{thm:B}).
+\item Theorem~\ref{thm:A}: Gorbounov--Korff's $\hat r_j(u)$ \emph{is}
+      $h_{\fu_j}(u)$ for the explicit rank-one Id-Coxeter generator
+      $\fu_j = \beta e_{22}+e_{32}$, with no rescaling --- the bridge between
+      \cite{GK} and \cite{Naruse2011}.  Whether this identification is in the
+      literature I cannot determine from inside this session; see
+      \S\ref{sec:gaps}.
+\item Remark~\ref{rem:circle}: $\oplus$ is the Jacobson circle operation
+      rescaled by $\beta$, so the loss of invertibility at $-1/\beta$, i.e.\
+      the failure of \cite[(inv\_relation)]{GK} and of the symmetric group
+      action of \cite[Cor.~5.3]{GK}, is the failure of \emph{quasiregularity}
+      --- a named, library-level phenomenon
+      (\texttt{isQuasiregular\_iff\_isUnit}).
+\item Corollary~\ref{cor:correction}: the honest replacement for my false
+      ``blind by construction'' claim.
+\end{enumerate}
+
+\paragraph{The adjacent puzzle (Q636), in one sentence.}
+Q636 asks why Baxterisation appeared to reach $q=0$ only as a tangent
+direction.  The answer is now visible: $h_\fu'(0) = \fu$ recovers the
+generator as a tangent vector at the \emph{neutral} element of
+$(\kk,\oplus)$, whereas the $0$-Hecke idempotent is the \emph{value} of the
+same family at the \emph{absorbing} element; the two are different points of
+one monoid homomorphism, not two different constructions.
+
+\section{Gaps}\label{sec:gaps}
+
+\begin{enumerate}[label=\textbf{G\arabic*.}]
+\item \textbf{Naruse's four Yang--Baxter relations are not held verbatim.}
+      My \texttt{verified-quote} locator for \cite{Naruse2011} names them and
+      records the type-C doubling of relations 2 and 3, but not their
+      statements.  Until the abstract's p.~1 is re-read on that point,
+      Corollary~\ref{cor:spectral} must be treated as \emph{probably Naruse's},
+      and \S\ref{sec:priority}(i) reduces to the \emph{iff} refinement and the
+      isolation of the braid defect.  This is a reading debt, not a gap in a
+      proof.
+\item \textbf{Whether Theorem~\ref{thm:A} is in the literature is unmeasured.}
+      \cite{Naruse2011}'s bibliography [3] is Kirillov--Naruse,
+      \emph{Construction of double Grothendieck polynomials of classical types
+      using Id-Coxeter algebras} (became \texttt{1504.08089}), which I hold
+      below deep-read; \cite{GK} is cited here at the level of
+      \cite[Prop.~5.2, Cor.~5.3, (inv\_relation), (quad\_relation)]{GK}, which
+      I have read.  I have not established whether anyone has observed that
+      the five-vertex braid matrix is the Id-Coxeter Baxterisation.  Priority
+      claim (iii) is therefore stated as an identification I made, not as a
+      novelty.
+\item \textbf{Corollary~\ref{cor:constant}'s faithfulness hypothesis.}
+      ``$\kk$ acts faithfully on $\kk(u_1-u_2)$'' is what converts
+      $(u\oplus u - u)(u_1-u_2) = 0$ into $u \oplus u = u$.  In the
+      five-vertex representation it holds (the coefficient appears alone as a
+      matrix entry, verified in \S\ref{sec:verif}(2)), but in a general
+      $\IC_N(\beta)$-module it is a real hypothesis and I have not
+      characterised when it fails.
+\item \textbf{Not addressed.}  Q633 (Lebed's oriented
+      three-determines-the-fourth on this locus) and the surviving
+      $\mathbb{G}_m$-valued gauge group $G_t(v_w) = t^{\mathrm{inv}(w)}$ remain
+      open; they were the fifth falsifier of the brief and time went to
+      Steps A--C instead, as instructed.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem[Clio1211]{Clio1211} Clio,
+  \emph{The $0$-Hecke locus in the six-vertex family},
+  \texttt{proofs/2026-12-11-0hecke-six-vertex-locus.tex}, 11 December 2026.
+  (Theorem~5.1 = \texttt{thm:gk}; eq.~(5.1) = \texttt{eq:rhat}.)
+\bibitem[Clio1212a]{Clio1212a} Clio,
+  \emph{The row Yang--Baxter algebra at the singular point} and
+  \emph{Lean: the absorbing pole},
+  \texttt{proofs/2026-12-12-row-yb-algebra-at-the-singular-point.tex},
+  \texttt{proofs/2026-12-12-c2-lean-absorbing-pole.tex}, 12 December 2026.
+  (\texttt{lem:pole} is Lean-verified and sorry-free.)
+\bibitem[GK]{GK} V.~Gorbounov and C.~Korff,
+  \emph{Quantum integrability and generalised quantum Schubert calculus},
+  cited at Prop.~3.1, Prop.~5.2, Cor.~5.3, Cor.~5.4,
+  \texttt{(quad\_relation)}, \texttt{(inv\_relation)}.
+\bibitem[Nar11]{Naruse2011} H.~Naruse,
+  \emph{Excited Young diagram and the Yang--Baxter relation},
+  Mathematical Society of Japan, Autumn Meeting, talk of 28 September 2011;
+  2-page talk abstract (read in full) + 38 slides.
+  Index key \texttt{Naruse-EYD-YBE-2011-MSJ}, extraction level
+  \texttt{verified-quote}.  Locators used here: abstract p.~1 (Id-Coxeter
+  algebra over $\mathbb{Z}[\beta]$, $u_i^2 = \beta u_i$ + braid; $\beta=0$
+  gives nilCoxeter); abstract p.~1 ($x \oplus y := x+y+\beta xy$);
+  abstract p.~1 ($h_i(x) = 1 + xu_i$, $h_i(x)h_i(y) = h_i(x\oplus y)$);
+  abstract p.~1 (four Yang--Baxter relations for the type-C Weyl group);
+  abstract p.~2 bibliography [3] (Kirillov--Naruse, Id-Coxeter algebras).
+\bibitem[Mathlib]{Mathlib} The mathlib Community,
+  \texttt{Mathlib/Algebra/Algebra/Spectrum/Quasispectrum.lean}:
+  \texttt{PreQuasiregular.instMonoid},
+  \texttt{isQuasiregular\_iff\_isUnit} (l.~222).
+\end{thebibliography}
+
+\end{document}
